@@ -71,20 +71,38 @@ export default function BroadcastGrup() {
     }
   }
 
-  async function bagikan() {
-    const s = await siapkan();
-    if (!s) return;
+  /** Buka menu Bagikan HP. Harus dipanggil langsung dari ketukan (tanpa menunggu jaringan). */
+  function buka(teks: string) {
     const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-    const data: ShareData = { text: s.teks };
+    const data: ShareData = { text: teks };
     if (file && nav.canShare?.({ files: [file] })) data.files = [file];
-    try {
-      if (nav.share) { await nav.share(data); return; }
-    } catch (e) {
-      if ((e as Error).name === "AbortError") return;
+    if (nav.share) {
+      nav.share(data).catch((e: Error) => {
+        if (e.name === "AbortError") return; // dibatalkan pengguna
+        window.open("https://wa.me/?text=" + encodeURIComponent(teks), "_blank", "noopener");
+      });
+    } else {
+      // laptop / browser tanpa menu Bagikan: buka WhatsApp dengan pesan siap kirim
+      window.open("https://wa.me/?text=" + encodeURIComponent(teks), "_blank", "noopener");
+      if (file && !siap?.link) toast("Browser ini tidak bisa melampirkan file. Aktifkan 'sertakan link file'.");
     }
-    // laptop / browser tanpa menu Bagikan: buka WhatsApp dengan pesan siap kirim
-    window.open("https://wa.me/?text=" + encodeURIComponent(s.teks), "_blank", "noopener");
-    if (file && !s.link) toast("Browser ini tidak bisa melampirkan file. Aktifkan 'sertakan link file'.");
+  }
+
+  const perluUnggah = !!(file && pakaiLink && file.size <= BATAS_FILE);
+
+  function bagikan() {
+    if (!pesan.trim() && !file) { toast("Tulis pesan atau pilih file dulu."); return; }
+    if (siap) { buka(siap.teks); return; }
+    if (!perluUnggah) {
+      // langsung buka menu Bagikan, catat riwayat di belakang
+      const teks = pesan.trim();
+      buka(teks);
+      setSiap({ teks, link: null });
+      sb().from("broadcast").insert({ pesan: teks || `(file) ${file?.name}`, sasaran: "Grup WA" + (grup.length ? ": " + grup.map((g) => g.nama).join(", ") : ""), penerima: [], terkirim: [] }).then(() => muatRiw());
+      return;
+    }
+    // ada file yang perlu diunggah dulu: setelah selesai, muncul tombol "Bagikan sekarang"
+    siapkan().then((s) => s && toast("File siap. Ketuk \u201cBagikan sekarang\u201d."));
   }
 
   async function salin() {
@@ -125,11 +143,11 @@ export default function BroadcastGrup() {
         )}
 
         <div className="btns">
-          <button className="btn wa" onClick={bagikan} disabled={sibuk}>{sibuk ? <span className="spin" /> : <Ikon n="wa" s={18} />}{sibuk ? "Menyiapkan…" : "Bagikan ke grup"}</button>
+          <button className="btn wa" onClick={bagikan} disabled={sibuk}>{sibuk ? <span className="spin" /> : <Ikon n="wa" s={18} />}{sibuk ? "Mengunggah file…" : siap ? "Bagikan sekarang" : perluUnggah ? "Unggah & siapkan" : "Bagikan ke grup"}</button>
           <button className="btn" onClick={salin} disabled={sibuk}>Salin pesan</button>
           {siap && <button className="btn" onClick={baru}>Pesan baru</button>}
         </div>
-        <p className="hint">Di HP: menu Bagikan terbuka, pilih WhatsApp, lalu centang beberapa grup sekaligus. Bila teks tidak ikut terkirim bersama PDF, kirim ulang pesannya dari tombol grup di bawah.</p>
+        <p className="hint">Setelah diketuk, menu <b>Bagikan</b> HP muncul → pilih <b>WhatsApp</b> → centang grup-grupnya → ketuk <b>kirim</b>. Bila teks tidak ikut terkirim bersama PDF, kirim ulang pesannya dari tombol grup di bawah.</p>
         {siap?.link && <div className="okmsg small">File sudah diunggah. Link ikut di pesan.</div>}
       </section>
 
