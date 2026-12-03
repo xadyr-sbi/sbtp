@@ -23,6 +23,7 @@ export function Band({ children, tall, kanan }: { children?: React.ReactNode; ta
 
 const MENU = [
   { href: "/", label: "Beranda", ikon: "home" },
+  { href: "/berita", label: "Berita", ikon: "news" },
   { href: "/bacaan", label: "Bacaan", ikon: "book" },
   { href: "/keluhan", label: "Keluhan", ikon: "chat" },
   { href: "/masuk", label: "Masuk", ikon: "user" },
@@ -35,7 +36,7 @@ export function NavPublik() {
   return (
     <nav className="bnav" aria-label="Menu utama">
       {menu.map((m) => (
-        <Link key={m.href} href={m.href} className={p === m.href ? "on" : ""}>
+        <Link key={m.href} href={m.href} className={(m.href === "/" ? p === "/" : p.startsWith(m.href)) ? "on" : ""}>
           <Ikon n={m.ikon} />
           {m.label}
         </Link>

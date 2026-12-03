@@ -7,6 +7,8 @@ import { useRingkasan, judulRingkasan, KartuAngka, KartuDept } from "@/component
 import { DaftarBacaan } from "@/components/DaftarBacaan";
 import ProfilSerikat from "@/components/ProfilSerikat";
 import { KerangkaAngka } from "@/components/Loading";
+import { BarisBerita } from "@/components/KartuBerita";
+import type { Berita } from "@/lib/berita";
 import { sb } from "@/lib/supabase/client";
 import { useOrg } from "@/lib/data";
 import { lengkapiProfil, type Profil } from "@/lib/profil";
@@ -19,11 +21,13 @@ export default function Beranda() {
   const [baca, setBaca] = useState<Bacaan[]>([]);
   const [profil, setProfil] = useState<Profil>(lengkapiProfil());
   const [hal, setHal] = useState(0);
+  const [berita, setBerita] = useState<Berita[]>([]);
   const geser = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     sb().from("bacaan").select("*").order("created_at", { ascending: false }).limit(20).then(({ data }) => setBaca((data as Bacaan[]) || []));
     sb().from("pengaturan").select("v").eq("k", "profil").maybeSingle().then(({ data }) => data?.v && setProfil(lengkapiProfil(data.v as Partial<Profil>)));
+    sb().from("berita").select("id,slug,judul,kategori,foto,terbit_at").eq("terbit", true).order("terbit_at", { ascending: false }).limit(3).then(({ data }) => setBerita((data as Berita[]) || []));
     if (location.hash === "#profil") setTimeout(() => ke(1, false), 50);
   }, []);
 
@@ -66,6 +70,12 @@ export default function Beranda() {
               <p style={{ margin: 0, fontSize: 14 }}>Sampaikan ke pengurus. Keluhan hanya dibaca pengurus SBTP-FSBI, boleh tanpa nama.</p>
               <Link href="/keluhan" className="btn k" style={{ alignSelf: "flex-start" }}>Kirim keluhan</Link>
             </section>
+            {berita.length > 0 && (
+              <section className="card" style={{ gap: 0 }}>
+                <div className="row-h" style={{ marginBottom: 6 }}><h2>Berita terbaru</h2><Link href="/berita">Semua berita</Link></div>
+                {berita.map((b) => <BarisBerita key={b.id} b={b} />)}
+              </section>
+            )}
             <div className="cols">
               {d && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
