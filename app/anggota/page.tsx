@@ -16,6 +16,7 @@ export default function HalAnggota() {
   const [adu, setAdu] = useState<Aduan[]>([]);
   const [pt, setPt] = useState("PT. Global Way Indonesia");
   const [err, setErr] = useState("");
+  const [lihatNik, setLihatNik] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -108,16 +109,20 @@ export default function HalAnggota() {
         </section>
 
         {k && (
-          <section className="card">
-            <h2>Data diri</h2>
+          <section id="profil" className="card">
+            <div className="row-h"><h2>Profil saya</h2><button className="btn s" onClick={() => setLihatNik(!lihatNik)}>{lihatNik ? "Sembunyikan NIK" : "Tampilkan NIK"}</button></div>
             <dl className="dl">
-              <dt>NIK KTP</dt><dd>{nikSamar(k.nik)}</dd>
-              <dt>No. KPJ</dt><dd>{k.kpj || "-"}</dd>
-              <dt>Posisi</dt><dd>{k.posisi || "-"}</dd>
-              <dt>Tanggal lahir</dt><dd>{tglID(k.lahir) || "-"}</dd>
-              <dt>No. WA</dt><dd>{k.telp || "-"}</dd>
+              {([
+                ["Nama", k.nama], ["No. Staff", k.no_staff], ["Keanggotaan", k.serikat ? "Anggota FSBI" : "Non anggota"],
+                ["Status kerja", k.status], ["Departemen", k.dept], ["Posisi", k.posisi], ["Tanggal masuk", tglID(k.masuk)],
+                ["Jenis kelamin", k.jk], ["Status kawin", k.kawin], ["Tanggal lahir", tglID(k.lahir)],
+                ["NIK KTP", lihatNik ? k.nik : nikSamar(k.nik)], ["No. KPJ (BPJS TK)", k.kpj], ["Alamat", k.alamat],
+                ["No. telp / WA", k.telp], ["No. keluarga", k.hp],
+              ] as [string, string | null][]).map(([a, b]) => (
+                <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b || "-"}</dd></div>
+              ))}
             </dl>
-            <p className="hint">Ada data yang salah? <Link href="/keluhan">Laporkan ke pengurus</Link>.</p>
+            <p className="hint">Data diambil dari data karyawan perusahaan. Ada yang salah? <Link href="/keluhan">Laporkan ke pengurus</Link>.</p>
           </section>
         )}
 
@@ -130,8 +135,8 @@ export default function HalAnggota() {
       <nav className="bnav" aria-label="Menu anggota">
         <a href="#kta" className="on"><Ikon n="card" />KTA saya</a>
         <a href="#keluhan"><Ikon n="chat" />Keluhan</a>
+        <a href="#profil"><Ikon n="user" />Profil</a>
         <Link href="/bacaan"><Ikon n="book" />Bacaan</Link>
-        <button onClick={keluar}><Ikon n="out" />Keluar</button>
       </nav>
     </>
   );
