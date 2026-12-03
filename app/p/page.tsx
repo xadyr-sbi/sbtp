@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
 import { Ikon } from "@/components/ui";
 import { KerangkaAngka } from "@/components/Loading";
+import { BannerDb } from "@/components/PembaruanDb";
 import { useRingkasan, KartuAngka, KartuDept, judulRingkasan } from "@/components/RingkasanPublik";
 import { sb } from "@/lib/supabase/client";
 import { ambilPengaturan, semua, useOrg } from "@/lib/data";
@@ -59,6 +60,7 @@ export default function BerandaPengurus() {
       <main className="page">
         <section className="card">
           <h2>Perlu ditindaklanjuti</h2>
+          <BannerDb />
           {adu > 0 && <Link href="/p/keluhan" className="todo r"><span className="dot" style={{ background: "var(--red)" }} /><span className="tx small" style={{ flex: 1 }}><b>{adu} keluhan baru dari formulir</b><br /><span className="mut">Periksa dan jadikan keluhan resmi</span></span><Ikon n="right" s={18} /></Link>}
           {kel.slice(0, 3).map((k) => (
             <Link key={k.id} href={`/p/keluhan?buka=${k.id}`} className="todo"><span className="dot" style={{ background: "var(--yel)" }} /><span className="tx small" style={{ flex: 1 }}><b>{k.nomor?.split("/")[0]} · {k.judul}</b><br /><span className="mut">{k.dept} · {k.status}</span></span><Ikon n="right" s={18} /></Link>

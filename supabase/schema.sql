@@ -310,3 +310,22 @@ language sql security definer set search_path = public as $$
   update berita set dibaca = dibaca + 1 where id = bid and terbit;
 $$;
 grant execute on function public.tambah_dibaca(uuid) to anon, authenticated;
+-- (2) mesin pembaruan: hanya bisa dipanggil server dashboard (kunci rahasia)
+create table if not exists public.migrasi (
+  nama        text primary key,
+  dijalankan  timestamptz not null default now()
+);
+alter table public.migrasi enable row level security;
+drop policy if exists "pengurus lihat" on public.migrasi;
+create policy "pengurus lihat" on public.migrasi for select to authenticated using (public.is_pengurus());
+
+create or replace function public.jalankan_migrasi(nama text, perintah text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from public.migrasi m where m.nama = jalankan_migrasi.nama) then return; end if;
+  execute perintah;
+  insert into public.migrasi(nama) values (jalankan_migrasi.nama);
+end $$;
+revoke all on function public.jalankan_migrasi(text, text) from public, anon, authenticated;
+grant execute on function public.jalankan_migrasi(text, text) to service_role;
+insert into public.migrasi(nama) values ('001_berita') on conflict do nothing;
