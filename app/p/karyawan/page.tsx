@@ -143,7 +143,7 @@ function Isi() {
               </div>
             </div>
             <dl className="dl">
-              {([["Departemen", det.dept], ["Posisi", det.posisi], ["Jenis kelamin", det.jk], ["Status kawin", det.kawin], ["Iuran / bulan", det.iuran ? "Rp" + num(det.iuran) : "-"], ["Tanggal lahir", tglID(det.lahir)], ["NIK KTP", det.nik], ["No. KPJ", det.kpj], ["Tanggal masuk", tglID(det.masuk)], ["Alamat", det.alamat], ["No. telp", det.telp], ["No. keluarga", det.hp], ["Keluhan tercatat", nKel + " kasus"]] as [string, string | null][]).map(([a, b]) => (
+              {([["Departemen", det.dept], ["Posisi", det.posisi], ["Jenis kelamin", det.jk], ["Status kawin", det.kawin], ["Keanggotaan", det.serikat ? "Anggota FSBI" : "Non anggota"], ["Tanggal lahir", tglID(det.lahir)], ["NIK KTP", det.nik], ["No. KPJ", det.kpj], ["Tanggal masuk", tglID(det.masuk)], ["Alamat", det.alamat], ["No. telp", det.telp], ["No. keluarga", det.hp], ["Keluhan tercatat", nKel + " kasus"]] as [string, string | null][]).map(([a, b]) => (
                 <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b || "-"}</dd></div>
               ))}
             </dl>
