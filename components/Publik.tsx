@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Ikon } from "./ui";
+import { TombolAkun, useAkun, rumahAkun } from "./Akun";
 
 export function Band({ children, tall, kanan }: { children?: React.ReactNode; tall?: boolean; kanan?: React.ReactNode }) {
   return (
@@ -13,7 +14,7 @@ export function Band({ children, tall, kanan }: { children?: React.ReactNode; ta
           <div className="t1">SBTP-FSBI</div>
           <div className="t2">PT. Global Way Indonesia</div>
         </div>
-        {kanan ?? <Link href="/masuk" className="pill-btn">Masuk</Link>}
+        {kanan ?? <TombolAkun />}
       </div>
       {children}
     </header>
@@ -29,9 +30,11 @@ const MENU = [
 
 export function NavPublik() {
   const p = usePathname();
+  const a = useAkun();
+  const menu = MENU.map((m) => (m.href === "/masuk" && a ? { href: rumahAkun(a), label: a.peran === "pengurus" ? "Dashboard" : "Akun saya", ikon: "user" } : m));
   return (
     <nav className="bnav" aria-label="Menu utama">
-      {MENU.map((m) => (
+      {menu.map((m) => (
         <Link key={m.href} href={m.href} className={p === m.href ? "on" : ""}>
           <Ikon n={m.ikon} />
           {m.label}

@@ -37,7 +37,7 @@ export default function Aktivasi() {
 
   return (
     <>
-      <Band kanan={<Link href="/masuk" className="pill-btn">Masuk</Link>}>
+      <Band>
         <div className="hero">
           <h1>{pakaiKode ? "Ganti kata sandi" : "Aktivasi akun anggota"}</h1>
           <p>{pakaiKode ? "Pakai kode dari pengurus untuk membuat kata sandi baru." : "Sekali saja: cocokkan No. Staff dan NIK KTP, lalu buat kata sandi sendiri."}</p>

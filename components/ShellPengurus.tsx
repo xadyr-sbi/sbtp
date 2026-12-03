@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { sb } from "@/lib/supabase/client";
 import { Ikon } from "./ui";
+import { TombolAkun } from "./Akun";
 
 export const MENU_P = [
   { href: "/p", label: "Beranda", ikon: "home", hp: true },
@@ -59,6 +60,7 @@ export function PBand({ judul, sub, children }: { judul: string; sub?: string; c
           {sub && <div className="t2">{sub}</div>}
           <div className="t1" style={{ fontSize: 20 }}>{judul}</div>
         </div>
+        <TombolAkun />
       </div>
       {children && <div style={{ maxWidth: 1100, margin: "14px auto 0" }}>{children}</div>}
     </header>

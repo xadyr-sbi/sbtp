@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sb } from "@/lib/supabase/client";
 import { Ikon } from "@/components/ui";
+import { TombolAkun } from "@/components/Akun";
 import { STS, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
 import { tglID, lokal } from "@/lib/fmt";
 
@@ -41,11 +42,6 @@ export default function HalAnggota() {
     })();
   }, [router]);
 
-  async function keluar() {
-    await sb().auth.signOut();
-    router.replace("/");
-    router.refresh();
-  }
 
   const nikSamar = (n?: string | null) => (n && n.length > 8 ? n.slice(0, 4) + " •••• •••• " + n.slice(-4) : n || "-");
 
@@ -58,7 +54,7 @@ export default function HalAnggota() {
             <div className="t2">Anggota{k ? ` · No. Staff ${k.no_staff}` : ""}</div>
             <div className="t1">Halo, {k?.nama?.split(" ")[0] || "anggota"}</div>
           </div>
-          <button className="icon-btn" onClick={keluar} aria-label="Keluar"><Ikon n="out" s={20} /></button>
+          <TombolAkun />
         </div>
       </header>
       <main className="page" style={{ marginTop: -78, maxWidth: 560 }}>

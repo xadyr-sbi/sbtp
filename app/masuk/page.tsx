@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
 import { sb } from "@/lib/supabase/client";
@@ -20,6 +20,7 @@ export default function Masuk() {
   const [mode, setMode] = useState<"anggota" | "pengurus">("anggota");
   const [proses, setProses] = useState(false);
   const [err, setErr] = useState("");
+  useEffect(() => { arahkan(router); }, [router]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
