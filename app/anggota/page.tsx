@@ -1,0 +1,138 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { sb } from "@/lib/supabase/client";
+import { Ikon } from "@/components/ui";
+import { STS, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
+import { tglID, lokal } from "@/lib/fmt";
+
+export default function HalAnggota() {
+  const router = useRouter();
+  const [k, setK] = useState<Karyawan | null>(null);
+  const [foto, setFoto] = useState<string>("");
+  const [kel, setKel] = useState<Keluhan[]>([]);
+  const [adu, setAdu] = useState<Aduan[]>([]);
+  const [pt, setPt] = useState("PT. Global Way Indonesia");
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const s = sb();
+      const { data: { user } } = await s.auth.getUser();
+      if (!user) return router.replace("/masuk");
+      const { data: p } = await s.from("pengguna").select("no_staff").eq("user_id", user.id).maybeSingle();
+      if (!p?.no_staff) { setErr("Akun ini belum terhubung ke data anggota. Hubungi pengurus."); return; }
+      const [a, b, c, d, o] = await Promise.all([
+        s.from("karyawan").select("*").eq("no_staff", p.no_staff).maybeSingle(),
+        s.from("foto").select("data").eq("no_staff", p.no_staff).maybeSingle(),
+        s.from("keluhan").select("id,nomor,tgl,kat,status,judul,info,selesai").eq("no_staff", p.no_staff).order("tgl", { ascending: false }),
+        s.from("aduan").select("*").eq("user_id", user.id).eq("ditangani", false).order("created_at", { ascending: false }),
+        s.from("pengaturan").select("v").eq("k", "org").maybeSingle(),
+      ]);
+      if (a.data) setK(a.data as Karyawan); else setErr("Data anggota belum ada di sistem. Hubungi pengurus.");
+      if (b.data) setFoto(b.data.data as string);
+      setKel((c.data as Keluhan[]) || []);
+      setAdu((d.data as Aduan[]) || []);
+      const v = o.data?.v as { pt?: string } | undefined;
+      if (v?.pt) setPt(v.pt);
+    })();
+  }, [router]);
+
+  async function keluar() {
+    await sb().auth.signOut();
+    router.replace("/");
+    router.refresh();
+  }
+
+  const nikSamar = (n?: string | null) => (n && n.length > 8 ? n.slice(0, 4) + " •••• •••• " + n.slice(-4) : n || "-");
+
+  return (
+    <>
+      <header className="band" style={{ paddingBottom: 96 }}>
+        <div className="band-top">
+          <img className="logo" src="/logo.png" alt="Lambang FSBI" />
+          <div style={{ flex: 1 }}>
+            <div className="t2">Anggota{k ? ` · No. Staff ${k.no_staff}` : ""}</div>
+            <div className="t1">Halo, {k?.nama?.split(" ")[0] || "anggota"}</div>
+          </div>
+          <button className="icon-btn" onClick={keluar} aria-label="Keluar"><Ikon n="out" s={20} /></button>
+        </div>
+      </header>
+      <main className="page" style={{ marginTop: -78, maxWidth: 560 }}>
+        {err && <div className="err">{err}</div>}
+
+        <section id="kta" className="kta" aria-label="Kartu tanda anggota digital" style={{ maxWidth: "none" }}>
+          <div className="hd">
+            <span className="lg"><img src="/logo.png" alt="" /></span>
+            <div><span>SERIKAT BURUH TINGKAT PERUSAHAAN</span><span className="b">FEDERASI SERIKAT BURUH INDEPENDEN</span><span>(SBTP – FSBI) {pt.toUpperCase()}</span></div>
+          </div>
+          <div className="tl">KARTU TANDA ANGGOTA</div>
+          <div className="bd">
+            {foto ? <img className="ph" src={foto} alt="Pas foto" /> : <div className="ph" />}
+            <dl>
+              <dt>No. Anggota</dt><dd>{k?.no_staff || "—"}</dd>
+              <dt>Nama</dt><dd>{k?.nama || "—"}</dd>
+              <dt>Departemen</dt><dd>{k?.dept || "—"}</dd>
+              <dt>Masuk kerja</dt><dd>{tglID(k?.masuk) || "—"}</dd>
+              <dt>Status</dt><dd>{k ? (k.serikat && k.status === "AKTIF" ? "ANGGOTA AKTIF" : k.serikat ? "ANGGOTA" : "BUKAN ANGGOTA") : "—"}</dd>
+            </dl>
+          </div>
+          <div className="st" />
+        </section>
+        {!foto && k && <p className="hint">Pas foto belum ada. Serahkan pas foto ke pengurus agar tampil di kartu.</p>}
+
+        <section id="keluhan" className="card">
+          <div className="row-h"><h2>Keluhan saya</h2><Link href="/keluhan">+ Kirim baru</Link></div>
+          {adu.map((a) => (
+            <div key={a.id} className="todo" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+              <div className="small"><b>{a.data.judul}</b><br /><span className="mut">Terkirim {tglID(lokal(a.created_at))} · menunggu dibaca pengurus</span></div>
+            </div>
+          ))}
+          {kel.map((x) => {
+            const i = Math.max(0, STS.indexOf(x.status));
+            return (
+              <div key={x.id} className="todo" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
+                <div className="small"><b>{x.judul}</b><br /><span className="mut">{x.nomor} · dilaporkan {tglID(x.tgl)}</span></div>
+                <ol className="steps" aria-label={`Tahap: ${x.status}`}>
+                  {["Baru", "Diproses", "Bipartit", "Mediasi", "Selesai"].map((s, j) => (
+                    <li key={s} className={(j <= i ? "done" : "") + (j === i ? " now" : "")}><i /><b>{s}</b></li>
+                  ))}
+                </ol>
+                {x.info && <p className="small" style={{ margin: 0 }}><b>Pesan pengurus:</b> {x.info}</p>}
+              </div>
+            );
+          })}
+          {!adu.length && !kel.length && <p className="hint">Belum ada keluhan.</p>}
+        </section>
+
+        {k && (
+          <section className="card">
+            <h2>Data diri</h2>
+            <dl className="dl">
+              <dt>NIK KTP</dt><dd>{nikSamar(k.nik)}</dd>
+              <dt>No. KPJ</dt><dd>{k.kpj || "-"}</dd>
+              <dt>Posisi</dt><dd>{k.posisi || "-"}</dd>
+              <dt>Tanggal lahir</dt><dd>{tglID(k.lahir) || "-"}</dd>
+              <dt>No. WA</dt><dd>{k.telp || "-"}</dd>
+            </dl>
+            <p className="hint">Ada data yang salah? <Link href="/keluhan">Laporkan ke pengurus</Link>.</p>
+          </section>
+        )}
+
+        <Link href="/bacaan" className="card ink" style={{ flexDirection: "row", alignItems: "center", textDecoration: "none" }}>
+          <Ikon n="book" c="#ffd400" />
+          <span style={{ flex: 1 }}><b style={{ display: "block" }}>Bacaan & laporan keuangan</b><span className="small" style={{ color: "#d9d2c9" }}>PKB, slip gaji, BPJS, hitung lembur & pesangon</span></span>
+          <Ikon n="right" s={18} c="#d9d2c9" />
+        </Link>
+      </main>
+      <nav className="bnav" aria-label="Menu anggota">
+        <a href="#kta" className="on"><Ikon n="card" />KTA saya</a>
+        <a href="#keluhan"><Ikon n="chat" />Keluhan</a>
+        <Link href="/bacaan"><Ikon n="book" />Bacaan</Link>
+        <button onClick={keluar}><Ikon n="out" />Keluar</button>
+      </nav>
+    </>
+  );
+}

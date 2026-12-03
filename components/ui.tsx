@@ -1,0 +1,97 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+const P: Record<string, React.ReactNode> = {
+  home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  book: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 21h15" /></>,
+  chat: <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>,
+  users: <><circle cx="9" cy="8" r="3.5" /><path d="M2 20c1-4 4-5 7-5s6 1 7 5" /><path d="M16 4a3.5 3.5 0 0 1 0 7M18 15c2 .5 3.5 2 4 5" /></>,
+  card: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="12" r="2.5" /><path d="M14 10h4M14 14h4" /></>,
+  more: <><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  doc: <><path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h7" /></>,
+  wa: <path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12z" />,
+  wallet: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></>,
+  gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>,
+  search: <><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></>,
+  right: <path d="M9 6l6 6-6 6" />,
+  out: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></>,
+  print: <><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M6 14h12v7H6z" /></>,
+  up: <><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 20h16" /></>,
+  down: <><path d="M12 4v12M6 10l6 6 6-6" /><path d="M4 20h16" /></>,
+  x: <path d="M6 6l12 12M18 6L6 18" />,
+  money: <><circle cx="12" cy="12" r="9" /><path d="M15 9c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.5 6 4.6 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.6-3.1-1.6M12 6v1.5M12 16.5V18" /></>,
+  key: <><circle cx="8" cy="15" r="4" /><path d="M11 12l9-9M17 6l3 3" /></>,
+};
+
+export function Ikon({ n, s = 22, c }: { n: keyof typeof P | string; s?: number; c?: string }) {
+  return (
+    <svg aria-hidden="true" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c || "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {P[n]}
+    </svg>
+  );
+}
+
+// ---------- toast ----------
+export function toast(m: string) {
+  window.dispatchEvent(new CustomEvent("sbtp-toast", { detail: m }));
+}
+export function ToastHost() {
+  const [m, setM] = useState<string | null>(null);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const h = (e: Event) => {
+      setM((e as CustomEvent).detail);
+      clearTimeout(t);
+      t = setTimeout(() => setM(null), 3200);
+    };
+    window.addEventListener("sbtp-toast", h);
+    return () => window.removeEventListener("sbtp-toast", h);
+  }, []);
+  return m ? <div className="toast" role="status">{m}</div> : null;
+}
+
+// ---------- lembar bawah (dialog) ----------
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", k);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="dlg" onClick={onClose}>
+      <div className="sheetc" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        {title && (
+          <div className="row-h" style={{ alignItems: "center" }}>
+            <h2>{title}</h2>
+            <button className="btn s" onClick={onClose} aria-label="Tutup"><Ikon n="x" s={18} /></button>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Bars({ items, max }: { items: { l: string; v: number; w: number; t: string }[]; max?: number }) {
+  if (!items.length) return <p className="hint">Belum ada data.</p>;
+  const mx = max ?? Math.max(1, ...items.map((i) => i.w));
+  return (
+    <div className="bars">
+      {items.map((b, i) => (
+        <div key={b.l + i}>
+          <div className="top"><span title={b.l}>{b.l}</span><span>{b.t}</span></div>
+          <div className="tr"><i style={{ width: `${(b.w / mx) * 100}%` }} /></div>
+        </div>
+      ))}
+    </div>
+  );
+}

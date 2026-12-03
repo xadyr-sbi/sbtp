@@ -1,63 +1,59 @@
 # Dashboard SBTP-FSBI
 
-Dashboard Serikat Buruh Tingkat Perusahaan – Federasi Serikat Buruh Independen.
-Dibuat dengan **Next.js** dan **Supabase**, lalu di-deploy ke **Vercel**.
+Dashboard Serikat Buruh Tingkat Perusahaan – Federasi Serikat Buruh Independen, PT. Global Way Indonesia.
+Dibangun dengan **Next.js 16** dan **Supabase**, lalu di-deploy di **Vercel**. Tampilannya dirancang untuk HP lebih dulu.
 
 ## Halaman
 
-| Alamat | Siapa yang bisa membuka | Isi |
+| Alamat | Untuk | Isi |
 |---|---|---|
-| `/` | Umum | Ringkasan: jumlah karyawan, anggota, KTA aktif, keluhan, per bagian dan per status kerja. Hanya angka, tanpa nama atau NIK. |
-| `/keluhan` | Umum | Formulir keluhan anggota. Boleh dikirim tanpa nama. |
-| `/login` | Pengurus | Halaman masuk. |
-| `/dashboard` | Pengurus | Ringkasan. |
-| `/dashboard/karyawan` | Pengurus | Data karyawan: tambah, ubah, hapus, tandai anggota, impor Excel, unduh Excel. |
-| `/dashboard/keluhan` | Pengurus | Baca keluhan, ubah status (baru, diproses, selesai), catat tanggapan, tombol WA. |
-| `/dashboard/kta` | Pengurus | Buat, ubah, dan cetak Kartu Tanda Anggota. |
+| `/` | Umum | Ringkasan keanggotaan (hanya angka), kepadatan per departemen, laporan keuangan, bacaan terbaru |
+| `/bacaan` | Umum | Bacaan dan laporan keuangan (PDF) |
+| `/keluhan` | Umum / anggota | Formulir keluhan, boleh tanpa nama |
+| `/masuk` | Anggota & pengurus | Anggota masuk dengan No. Staff, pengurus masuk dengan email |
+| `/aktivasi` | Anggota | Aktivasi akun dengan kode dari pengurus; juga untuk ganti kata sandi yang lupa |
+| `/anggota` | Anggota | KTA digital, status keluhan, data diri |
+| `/p` | Pengurus | Beranda: hal yang perlu ditindaklanjuti, saldo kas, ringkasan |
+| `/p/karyawan` | Pengurus | Impor Excel ALL EMPLOYEE, cari dan saring, detail, pas foto, CSV |
+| `/p/keluhan` | Pengurus | Kotak masuk formulir, catat keluhan, cetak laporan per kasus, rekap bulanan |
+| `/p/kta` | Pengurus | Cetak KTA A4 (10 per lembar, bolak-balik), kode aktivasi akun anggota |
+| `/p/iuran` | Pengurus | Buku iuran dan saldo kas berjalan |
+| `/p/surat` | Pengurus | Pembuat surat dengan kop resmi, 6 template, arsip |
+| `/p/bacaan` | Pengurus | Tambah bacaan dan laporan keuangan (PDF) |
+| `/p/broadcast` | Pengurus | Broadcast WA satu per satu ke anggota aktif |
+| `/p/pengaturan` | Pengurus | Data organisasi, tanda tangan, cadangan/pulihkan, akun pengurus |
 
-## Langkah pemasangan (sekali saja)
+## Pemasangan
 
 ### 1. Supabase: buat tabel
-1. Buka proyek Supabase, lalu **SQL Editor**, lalu **New query**.
-2. Salin seluruh isi file [`supabase/schema.sql`](supabase/schema.sql), tempel di sana, lalu klik **Run**.
+Buka **SQL Editor → New query**, tempel seluruh isi [`supabase/schema.sql`](supabase/schema.sql), lalu klik **Run**.
 
-### 2. Supabase: akun pengurus
-1. Buka **Authentication → Sign In / Providers**. Matikan **Allow new users to sign up** supaya orang lain tidak bisa mendaftar sendiri.
-2. Buka **Authentication → Users → Add user → Create new user**. Isi email dan kata sandi pengurus, lalu centang **Auto Confirm User**.
-   Semua akun yang dibuat di sini dianggap **pengurus**.
+### 2. Supabase: akun pengurus pertama
+1. Buka **Authentication → Sign In / Providers**, lalu matikan **Allow new users to sign up**.
+2. Buka **Authentication → Users → Add user → Create new user**. Isi email dan kata sandi, lalu centang **Auto Confirm User**.
+3. Kembali ke **SQL Editor** dan jalankan perintah berikut. Ganti emailnya terlebih dahulu:
+   ```sql
+   insert into public.pengguna (user_id, peran, nama)
+     select id, 'pengurus', 'Sunardi' from auth.users where email = 'GANTI@email.com'
+     on conflict (user_id) do update set peran = 'pengurus';
+   ```
+Pengurus berikutnya bisa ditambahkan langsung dari menu **Pengaturan** di dashboard.
 
-### 3. Vercel: hubungkan repo ini
-1. Buka vercel.com, klik **Add New… → Project**, lalu pilih repo **xadyr-sbi/sbtp** dan klik **Import**.
-2. Buka bagian **Environment Variables**, lalu isi dua variabel berikut:
-   - `NEXT_PUBLIC_SUPABASE_URL`: Project URL dari Supabase (**Project Settings → API**)
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: kunci **anon / publishable** dari halaman yang sama
-3. Klik **Deploy**.
+### 3. Vercel: Environment Variables
+| Key | Value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://xxxxx.supabase.co`, tanpa `/rest/v1` di belakangnya |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | kunci **Publishable** (`sb_publishable_…`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | kunci **Secret** (`sb_secret_…`). Kunci ini **hanya diisi di Vercel** dan dipakai untuk aktivasi akun anggota serta menambah pengurus |
 
-> ⚠️ Jangan pernah memasukkan kunci **service_role** atau **secret** ke Vercel atau GitHub.
+Setelah variabel diubah, buka **Deployments**, klik **⋯** pada deployment terakhir, lalu pilih **Redeploy**.
 
 ### 4. Isi data
-Login di `/login`, buka menu **Karyawan**, klik **Impor Excel**, lalu pilih file ALL karyawan.
-Kolom yang dikenali otomatis:
+1. Masuk sebagai pengurus, buka **Pengaturan**, lalu klik **Pulihkan dari file** dan pilih file cadangan `.json` dari dashboard lama.
+2. Buka **Karyawan**, lalu klik **Unggah / perbarui** dan pilih file `ALL_EMPLOYEE_GWI.xlsm`.
+3. Buka **KTA & aktivasi**, pilih anggota, lalu klik **Buat kode**. Bagikan kodenya dengan cara dicetak atau dikirim lewat WA.
 
-- NIK
-- Nama
-- Bagian/Departemen
-- Jabatan
-- Status
-- JK atau L/P
-- Tgl Masuk
-- No HP
-- Anggota
-
-Kolom lain tetap disimpan sebagai data tambahan.
-Impor ulang dengan NIK yang sama akan **memperbarui** data, bukan menggandakannya.
-
-## Menjalankan di komputer (opsional)
-```bash
-cp .env.example .env.local   # lalu isi URL & kunci Supabase
-npm install
-npm run dev                  # buka http://localhost:3000
-```
-
-## Ganti warna tema
-Ubah nilai `--utama` dan variabel lain di bagian atas `app/globals.css`.
+## Catatan teknis
+- Browser tidak langsung menghubungi `supabase.co`. Semua permintaan lewat `/sb/*` di domain Vercel (lihat `next.config.ts`), karena domain Supabase diblokir oleh sebagian provider internet di Indonesia.
+- Hak akses diatur dengan Row Level Security. Orang umum hanya melihat angka ringkasan dan bacaan. Anggota hanya melihat data dan keluhannya sendiri. Pengurus melihat semua data.
+- Akun anggota memakai email buatan `<no_staff>@anggota.sbtp-fsbi.id`. Anggota tidak perlu tahu email ini, karena cukup masuk dengan No. Staff.

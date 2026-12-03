@@ -1,102 +1,40 @@
 import * as XLSX from "xlsx";
 import type { Karyawan } from "./types";
 
-type Baris = Omit<Karyawan, "id">;
-
-// Nama kolom di Excel -> kolom database. Huruf besar/kecil & spasi diabaikan.
-const PETA: Record<string, keyof Baris> = {
-  nik: "nik", noinduk: "nik", nomorinduk: "nik", noinduk_karyawan: "nik", nip: "nik", idkaryawan: "nik",
-  nama: "nama", namakaryawan: "nama", namalengkap: "nama",
-  bagian: "bagian", departemen: "bagian", dept: "bagian", divisi: "bagian", seksi: "bagian", unit: "bagian",
-  jabatan: "jabatan", posisi: "jabatan",
-  status: "status_kerja", statuskerja: "status_kerja", statuskaryawan: "status_kerja", statuspegawai: "status_kerja",
-  jk: "jenis_kelamin", jeniskelamin: "jenis_kelamin", gender: "jenis_kelamin", lp: "jenis_kelamin",
-  tglmasuk: "tanggal_masuk", tanggalmasuk: "tanggal_masuk", tmt: "tanggal_masuk", mulaikerja: "tanggal_masuk", joindate: "tanggal_masuk",
-  nohp: "no_hp", hp: "no_hp", notelp: "no_hp", telepon: "no_hp", wa: "no_hp", nowa: "no_hp",
-  anggota: "anggota", anggotaserikat: "anggota", statusanggota: "anggota",
-};
-
-// Kolom yang diabaikan (nomor urut)
-const ABAIKAN = new Set(["no", "nourut", "nomor", "urut"]);
-
-function kunci(s: string) {
-  return s.toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-
-function keTanggal(v: unknown): string | null {
-  if (v === null || v === undefined || v === "") return null;
-  if (v instanceof Date && !isNaN(v.getTime())) {
-    const d = new Date(v.getTime() - v.getTimezoneOffset() * 60000);
-    return d.toISOString().slice(0, 10);
-  }
-  if (typeof v === "number") {
-    const p = XLSX.SSF.parse_date_code(v);
-    if (p) return `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
-  }
-  const s = String(v).trim();
-  // dd/mm/yyyy atau dd-mm-yyyy
+const clean = (v: unknown) => String(v ?? "").replace(/_x000D_/gi, "").replace(/\s+/g, " ").trim();
+const xdate = (v: unknown): string | null => {
+  if (v === "" || v == null) return null;
+  if (typeof v === "number") return new Date(Date.UTC(1899, 11, 30) + Math.round(v * 864e5)).toISOString().slice(0, 10);
+  const s = clean(v);
   const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
   if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-  return null;
-}
+  return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : null;
+};
+const bigNum = (v: unknown) => (typeof v === "number" ? String(BigInt(Math.round(v))) : clean(v));
+const JK: Record<string, string> = { female: "Perempuan", male: "Laki-laki" };
+const KW: Record<string, string> = { unmarried: "Belum kawin", married: "Kawin", divorced: "Cerai", widowed: "Cerai mati" };
 
-function keBoolean(v: unknown) {
-  const s = String(v ?? "").trim().toLowerCase();
-  return ["ya", "y", "yes", "1", "true", "anggota", "aktif", "v", "✓"].includes(s);
-}
-
-export type HasilBaca = { baris: Baris[]; dilewati: number; kolomDikenal: string[]; kolomLain: string[] };
-
-export async function bacaExcel(file: File): Promise<HasilBaca> {
-  const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: "array", cellDates: true });
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: null, raw: true });
-
-  const kolomDikenal = new Set<string>();
-  const kolomLain = new Set<string>();
-  const hasil: Baris[] = [];
-  let dilewati = 0;
-
-  for (const r of rows) {
-    const b: Baris = {
-      nik: null, nama: "", bagian: null, jabatan: null, status_kerja: null,
-      jenis_kelamin: null, tanggal_masuk: null, no_hp: null, anggota: false, data_lain: {},
-    };
-    for (const [judul, nilai] of Object.entries(r)) {
-      if (ABAIKAN.has(kunci(judul))) continue;
-      const tujuan = PETA[kunci(judul)];
-      if (!tujuan) {
-        if (nilai !== null && nilai !== "" && !/^__EMPTY/.test(judul)) {
-          b.data_lain[judul] = nilai instanceof Date ? keTanggal(nilai) : nilai;
-          kolomLain.add(judul);
-        }
-        continue;
-      }
-      kolomDikenal.add(judul);
-      if (tujuan === "tanggal_masuk") b.tanggal_masuk = keTanggal(nilai);
-      else if (tujuan === "anggota") b.anggota = keBoolean(nilai);
-      else if (tujuan === "jenis_kelamin") {
-        const s = String(nilai ?? "").trim().toUpperCase();
-        b.jenis_kelamin = s.startsWith("L") ? "L" : s.startsWith("P") || s.startsWith("W") ? "P" : s || null;
-      } else {
-        const s = nilai === null ? "" : String(nilai).trim();
-        (b as Record<string, unknown>)[tujuan] = s || null;
-      }
-    }
-    if (!b.nama) {
-      dilewati++;
-      continue;
-    }
-    hasil.push(b);
+/** Membaca file ALL EMPLOYEE (sheet ALLkaryawan, header "Staff No." di kolom B) */
+export async function bacaKaryawan(file: File): Promise<{ sheet: string; rows: Karyawan[] }> {
+  const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+  const name = wb.SheetNames.find((n) => /allkaryawan/i.test(n.replace(/\s/g, ""))) || wb.SheetNames[0];
+  const raw = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[name], { header: "A", raw: true, defval: "" });
+  const hi = raw.findIndex((r) => /staff\s*no/i.test(clean(r.B)));
+  if (hi < 0) throw new Error('Kolom "Staff No." (kolom B) tidak ditemukan.');
+  const seen = new Map<string, Karyawan>();
+  for (const r of raw.slice(hi + 1)) {
+    const no = clean(r.B), nama = clean(r.C);
+    if (!no || !nama) continue;
+    const j = r.J;
+    const ang = !(j === "" || j == null || j === 0 || clean(j) === "");
+    const jk = clean(r.H), kw = clean(r.I);
+    seen.set(no, {
+      no_staff: no, nama, kpj: bigNum(r.D) || null, dept: clean(r.E) || null,
+      jk: JK[jk.toLowerCase()] || jk || null, kawin: KW[kw.toLowerCase()] || kw || null,
+      serikat: ang, iuran: ang ? Math.round(Number(j) || 0) : 0,
+      lahir: xdate(r.L), nik: bigNum(r.M) || null, masuk: xdate(r.N), posisi: clean(r.P) || null,
+      status: clean(r.R).toUpperCase() || null, alamat: clean(r.X) || null, telp: clean(r.Z) || null, hp: clean(r.AC) || null,
+    });
   }
-  return { baris: hasil, dilewati, kolomDikenal: [...kolomDikenal], kolomLain: [...kolomLain] };
-}
-
-export function unduhExcel(nama: string, data: Record<string, unknown>[]) {
-  const ws = XLSX.utils.json_to_sheet(data);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Data");
-  XLSX.writeFile(wb, nama);
+  return { sheet: name, rows: [...seen.values()] };
 }

@@ -1,15 +1,27 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { ToastHost } from "@/components/ui";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dashboard SBTP-FSBI",
+  title: "SBTP-FSBI PT. Global Way Indonesia",
   description: "Dashboard Serikat Buruh Tingkat Perusahaan – Federasi Serikat Buruh Independen",
+  icons: { icon: "/logo.png", apple: "/logo.png" },
+  robots: { index: false, follow: false },
 };
+export const viewport: Viewport = { themeColor: "#c8102e", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
-      <body>{children}</body>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+      </head>
+      <body>
+        {children}
+        <ToastHost />
+        <div id="print" />
+      </body>
     </html>
   );
 }

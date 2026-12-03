@@ -1,138 +1,274 @@
 -- =====================================================================
--- DASHBOARD SBTP-FSBI — Skema database Supabase
+-- DASHBOARD SBTP-FSBI — skema database (Supabase)
 -- Cara pakai: Supabase > SQL Editor > New query > tempel SEMUA isi file
--- ini > klik RUN. Aman dijalankan ulang.
+-- ini > Run. Aman dijalankan ulang (tidak menghapus data).
 -- =====================================================================
 
--- ---------- 1. TABEL KARYAWAN ----------
-create table if not exists public.karyawan (
-  id             uuid primary key default gen_random_uuid(),
-  nik            text unique,
-  nama           text not null,
-  bagian         text,
-  jabatan        text,
-  status_kerja   text,          -- mis. PKWTT / PKWT / Harian
-  jenis_kelamin  text,          -- L / P
-  tanggal_masuk  date,
-  no_hp          text,
-  anggota        boolean not null default false,  -- anggota serikat?
-  data_lain      jsonb not null default '{}'::jsonb, -- kolom Excel lainnya
-  created_at     timestamptz not null default now(),
-  updated_at     timestamptz not null default now()
+-- ---------- PERAN PENGGUNA ----------
+-- Setiap akun login punya satu baris di sini: 'pengurus' atau 'anggota'.
+create table if not exists public.pengguna (
+  user_id   uuid primary key references auth.users(id) on delete cascade,
+  peran     text not null check (peran in ('pengurus','anggota')),
+  no_staff  text,
+  nama      text,
+  created_at timestamptz not null default now()
 );
 
--- ---------- 2. TABEL KTA (Kartu Tanda Anggota) ----------
-create table if not exists public.kta (
-  id              uuid primary key default gen_random_uuid(),
-  nomor_kta       text unique not null,
-  karyawan_id     uuid references public.karyawan(id) on delete set null,
-  nama            text not null,
-  nik             text,
-  bagian          text,
-  tanggal_terbit  date not null default current_date,
-  berlaku_sampai  date,
-  status          text not null default 'aktif' check (status in ('aktif','nonaktif')),
-  created_at      timestamptz not null default now()
-);
-
--- ---------- 3. TABEL KELUHAN ANGGOTA ----------
-create table if not exists public.keluhan (
-  id          uuid primary key default gen_random_uuid(),
-  created_at  timestamptz not null default now(),
-  nama        text,
-  nik         text,
-  bagian      text,
-  no_hp       text,
-  anonim      boolean not null default false,
-  kategori    text not null default 'Lainnya',
-  isi         text not null check (char_length(isi) between 5 and 5000),
-  status      text not null default 'baru' check (status in ('baru','diproses','selesai')),
-  tanggapan   text,
-  updated_at  timestamptz not null default now()
-);
-
--- ---------- 4. updated_at otomatis ----------
-create or replace function public.set_updated_at() returns trigger
-language plpgsql as $$
-begin new.updated_at = now(); return new; end $$;
-
-drop trigger if exists trg_karyawan_updated on public.karyawan;
-create trigger trg_karyawan_updated before update on public.karyawan
-  for each row execute function public.set_updated_at();
-
-drop trigger if exists trg_keluhan_updated on public.keluhan;
-create trigger trg_keluhan_updated before update on public.keluhan
-  for each row execute function public.set_updated_at();
-
--- ---------- 5. KEAMANAN (Row Level Security) ----------
--- Prinsip: yang LOGIN = pengurus. Matikan pendaftaran umum di
--- Authentication > Sign In / Providers > "Allow new users to sign up" = OFF,
--- lalu buat akun pengurus lewat Authentication > Users > Add user.
-alter table public.karyawan enable row level security;
-alter table public.kta      enable row level security;
-alter table public.keluhan  enable row level security;
-
--- Karyawan & KTA: hanya pengurus (login)
-drop policy if exists "pengurus kelola karyawan" on public.karyawan;
-create policy "pengurus kelola karyawan" on public.karyawan
-  for all to authenticated using (true) with check (true);
-
-drop policy if exists "pengurus kelola kta" on public.kta;
-create policy "pengurus kelola kta" on public.kta
-  for all to authenticated using (true) with check (true);
-
--- Keluhan: siapa saja boleh MENGIRIM, hanya pengurus yang boleh MEMBACA/MENGUBAH
-drop policy if exists "siapa saja kirim keluhan" on public.keluhan;
-create policy "siapa saja kirim keluhan" on public.keluhan
-  for insert to anon, authenticated
-  with check (status = 'baru' and tanggapan is null);
-
-drop policy if exists "pengurus baca keluhan" on public.keluhan;
-create policy "pengurus baca keluhan" on public.keluhan
-  for select to authenticated using (true);
-
-drop policy if exists "pengurus ubah keluhan" on public.keluhan;
-create policy "pengurus ubah keluhan" on public.keluhan
-  for update to authenticated using (true) with check (true);
-
-drop policy if exists "pengurus hapus keluhan" on public.keluhan;
-create policy "pengurus hapus keluhan" on public.keluhan
-  for delete to authenticated using (true);
-
--- ---------- 6. RINGKASAN PUBLIK ----------
--- Hanya ANGKA (tanpa nama/NIK) supaya halaman Ringkasan aman dilihat umum.
-create or replace function public.ringkasan_publik()
-returns json
-language sql
-security definer
-set search_path = public
-as $$
-  select json_build_object(
-    'total_karyawan', (select count(*) from karyawan),
-    'total_anggota',  (select count(*) from karyawan where anggota),
-    'laki_laki',      (select count(*) from karyawan where upper(left(coalesce(jenis_kelamin,''),1)) = 'L'),
-    'perempuan',      (select count(*) from karyawan where upper(left(coalesce(jenis_kelamin,''),1)) = 'P'),
-    'kta_aktif',      (select count(*) from kta where status = 'aktif'),
-    'keluhan_total',  (select count(*) from keluhan),
-    'keluhan_baru',   (select count(*) from keluhan where status = 'baru'),
-    'keluhan_proses', (select count(*) from keluhan where status = 'diproses'),
-    'keluhan_selesai',(select count(*) from keluhan where status = 'selesai'),
-    'per_bagian', coalesce((
-      select json_agg(x order by x.jumlah desc) from (
-        select coalesce(nullif(trim(bagian),''),'(Tanpa bagian)') as bagian,
-               count(*) as jumlah,
-               count(*) filter (where anggota) as anggota
-        from karyawan group by 1
-      ) x), '[]'::json),
-    'per_status_kerja', coalesce((
-      select json_agg(y order by y.jumlah desc) from (
-        select coalesce(nullif(trim(status_kerja),''),'(Belum diisi)') as status,
-               count(*) as jumlah
-        from karyawan group by 1
-      ) y), '[]'::json),
-    'diperbarui', now()
-  );
+create or replace function public.is_pengurus() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from pengguna where user_id = auth.uid() and peran = 'pengurus');
 $$;
 
+create or replace function public.my_no_staff() returns text
+language sql stable security definer set search_path = public as $$
+  select no_staff from pengguna where user_id = auth.uid() and peran = 'anggota';
+$$;
+
+create or replace function public.peran_saya() returns text
+language sql stable security definer set search_path = public as $$
+  select peran from pengguna where user_id = auth.uid();
+$$;
+
+-- ---------- KARYAWAN (dari Excel ALL EMPLOYEE) ----------
+create table if not exists public.karyawan (
+  no_staff  text primary key,
+  nama      text not null,
+  kpj       text,
+  dept      text,
+  jk        text,
+  kawin     text,
+  serikat   boolean not null default false,
+  iuran     integer not null default 0,
+  lahir     date,
+  nik       text,
+  masuk     date,
+  posisi    text,
+  status    text,
+  alamat    text,
+  telp      text,
+  hp        text,
+  updated_at timestamptz not null default now()
+);
+create index if not exists karyawan_dept_idx on public.karyawan(dept);
+
+create table if not exists public.foto (
+  no_staff text primary key,
+  data     text not null,            -- data:image/jpeg;base64,...
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.kta_cetak (
+  no_staff text primary key,
+  tgl      date not null default current_date
+);
+
+-- Kode aktivasi akun anggota (dibagikan pengurus)
+create table if not exists public.aktivasi (
+  no_staff  text primary key,
+  kode      text not null,
+  dibuat    timestamptz not null default now(),
+  dipakai   timestamptz
+);
+
+-- ---------- KELUHAN ----------
+create table if not exists public.keluhan (
+  id        uuid primary key default gen_random_uuid(),
+  nomor     text,
+  tgl       date not null default current_date,
+  kat       text not null default 'Lainnya',
+  status    text not null default 'Baru',
+  pic       text,
+  judul     text not null,
+  kro       text,
+  tun       text,
+  tl        text,          -- catatan internal pengurus
+  info      text,          -- pesan untuk pelapor (terlihat oleh anggota)
+  no_staff  text,
+  nama      text,
+  dept      text,
+  posisi    text,
+  serikat   text,
+  telp      text,
+  selesai   date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists keluhan_no_idx on public.keluhan(no_staff);
+
+-- Kotak masuk dari formulir (umum / anggota)
+create table if not exists public.aduan (
+  id         uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  user_id    uuid default auth.uid(),
+  no_staff   text,
+  data       jsonb not null,
+  ditangani  boolean not null default false
+);
+
+-- ---------- ORGANISASI ----------
+create table if not exists public.pengaturan (
+  k text primary key,
+  v jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.surat (
+  id    uuid primary key default gen_random_uuid(),
+  jenis text, no text, tgl date, lamp text, hal text, kpd text, isi text, tem text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.iuran (
+  tahun  integer not null,
+  bulan  integer not null check (bulan between 0 and 11),
+  harus  bigint,
+  terima bigint,
+  tgl    date,
+  keluar bigint,
+  ket    text,
+  primary key (tahun, bulan)
+);
+
+-- Bacaan & laporan keuangan (dibaca semua orang)
+create table if not exists public.bacaan (
+  id        uuid primary key default gen_random_uuid(),
+  kategori  text not null default 'bacaan' check (kategori in ('bacaan','keuangan')),
+  judul     text not null,
+  rin       text,
+  url       text,
+  file_path text,
+  file_name text,
+  file_size bigint,
+  file_type text,
+  tgl       date not null default current_date,
+  created_at timestamptz not null default now()
+);
+
+-- Broadcast WA (dikirim satu per satu dari HP pengurus)
+create table if not exists public.broadcast (
+  id         uuid primary key default gen_random_uuid(),
+  pesan      text not null,
+  sasaran    text,
+  penerima   jsonb not null default '[]'::jsonb,  -- [{no,nama,wa}]
+  terkirim   jsonb not null default '[]'::jsonb,  -- [no,...]
+  created_at timestamptz not null default now()
+);
+
+-- ---------- updated_at otomatis ----------
+create or replace function public.set_updated_at() returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end $$;
+drop trigger if exists trg_keluhan_upd on public.keluhan;
+create trigger trg_keluhan_upd before update on public.keluhan for each row execute function public.set_updated_at();
+
+-- ---------- KEAMANAN (Row Level Security) ----------
+alter table public.pengguna   enable row level security;
+alter table public.karyawan   enable row level security;
+alter table public.foto       enable row level security;
+alter table public.kta_cetak  enable row level security;
+alter table public.aktivasi   enable row level security;
+alter table public.keluhan    enable row level security;
+alter table public.aduan      enable row level security;
+alter table public.pengaturan enable row level security;
+alter table public.surat      enable row level security;
+alter table public.iuran      enable row level security;
+alter table public.bacaan     enable row level security;
+alter table public.broadcast  enable row level security;
+
+do $$
+declare t text;
+begin
+  -- tabel yang hanya untuk pengurus
+  foreach t in array array['kta_cetak','aktivasi','surat','iuran','broadcast'] loop
+    execute format('drop policy if exists "pengurus penuh" on public.%I', t);
+    execute format('create policy "pengurus penuh" on public.%I for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus())', t);
+  end loop;
+end $$;
+
+-- pengguna: lihat diri sendiri; pengurus lihat & kelola semua
+drop policy if exists "lihat diri" on public.pengguna;
+create policy "lihat diri" on public.pengguna for select to authenticated using (user_id = auth.uid() or public.is_pengurus());
+drop policy if exists "pengurus kelola" on public.pengguna;
+create policy "pengurus kelola" on public.pengguna for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+
+-- karyawan & foto: pengurus semua, anggota hanya miliknya
+drop policy if exists "pengurus penuh" on public.karyawan;
+create policy "pengurus penuh" on public.karyawan for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+drop policy if exists "anggota lihat diri" on public.karyawan;
+create policy "anggota lihat diri" on public.karyawan for select to authenticated using (no_staff = public.my_no_staff());
+
+drop policy if exists "pengurus penuh" on public.foto;
+create policy "pengurus penuh" on public.foto for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+drop policy if exists "anggota lihat diri" on public.foto;
+create policy "anggota lihat diri" on public.foto for select to authenticated using (no_staff = public.my_no_staff());
+
+-- keluhan: pengurus semua, anggota hanya keluhannya
+drop policy if exists "pengurus penuh" on public.keluhan;
+create policy "pengurus penuh" on public.keluhan for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+drop policy if exists "anggota lihat diri" on public.keluhan;
+create policy "anggota lihat diri" on public.keluhan for select to authenticated using (no_staff = public.my_no_staff());
+
+-- aduan: siapa saja boleh kirim; pengirim melihat miliknya; pengurus kelola
+drop policy if exists "kirim aduan" on public.aduan;
+create policy "kirim aduan" on public.aduan for insert to anon, authenticated with check (ditangani = false);
+drop policy if exists "lihat aduan" on public.aduan;
+create policy "lihat aduan" on public.aduan for select to authenticated using (public.is_pengurus() or user_id = auth.uid());
+drop policy if exists "pengurus ubah aduan" on public.aduan;
+create policy "pengurus ubah aduan" on public.aduan for update to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+drop policy if exists "pengurus hapus aduan" on public.aduan;
+create policy "pengurus hapus aduan" on public.aduan for delete to authenticated using (public.is_pengurus());
+
+-- pengaturan: 'org' boleh dibaca semua (nama, kop), sisanya pengurus
+drop policy if exists "baca org" on public.pengaturan;
+create policy "baca org" on public.pengaturan for select to anon, authenticated using (k = 'org' or public.is_pengurus());
+drop policy if exists "pengurus penuh" on public.pengaturan;
+create policy "pengurus penuh" on public.pengaturan for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+
+-- bacaan: dibaca semua orang, ditulis pengurus
+drop policy if exists "baca semua" on public.bacaan;
+create policy "baca semua" on public.bacaan for select to anon, authenticated using (true);
+drop policy if exists "pengurus penuh" on public.bacaan;
+create policy "pengurus penuh" on public.bacaan for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+
+-- ---------- RINGKASAN UMUM (hanya angka, tanpa data pribadi) ----------
+create or replace function public.ringkasan_publik() returns json
+language sql stable security definer set search_path = public as $$
+  with a as (select * from karyawan where upper(coalesce(status,'')) = 'AKTIF')
+  select json_build_object(
+    'total',   (select count(*) from a),
+    'ang',     (select count(*) from a where serikat),
+    'non',     (select count(*) from a where not serikat),
+    'ang_p',   (select count(*) from a where serikat and lower(jk) like 'p%'),
+    'ang_l',   (select count(*) from a where serikat and lower(jk) like 'l%'),
+    'non_p',   (select count(*) from a where not serikat and lower(jk) like 'p%'),
+    'non_l',   (select count(*) from a where not serikat and lower(jk) like 'l%'),
+    'kel_buka',(select count(*) from keluhan where status <> 'Selesai'),
+    'kel_total',(select count(*) from keluhan),
+    'per_dept', coalesce((select json_agg(x order by x.jml desc) from (
+        select coalesce(nullif(dept,''),'(tanpa departemen)') as dept,
+               count(*) as jml, count(*) filter (where serikat) as ang
+        from a group by 1) x), '[]'::json),
+    'diperbarui', (select max(updated_at) from karyawan)
+  );
+$$;
 revoke all on function public.ringkasan_publik() from public;
 grant execute on function public.ringkasan_publik() to anon, authenticated;
+
+-- ---------- PENYIMPANAN FILE (bacaan & laporan keuangan) ----------
+insert into storage.buckets (id, name, public) values ('baca','baca', true)
+on conflict (id) do nothing;
+drop policy if exists "baca publik" on storage.objects;
+create policy "baca publik" on storage.objects for select to anon, authenticated using (bucket_id = 'baca');
+drop policy if exists "pengurus unggah" on storage.objects;
+create policy "pengurus unggah" on storage.objects for insert to authenticated with check (bucket_id = 'baca' and public.is_pengurus());
+drop policy if exists "pengurus hapus" on storage.objects;
+create policy "pengurus hapus" on storage.objects for delete to authenticated using (bucket_id = 'baca' and public.is_pengurus());
+
+-- =====================================================================
+-- JADIKAN AKUN PENGURUS
+-- 1) Authentication > Users > Add user > isi email & password pengurus
+--    (centang Auto Confirm User).
+-- 2) Ganti email di bawah, hapus tanda -- di depannya, lalu Run baris itu:
+-- insert into public.pengguna (user_id, peran, nama)
+--   select id, 'pengurus', 'Sunardi' from auth.users where email = 'GANTI@email.com'
+--   on conflict (user_id) do update set peran = 'pengurus';
+-- =====================================================================

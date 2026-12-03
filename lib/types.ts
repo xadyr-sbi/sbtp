@@ -1,72 +1,52 @@
 export type Karyawan = {
-  id: string;
-  nik: string | null;
-  nama: string;
-  bagian: string | null;
-  jabatan: string | null;
-  status_kerja: string | null;
-  jenis_kelamin: string | null;
-  tanggal_masuk: string | null;
-  no_hp: string | null;
-  anggota: boolean;
-  data_lain: Record<string, unknown>;
+  no_staff: string; nama: string; kpj: string | null; dept: string | null; jk: string | null;
+  kawin: string | null; serikat: boolean; iuran: number; lahir: string | null; nik: string | null;
+  masuk: string | null; posisi: string | null; status: string | null; alamat: string | null;
+  telp: string | null; hp: string | null; updated_at?: string;
 };
 
 export type Keluhan = {
-  id: string;
-  created_at: string;
-  nama: string | null;
-  nik: string | null;
-  bagian: string | null;
-  no_hp: string | null;
-  anonim: boolean;
-  kategori: string;
-  isi: string;
-  status: "baru" | "diproses" | "selesai";
-  tanggapan: string | null;
+  id: string; nomor: string | null; tgl: string; kat: string; status: string; pic: string | null;
+  judul: string; kro: string | null; tun: string | null; tl: string | null; info: string | null;
+  no_staff: string | null; nama: string | null; dept: string | null; posisi: string | null;
+  serikat: string | null; telp: string | null; selesai: string | null; created_at?: string;
 };
 
-export type Kta = {
-  id: string;
-  nomor_kta: string;
-  karyawan_id: string | null;
-  nama: string;
-  nik: string | null;
-  bagian: string | null;
-  tanggal_terbit: string;
-  berlaku_sampai: string | null;
-  status: "aktif" | "nonaktif";
+export type Aduan = {
+  id: string; created_at: string; user_id: string | null; no_staff: string | null; ditangani: boolean;
+  data: { nama?: string; no?: string; dept?: string; wa?: string; kat?: string; judul?: string; kro?: string; tun?: string };
+};
+
+export type Bacaan = {
+  id: string; kategori: "bacaan" | "keuangan"; judul: string; rin: string | null; url: string | null;
+  file_path: string | null; file_name: string | null; file_size: number | null; file_type: string | null;
+  tgl: string; created_at: string;
+};
+
+export type Surat = {
+  id?: string; jenis: string; no: string; tgl: string; lamp: string; hal: string; kpd: string; isi: string; tem: string; created_at?: string;
+};
+
+export type Iuran = { tahun: number; bulan: number; harus: number | null; terima: number | null; tgl: string | null; keluar: number | null; ket: string | null };
+
+export type Org = {
+  nama: string; bukti: string; alamat: string; kota: string; kode: string; noAwal: string;
+  wa: string; email: string; pt: string; ketua: string; sekr: string; bend: string; ttd: string;
 };
 
 export type Ringkasan = {
-  total_karyawan: number;
-  total_anggota: number;
-  laki_laki: number;
-  perempuan: number;
-  kta_aktif: number;
-  keluhan_total: number;
-  keluhan_baru: number;
-  keluhan_proses: number;
-  keluhan_selesai: number;
-  per_bagian: { bagian: string; jumlah: number; anggota: number }[];
-  per_status_kerja: { status: string; jumlah: number }[];
-  diperbarui: string;
+  total: number; ang: number; non: number; ang_p: number; ang_l: number; non_p: number; non_l: number;
+  kel_buka: number; kel_total: number; per_dept: { dept: string; jml: number; ang: number }[]; diperbarui: string | null;
 };
 
-export const KATEGORI_KELUHAN = [
-  "Upah / Lembur",
-  "BPJS / Jaminan Sosial",
-  "Cuti / Izin",
-  "K3 (Keselamatan Kerja)",
-  "Perlakuan Atasan",
-  "Status Kerja / Kontrak",
-  "Fasilitas",
-  "Lainnya",
-];
+export const KAT = ["Upah & tunjangan","Lembur","Jam kerja & shift","Cuti & izin","K3 / keselamatan kerja","Kontrak / PKWT / PHK","BPJS / jaminan sosial","Mutasi & jabatan","Sanksi / SP","Perlakuan atasan / intimidasi","Pelecehan / diskriminasi","Fasilitas kerja","Lainnya"];
+export const STS = ["Baru","Diproses","Dibawa ke bipartit","Mediasi Disnaker","Selesai"];
 
-export function tgl(s: string | null | undefined) {
-  if (!s) return "-";
-  const d = new Date(s);
-  if (isNaN(d.getTime())) return s;
-  return d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-}
+export const DEF_ORG: Org = {
+  nama: "SBTP-FSBI PT. Global Way Indonesia", bukti: "005/SP – SB/XII/2019",
+  alamat: "Jl. Raya Pilang Kenceng Kec. Pilang Kenceng Kab. Madiun", kota: "Madiun",
+  kode: "ex/SBTP – FSBI/MDN", noAwal: "", wa: "0816521965", email: "sbtp.fsbi@gmail.com",
+  pt: "PT. Global Way Indonesia", ketua: "Sunardi", sekr: "", bend: "", ttd: "",
+};
+
+export const emailAnggota = (no: string) => `${String(no).trim().toLowerCase()}@anggota.sbtp-fsbi.id`;
