@@ -267,3 +267,26 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
 .dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.5);transition:width .2s}
 .dots i.on{width:20px;background:#fff}
+
+/* ---------- loading & kehalusan ---------- */
+html{scroll-behavior:smooth}
+@keyframes kilau{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.sk{border-radius:12px;background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 45%,var(--card)) 50%,var(--line) 75%);background-size:200% 100%;animation:kilau 1.3s ease-in-out infinite}
+.sk-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+@keyframes putar{to{transform:rotate(360deg)}}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;display:inline-block;animation:putar .7s linear infinite;flex:none}
+@keyframes muncul{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fade,.page{animation:muncul .28s ease-out both}
+.btn,.act,.rowc,.chip,.todo,.item,.pill-btn,.akun-btn,.bnav a{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease,opacity .15s}
+.btn:active:not(:disabled),.act:active,.rowc:active,.chip:active,.todo:active,.pill-btn:active,.akun-btn:active{transform:scale(.97)}
+.bnav a:active{transform:scale(.92)}
+.akun-menu{animation:muncul .16s ease-out both;transform-origin:top right}
+.dlg{animation:pudar .18s ease-out both}
+.dlg .sheetc{animation:naik .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pudar{from{opacity:0}to{opacity:1}}
+@keyframes naik{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.toast{animation:muncul .2s ease-out both}
+.prog i,.bars .tr i{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+#nprog{position:fixed;top:0;left:0;height:3px;z-index:100;background:linear-gradient(90deg,var(--yel),#fff);box-shadow:0 0 8px rgba(245,196,0,.7);transition:width .3s ease,opacity .3s ease;pointer-events:none}
+.memuat{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;padding:6px 0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

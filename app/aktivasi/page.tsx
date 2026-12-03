@@ -54,7 +54,7 @@ export default function Aktivasi() {
           )}
           <div className="fld"><label className="f" htmlFor="pw">Buat kata sandi (min. 6 karakter)</label><input id="pw" name="pw" type="password" required minLength={6} autoComplete="new-password" /></div>
           <div className="fld"><label className="f" htmlFor="pw2">Ulangi kata sandi</label><input id="pw2" name="pw2" type="password" required minLength={6} autoComplete="new-password" /></div>
-          <button className="btn p full" disabled={proses}>{proses ? "Memproses…" : pakaiKode ? "Simpan & masuk" : "Aktifkan & masuk"}</button>
+          <button className="btn p full" disabled={proses}>{proses ? <><span className="spin" />Memproses…</> : pakaiKode ? "Simpan & masuk" : "Aktifkan & masuk"}</button>
           <button type="button" className="btn full" onClick={() => { setPakaiKode(!pakaiKode); setErr(""); }}>
             {pakaiKode ? "Belum punya akun? Aktivasi dengan NIK" : "Lupa kata sandi? Pakai kode dari pengurus"}
           </button>

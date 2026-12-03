@@ -6,6 +6,7 @@ import { Band, NavPublik } from "@/components/Publik";
 import { useRingkasan, judulRingkasan, KartuAngka, KartuDept } from "@/components/RingkasanPublik";
 import { DaftarBacaan } from "@/components/DaftarBacaan";
 import ProfilSerikat from "@/components/ProfilSerikat";
+import { KerangkaAngka } from "@/components/Loading";
 import { sb } from "@/lib/supabase/client";
 import { useOrg } from "@/lib/data";
 import { lengkapiProfil, type Profil } from "@/lib/profil";
@@ -59,7 +60,7 @@ export default function Beranda() {
         <div className="panel" role="tabpanel" aria-label="Ringkasan" aria-hidden={hal !== 0} style={hal !== 0 ? { maxHeight: "100svh", overflow: "hidden" } : undefined}>
           <main className="page" style={{ marginTop: 0 }}>
             {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
-            {d && <KartuAngka d={d} />}
+            {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
             <section className="card yel">
               <h2 style={{ fontSize: 19 }}>Punya masalah di tempat kerja?</h2>
               <p style={{ margin: 0, fontSize: 14 }}>Sampaikan ke pengurus. Keluhan hanya dibaca pengurus SBTP-FSBI, boleh tanpa nama.</p>

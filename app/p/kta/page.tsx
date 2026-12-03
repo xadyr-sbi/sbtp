@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PBand } from "@/components/ShellPengurus";
 import { Ikon, toast } from "@/components/ui";
+import { Kerangka } from "@/components/Loading";
 import { sb } from "@/lib/supabase/client";
 import { ambilFotoMap, ambilKaryawan, semua, useOrg } from "@/lib/data";
 import { cetak, daftarKode, lembarKta } from "@/lib/cetak";
@@ -113,7 +114,7 @@ export default function HalKta() {
               <span className="hint">{pick.size ? `${num(pick.size)} dipilih · ${Math.ceil(pick.size / 10)} lembar A4` : ""}</span>
             </div>
             <div className="rows">
-              {kar === null && <p className="empty">Memuat…</p>}
+              {kar === null && <Kerangka baris={6} />}
               {F.slice(page * PER, page * PER + PER).map((k) => {
                 const kd = kode[k.no_staff];
                 return (
@@ -154,7 +155,7 @@ export default function HalKta() {
                 </div>
               )}
               <div className="btns">
-                <button className="btn p" onClick={cetakKta} disabled={sibuk}><Ikon n="print" s={18} />{sibuk ? "Menyiapkan…" : "Cetak KTA terpilih"}</button>
+                <button className="btn p" onClick={cetakKta} disabled={sibuk}><Ikon n="print" s={18} />{sibuk ? <><span className="spin" />Menyiapkan…</> : "Cetak KTA terpilih"}</button>
                 <button className="btn" onClick={tandai}>Tandai sudah dicetak</button>
               </div>
               <p className="hint">10 kartu per A4, halaman belakang tersusun cermin untuk cetak bolak-balik. Saat mencetak pilih skala 100% dan margin &quot;Tidak ada&quot;. Foto diunggah dari detail karyawan.</p>

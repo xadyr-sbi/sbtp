@@ -77,7 +77,7 @@ export default function HalBacaanP() {
             <div className="fld"><label className="f" htmlFor="rin">Ringkasan</label><textarea id="rin" name="rin" maxLength={3000} style={{ minHeight: 80 }} /></div>
             <div className="fld"><label className="f" htmlFor="file">File (PDF, gambar, Word — maks. 4 MB)</label><input id="file" name="file" type="file" accept={kat === "keuangan" ? "application/pdf" : undefined} /></div>
             <div className="fld"><label className="f" htmlFor="url">atau link (Google Drive, YouTube, situs)</label><input id="url" name="url" inputMode="url" placeholder="https://…" /></div>
-            <button className="btn p" disabled={sibuk}>{sibuk ? "Mengunggah…" : kat === "keuangan" ? "Terbitkan laporan" : "Tambahkan"}</button>
+            <button className="btn p" disabled={sibuk}>{sibuk ? <><span className="spin" />Mengunggah…</> : kat === "keuangan" ? "Terbitkan laporan" : "Tambahkan"}</button>
           </form>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <section className="card"><h2>Laporan keuangan</h2><DaftarBacaan L={L.filter((b) => b.kategori === "keuangan")} onHapus={hapus} /></section>

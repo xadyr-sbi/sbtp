@@ -93,7 +93,7 @@ export default function KirimKeluhan() {
             <div className="fld"><label className="f" htmlFor="kro">Ceritakan kejadiannya *</label><textarea id="kro" name="kro" maxLength={4000} placeholder="Kapan, di mana, siapa yang terlibat, apa yang terjadi" /></div>
             <div className="fld"><label className="f" htmlFor="tun">Harapan Anda</label><textarea id="tun" name="tun" maxLength={2000} style={{ minHeight: 80 }} /></div>
             <input name="hp_x" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1 }} />
-            <button className="btn p full" disabled={kirim}>{kirim ? "Mengirim…" : "Kirim keluhan"}</button>
+            <button className="btn p full" disabled={kirim}>{kirim ? <><span className="spin" />Mengirim…</> : "Kirim keluhan"}</button>
           </form>
         )}
       </main>

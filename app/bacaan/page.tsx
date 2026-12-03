@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
 import { DaftarBacaan } from "@/components/DaftarBacaan";
+import { Kerangka } from "@/components/Loading";
 import { sb } from "@/lib/supabase/client";
 import type { Bacaan } from "@/lib/types";
 
@@ -24,7 +25,7 @@ function Isi() {
           <button role="tab" aria-selected={k === "keuangan"} className={"chip" + (k === "keuangan" ? " on" : "")} onClick={() => setK("keuangan")}>Laporan keuangan</button>
         </div>
         <label className="search"><span className="sr" hidden>Cari</span><input placeholder="Cari bacaan…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari bacaan" /></label>
-        {L === null ? <p className="empty">Memuat…</p> : <DaftarBacaan L={tampil} />}
+        {L === null ? <Kerangka baris={4} kartu={1} /> : <DaftarBacaan L={tampil} />}
       </section>
     </main>
   );

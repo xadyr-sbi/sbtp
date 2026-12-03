@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
 import { Ikon } from "@/components/ui";
+import { KerangkaAngka } from "@/components/Loading";
 import { useRingkasan, KartuAngka, KartuDept, judulRingkasan } from "@/components/RingkasanPublik";
 import { sb } from "@/lib/supabase/client";
 import { ambilPengaturan, semua, useOrg } from "@/lib/data";
@@ -85,6 +86,7 @@ export default function BerandaPengurus() {
           <div className="small" style={{ color: "#d9d2c9" }}>Seharusnya diterima per bulan: {rp(harus)}{d ? ` dari ${d.ang.toLocaleString("id-ID")} anggota aktif` : ""}</div>
         </section>
 
+        {!d && <KerangkaAngka />}
         {d && (
           <>
             <h2 style={{ marginTop: 6 }}>{judulRingkasan(d)}</h2>

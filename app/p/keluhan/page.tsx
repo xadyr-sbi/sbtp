@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
 import { Bars, Ikon, Sheet, toast } from "@/components/ui";
+import { Kerangka } from "@/components/Loading";
 import { sb } from "@/lib/supabase/client";
 import { ambilKaryawan, useOrg } from "@/lib/data";
 import { cetak, laporanKeluhan, nomorKeluhan, rekapKeluhan } from "@/lib/cetak";
@@ -152,6 +153,7 @@ function Isi() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari keluhan" />
             <select value={fSt} onChange={(e) => setFSt(e.target.value)} aria-label="Saring status"><option value="">Semua status</option><option value="open">Belum selesai</option>{STS.map((s) => <option key={s}>{s}</option>)}</select>
           </div>
+          {L === null && <Kerangka baris={4} />}
           <div className="rows">
             {tampil.map((k) => (
               <button key={k.id} className="rowc" onClick={() => setF({ ...k })}>

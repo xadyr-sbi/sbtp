@@ -88,7 +88,7 @@ export default function EditorProfil() {
       ))}
       <button type="button" className="btn s" onClick={() => set("umsk", [...p.umsk, { tahun: "", nilai: "", ket: "" }])}>+ Tambah tahun</button>
 
-      <button type="button" className="btn p" disabled={sibuk} onClick={simpan}>{sibuk ? "Menyimpan…" : "Simpan profil"}</button>
+      <button type="button" className="btn p" disabled={sibuk} onClick={simpan}>{sibuk ? <><span className="spin" />Menyimpan…</> : "Simpan profil"}</button>
     </section>
   );
 }

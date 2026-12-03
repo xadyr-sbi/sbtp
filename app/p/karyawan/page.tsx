@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
 import { Ikon, Sheet, toast } from "@/components/ui";
+import { Kerangka, Memuat } from "@/components/Loading";
 import { sb } from "@/lib/supabase/client";
 import { ambilKaryawan, lupakanKaryawan } from "@/lib/data";
 import { bacaKaryawan } from "@/lib/excel";
@@ -97,7 +98,7 @@ function Isi() {
   return (
     <main className="page">
       <div className={"drop" + (drag ? " on" : "")} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); impor(e.dataTransfer.files[0]); }}>
-        <div style={{ flex: "1 1 220px" }} className="small"><b>Data Excel karyawan</b><br /><span className="mut">{imp || "File ALL EMPLOYEE (.xlsm/.xlsx), sheet ALLkaryawan. Unggah ulang kapan saja untuk memperbarui."}</span></div>
+        <div style={{ flex: "1 1 220px" }} className="small"><b>Data Excel karyawan</b><br />{imp && /^(Membaca|Menyimpan)/.test(imp) ? <Memuat teks={imp} /> : null}<span className="mut">{imp && /^(Membaca|Menyimpan)/.test(imp) ? "" : imp || "File ALL EMPLOYEE (.xlsm/.xlsx), sheet ALLkaryawan. Unggah ulang kapan saja untuk memperbarui."}</span></div>
         <label className="btn p s" style={{ cursor: "pointer" }}><Ikon n="up" s={16} />Unggah / perbarui<input type="file" accept=".xlsx,.xlsm,.xls" hidden onChange={(e) => { impor(e.target.files?.[0]); e.target.value = ""; }} /></label>
       </div>
 
@@ -110,6 +111,7 @@ function Isi() {
           <button className="btn s" onClick={eksporCsv}><Ikon n="down" s={16} />CSV</button>
         </div>
         <p className="hint">{L === null ? "Memuat…" : `${num(F.length)} karyawan cocok · ${num(ang)} anggota · ${num(F.length - ang)} non anggota`}</p>
+        {L === null && <Kerangka baris={6} />}
         <div className="rows">
           {F.slice(page * PER, page * PER + PER).map((k) => (
             <button key={k.no_staff} className="rowc" onClick={() => buka(k)}>

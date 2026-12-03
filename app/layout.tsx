@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { ToastHost } from "@/components/ui";
+import { NavProgress } from "@/components/Loading";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
+        <Suspense><NavProgress /></Suspense>
         {children}
         <ToastHost />
         <div id="print" />
