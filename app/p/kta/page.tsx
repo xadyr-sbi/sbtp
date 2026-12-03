@@ -162,7 +162,7 @@ export default function HalKta() {
 
             <section className="card">
               <h2>Aktivasi akun anggota</h2>
-              <p className="lead">Anggota masuk dengan No. Staff setelah aktivasi memakai kode dari pengurus. Kode juga dipakai untuk mengganti kata sandi yang lupa.</p>
+              <p className="lead">Anggota mengaktifkan akun sendiri di halaman Aktivasi dengan No. Staff + NIK KTP. Kode dari pengurus dipakai untuk anggota yang lupa kata sandi, atau yang NIK-nya di data Excel salah/kosong.</p>
               <div className="grid3">
                 <div className="stat"><b>{num(ang.filter((k) => akun.has(k.no_staff)).length)}</b><span>akun aktif</span></div>
                 <div className="stat"><b>{num(ang.filter((k) => !akun.has(k.no_staff) && kode[k.no_staff] && !kode[k.no_staff].dipakai).length)}</b><span>kode belum dipakai</span></div>

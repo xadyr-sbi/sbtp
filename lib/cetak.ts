@@ -86,7 +86,7 @@ export function lembarKta(s: Org, L: Karyawan[], foto: Record<string, string>) {
 }
 
 export const daftarKode = (s: Org, L: { no: string; nama: string; dept: string; kode: string }[]) =>
-  `<div class="paper">${kop(s)}<h4>KODE AKTIVASI AKUN ANGGOTA</h4><p>Buka dashboard serikat, pilih <b>Masuk → Aktivasi akun</b>, isi No. Staff dan kode di bawah, lalu buat kata sandi sendiri. Kode hanya bisa dipakai sekali. Jangan berikan kode kepada orang lain.</p>
+  `<div class="paper">${kop(s)}<h4>KODE AKTIVASI AKUN ANGGOTA</h4><p>Buka dashboard serikat, pilih <b>Masuk → Aktivasi</b>, ketuk <b>Pakai kode dari pengurus</b>, isi No. Staff dan kode di bawah, lalu buat kata sandi sendiri. Kode hanya bisa dipakai sekali. Jangan berikan kode kepada orang lain.</p>
   <table class="bx" style="font-size:10pt"><tr><th>No. Staff</th><th>Nama</th><th>Departemen</th><th>Kode</th></tr>${L.map((x) => `<tr><td>${esc(x.no)}</td><td>${esc(x.nama)}</td><td>${esc(x.dept)}</td><td style="font-family:monospace;font-size:12pt;letter-spacing:.1em"><b>${esc(x.kode)}</b></td></tr>`).join("")}</table></div>`;
 
 // ---------- SURAT ----------

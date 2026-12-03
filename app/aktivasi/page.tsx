@@ -8,6 +8,7 @@ import { sb } from "@/lib/supabase/client";
 
 export default function Aktivasi() {
   const router = useRouter();
+  const [pakaiKode, setPakaiKode] = useState(false);
   const [proses, setProses] = useState(false);
   const [err, setErr] = useState("");
 
@@ -15,14 +16,15 @@ export default function Aktivasi() {
     e.preventDefault();
     setErr("");
     const f = new FormData(e.currentTarget);
-    const no = String(f.get("no") || "").trim(), kode = String(f.get("kode") || "").trim(), pw = String(f.get("pw") || ""), pw2 = String(f.get("pw2") || "");
-    if (pw !== pw2) { setErr("Kata sandi dan ulangan tidak sama."); return; }
+    const g = (k: string) => String(f.get(k) || "").trim();
+    if (g("pw") !== g("pw2")) { setErr("Kata sandi dan ulangan tidak sama."); return; }
     setProses(true);
     try {
-      const r = await fetch("/api/aktivasi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ no, kode, password: pw }) });
+      const body = { no: g("no"), password: g("pw"), ...(pakaiKode ? { kode: g("kode") } : { nik: g("nik") }) };
+      const r = await fetch("/api/aktivasi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Aktivasi gagal.");
-      const { error } = await sb().auth.signInWithPassword({ email: d.email, password: pw });
+      const { error } = await sb().auth.signInWithPassword({ email: d.email, password: g("pw") });
       if (error) throw error;
       router.replace("/anggota");
       router.refresh();
@@ -36,17 +38,27 @@ export default function Aktivasi() {
   return (
     <>
       <Band kanan={<Link href="/masuk" className="pill-btn">Masuk</Link>}>
-        <div className="hero"><h1>Aktivasi akun anggota</h1><p>Sekali saja. Kode aktivasi didapat dari pengurus SBTP-FSBI.</p></div>
+        <div className="hero">
+          <h1>{pakaiKode ? "Ganti kata sandi" : "Aktivasi akun anggota"}</h1>
+          <p>{pakaiKode ? "Pakai kode dari pengurus untuk membuat kata sandi baru." : "Sekali saja: cocokkan No. Staff dan NIK KTP, lalu buat kata sandi sendiri."}</p>
+        </div>
       </Band>
       <main className="page" style={{ maxWidth: 460 }}>
-        <form className="card form" onSubmit={onSubmit} autoComplete="off">
+        <form className="card form" onSubmit={onSubmit} autoComplete="off" key={String(pakaiKode)}>
           {err && <div className="err">{err}</div>}
           <div className="fld"><label className="f" htmlFor="no">No. Staff</label><input id="no" name="no" required inputMode="numeric" /></div>
-          <div className="fld"><label className="f" htmlFor="kode">Kode aktivasi</label><input id="kode" name="kode" required style={{ textTransform: "uppercase", letterSpacing: ".15em" }} maxLength={12} /></div>
+          {pakaiKode ? (
+            <div className="fld"><label className="f" htmlFor="kode">Kode dari pengurus</label><input id="kode" name="kode" required style={{ textTransform: "uppercase", letterSpacing: ".15em" }} maxLength={12} /></div>
+          ) : (
+            <div className="fld"><label className="f" htmlFor="nik">NIK KTP (16 angka)</label><input id="nik" name="nik" required inputMode="numeric" maxLength={20} /></div>
+          )}
           <div className="fld"><label className="f" htmlFor="pw">Buat kata sandi (min. 6 karakter)</label><input id="pw" name="pw" type="password" required minLength={6} autoComplete="new-password" /></div>
           <div className="fld"><label className="f" htmlFor="pw2">Ulangi kata sandi</label><input id="pw2" name="pw2" type="password" required minLength={6} autoComplete="new-password" /></div>
-          <button className="btn p full" disabled={proses}>{proses ? "Memproses…" : "Aktifkan & masuk"}</button>
-          <p className="hint">Lupa kata sandi? Minta kode baru ke pengurus lalu aktivasi ulang di halaman ini.</p>
+          <button className="btn p full" disabled={proses}>{proses ? "Memproses…" : pakaiKode ? "Simpan & masuk" : "Aktifkan & masuk"}</button>
+          <button type="button" className="btn full" onClick={() => { setPakaiKode(!pakaiKode); setErr(""); }}>
+            {pakaiKode ? "Belum punya akun? Aktivasi dengan NIK" : "Lupa kata sandi? Pakai kode dari pengurus"}
+          </button>
+          <p className="hint">Setelah aktif, masuk cukup dengan No. Staff dan kata sandi. NIK hanya dipakai sekali saat aktivasi.</p>
         </form>
       </main>
       <NavPublik />
