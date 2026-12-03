@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PBand } from "@/components/ShellPengurus";
+import EditorProfil from "@/components/EditorProfil";
 import { toast } from "@/components/ui";
 import { sb } from "@/lib/supabase/client";
 import { simpanPengaturan, useOrg } from "@/lib/data";
@@ -111,6 +112,7 @@ export default function HalPengaturan() {
             </form>
           </div>
         </div>
+        <EditorProfil />
       </main>
     </>
   );

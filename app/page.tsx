@@ -1,20 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Band, NavPublik } from "@/components/Publik";
 import { useRingkasan, judulRingkasan, KartuAngka, KartuDept } from "@/components/RingkasanPublik";
 import { DaftarBacaan } from "@/components/DaftarBacaan";
+import ProfilSerikat from "@/components/ProfilSerikat";
 import { sb } from "@/lib/supabase/client";
+import { useOrg } from "@/lib/data";
+import { lengkapiProfil, type Profil } from "@/lib/profil";
 import type { Bacaan } from "@/lib/types";
 
 export default function Beranda() {
   const { d, err } = useRingkasan();
+  const { org } = useOrg();
   const [semua, setSemua] = useState(false);
   const [baca, setBaca] = useState<Bacaan[]>([]);
+  const [profil, setProfil] = useState<Profil>(lengkapiProfil());
+  const [hal, setHal] = useState(0);
+  const geser = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     sb().from("bacaan").select("*").order("created_at", { ascending: false }).limit(20).then(({ data }) => setBaca((data as Bacaan[]) || []));
+    sb().from("pengaturan").select("v").eq("k", "profil").maybeSingle().then(({ data }) => data?.v && setProfil(lengkapiProfil(data.v as Partial<Profil>)));
+    if (location.hash === "#profil") setTimeout(() => ke(1, false), 50);
   }, []);
+
+  function ke(i: number, halus = true) {
+    const el = geser.current;
+    if (!el) return;
+    el.scrollTo({ left: i * el.clientWidth, behavior: halus ? "smooth" : "auto" });
+    setHal(i);
+    window.scrollTo({ top: 0, behavior: halus ? "smooth" : "auto" });
+  }
+  function onScroll() {
+    const el = geser.current;
+    if (el) setHal(Math.round(el.scrollLeft / el.clientWidth));
+  }
+
   const keu = baca.filter((b) => b.kategori === "keuangan").slice(0, 2);
   const umum = baca.filter((b) => b.kategori !== "keuangan").slice(0, 4);
 
@@ -23,34 +46,49 @@ export default function Beranda() {
       <Band tall>
         <div className="hero">
           <div className="slogan">Berani · Jujur · Cerdas · Militan</div>
-          <h1>{judulRingkasan(d)}</h1>
-          <p>No. Bukti Pencatatan 005/SP–SB/XII/2019</p>
+          <h1>{hal === 0 ? judulRingkasan(d) : "Profil serikat pekerja"}</h1>
+          <p>{hal === 0 ? "No. Bukti Pencatatan 005/SP–SB/XII/2019" : "Berdiri 19 Desember 2019 · pengurus periode " + profil.periode}</p>
+          <div className="tabs2" role="tablist" aria-label="Isi beranda">
+            <button role="tab" aria-selected={hal === 0} className={hal === 0 ? "on" : ""} onClick={() => ke(0)}>Ringkasan</button>
+            <button role="tab" aria-selected={hal === 1} className={hal === 1 ? "on" : ""} onClick={() => ke(1)}>Profil serikat</button>
+          </div>
+          <div className="dots" aria-hidden="true"><i className={hal === 0 ? "on" : ""} /><i className={hal === 1 ? "on" : ""} /></div>
         </div>
       </Band>
-      <main className="page">
-        {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
-        {d && <KartuAngka d={d} />}
-        <section className="card yel">
-          <h2 style={{ fontSize: 19 }}>Punya masalah di tempat kerja?</h2>
-          <p style={{ margin: 0, fontSize: 14 }}>Sampaikan ke pengurus. Keluhan hanya dibaca pengurus SBTP-FSBI, boleh tanpa nama.</p>
-          <Link href="/keluhan" className="btn k" style={{ alignSelf: "flex-start" }}>Kirim keluhan</Link>
-        </section>
-        <div className="cols">
-          {d && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {keu.length > 0 && (
-              <section className="card">
-                <div className="row-h"><h2>Laporan keuangan</h2><Link href="/bacaan?k=keuangan">Semua</Link></div>
-                <DaftarBacaan L={keu} />
-              </section>
-            )}
-            <section className="card">
-              <div className="row-h"><h2>Bacaan terbaru</h2><Link href="/bacaan">Lihat semua</Link></div>
-              <DaftarBacaan L={umum} />
+      <div className="swipe" ref={geser} onScroll={onScroll} style={{ marginTop: -46 }}>
+        <div className="panel" role="tabpanel" aria-label="Ringkasan" aria-hidden={hal !== 0} style={hal !== 0 ? { maxHeight: "100svh", overflow: "hidden" } : undefined}>
+          <main className="page" style={{ marginTop: 0 }}>
+            {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
+            {d && <KartuAngka d={d} />}
+            <section className="card yel">
+              <h2 style={{ fontSize: 19 }}>Punya masalah di tempat kerja?</h2>
+              <p style={{ margin: 0, fontSize: 14 }}>Sampaikan ke pengurus. Keluhan hanya dibaca pengurus SBTP-FSBI, boleh tanpa nama.</p>
+              <Link href="/keluhan" className="btn k" style={{ alignSelf: "flex-start" }}>Kirim keluhan</Link>
             </section>
-          </div>
+            <div className="cols">
+              {d && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {keu.length > 0 && (
+                  <section className="card">
+                    <div className="row-h"><h2>Laporan keuangan</h2><Link href="/bacaan?k=keuangan">Semua</Link></div>
+                    <DaftarBacaan L={keu} />
+                  </section>
+                )}
+                <section className="card">
+                  <div className="row-h"><h2>Bacaan terbaru</h2><Link href="/bacaan">Lihat semua</Link></div>
+                  <DaftarBacaan L={umum} />
+                </section>
+              </div>
+            </div>
+            <button className="btn full" onClick={() => ke(1)}>Lihat profil serikat ›</button>
+          </main>
         </div>
-      </main>
+        <div className="panel" role="tabpanel" aria-label="Profil serikat" aria-hidden={hal !== 1} style={hal !== 1 ? { maxHeight: "100svh", overflow: "hidden" } : undefined}>
+          <main className="page" style={{ marginTop: 0 }}>
+            <ProfilSerikat p={profil} org={org} anggota={d?.ang} />
+          </main>
+        </div>
+      </div>
       <NavPublik />
     </>
   );

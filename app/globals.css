@@ -256,3 +256,14 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .akun-menu a,.akun-menu button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;text-decoration:none;color:inherit;font-weight:600;font-size:14.5px;background:none;border:0;cursor:pointer;text-align:left;width:100%}
 .akun-menu a:hover,.akun-menu button:hover{background:var(--sand)}
 .akun-menu .akun-out{color:var(--red2);border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px}
+
+/* beranda bisa digeser: ringkasan <-> profil */
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.2);border-radius:99px;padding:4px;max-width:360px;margin-top:14px}
+.tabs2 button{min-height:40px;border:0;border-radius:99px;background:transparent;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.tabs2 button.on{background:#fff;color:var(--red2)}
+.swipe{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.swipe::-webkit-scrollbar{display:none}
+.swipe>.panel{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;min-width:0}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.5);transition:width .2s}
+.dots i.on{width:20px;background:#fff}

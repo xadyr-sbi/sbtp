@@ -217,9 +217,9 @@ create policy "pengurus ubah aduan" on public.aduan for update to authenticated 
 drop policy if exists "pengurus hapus aduan" on public.aduan;
 create policy "pengurus hapus aduan" on public.aduan for delete to authenticated using (public.is_pengurus());
 
--- pengaturan: 'org' boleh dibaca semua (nama, kop), sisanya pengurus
+-- pengaturan: 'org' & 'profil' boleh dibaca semua, sisanya pengurus
 drop policy if exists "baca org" on public.pengaturan;
-create policy "baca org" on public.pengaturan for select to anon, authenticated using (k = 'org' or public.is_pengurus());
+create policy "baca org" on public.pengaturan for select to anon, authenticated using (k in ('org','profil') or public.is_pengurus());
 drop policy if exists "pengurus penuh" on public.pengaturan;
 create policy "pengurus penuh" on public.pengaturan for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
 
