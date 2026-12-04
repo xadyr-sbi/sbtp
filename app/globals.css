@@ -570,3 +570,6 @@ details.info ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:co
 .kunci-keu.ringkas{padding:12px;border:0;background:transparent}
 .kunci-keu.ringkas .kk-ico{width:40px;height:40px;border-radius:12px}
 .chip svg{vertical-align:-2px;margin-right:4px}
+.stat-baris{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--sand);border-radius:12px;padding:12px 14px}
+.stat-baris span{font-size:13.5px;color:var(--mut);font-weight:600}
+.stat-baris b{font-size:18px;white-space:nowrap}

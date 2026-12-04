@@ -81,19 +81,28 @@ export const UPAH_ACUAN = [
 // ---------------- lembur ----------------
 export type Pola = 5 | 6;
 export type Setelan = {
-  upah: number;        // upah pokok + tunjangan tetap per bulan
+  pokok: number;       // upah pokok per bulan
+  tmk: number;         // tunjangan masa kerja (= tunjangan tetap) per bulan
+  nama: string;        // nama / No. Staff untuk PDF (opsional)
   tidakTetap: number;  // tunjangan tidak tetap per bulan (untuk aturan 75%)
   pola: Pola;
   libur: number[];     // hari istirahat mingguan (0=Minggu .. 6=Sabtu)
   pendek: number;      // hari kerja terpendek (pola 6 hari)
   tutup: number;       // tanggal awal periode lembur (1 = bulan kalender)
 };
-export const SETELAN_AWAL: Setelan = { upah: 0, tidakTetap: 0, pola: 5, libur: [0, 6], pendek: 6, tutup: 1 };
+export const SETELAN_AWAL: Setelan = { pokok: 0, tmk: 0, nama: "", tidakTetap: 0, pola: 5, libur: [0, 6], pendek: 6, tutup: 1 };
+/** Baca setelan tersimpan, termasuk format lama ({ upah }) yang belum dipisah pokok/tunjangan. */
+export function rapikanSetelan(x?: Partial<Setelan> & { upah?: number } | null): Setelan {
+  const s = { ...SETELAN_AWAL, ...(x || {}) } as Setelan & { upah?: number };
+  if (x && x.pokok === undefined && typeof x.upah === "number") s.pokok = x.upah;
+  delete s.upah;
+  return s;
+}
 export type Catatan = { j: number; l?: boolean; n?: string }; // jam, paksa libur/kerja, catatan
 export type Jenis = "kerja" | "libur" | "pendek";
 
 export function dasarUpah(s: Setelan) {
-  const tetap = s.upah || 0;
+  const tetap = (s.pokok || 0) + (s.tmk || 0);
   const semua = tetap + (s.tidakTetap || 0);
   const pakai75 = s.tidakTetap > 0 && tetap < 0.75 * semua;
   return { dasar: pakai75 ? 0.75 * semua : tetap, pakai75 };
@@ -250,7 +259,7 @@ export function hitungPesangon(m: Masukan) {
     const ada = m.pisah != null && m.pisah > 0;
     baris.push({
       k: "Uang pisah",
-      rumus: ada ? "sesuai PK/PP/PKB" : rezim === "uu27" ? "PKB tidak mengatur → paling sedikit 1 bulan upah" : "sesuai PK/PP/PKB (isi nominalnya)",
+      rumus: ada ? "sesuai PK/PP/PKB" : rezim === "uu27" ? "PKB tidak mengatur: paling sedikit 1 bulan upah" : "sesuai PK/PP/PKB (isi nominalnya)",
       rp: ada ? (m.pisah as number) : rezim === "uu27" ? u : 0,
       dasar: rezim === "uu27" ? "Pasal 233" : a.pasal,
     });
