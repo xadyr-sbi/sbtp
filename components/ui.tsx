@@ -58,7 +58,7 @@ export function ToastHost() {
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [geser, setGeser] = useState(false);
-  const awal = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+  const awal = useRef<{ px: number; py: number; x: number; y: number; r: DOMRect } | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -78,15 +78,24 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   function mulai(e: React.PointerEvent) {
     if ((e.target as HTMLElement).closest("button")) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    awal.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
+    const r = ((e.currentTarget as HTMLElement).parentElement as HTMLElement).getBoundingClientRect();
+    awal.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y, r };
     setGeser(true);
   }
   function gerak(e: React.PointerEvent) {
     const a = awal.current;
     if (!a) return;
-    const dx = e.clientX - a.px, dy = e.clientY - a.py;
-    // HP: hanya geser naik-turun; layar lebar: bebas
-    setPos(hp ? { x: 0, y: Math.max(-window.innerHeight * 0.4, a.y + dy) } : { x: Math.max(-window.innerWidth / 2 + 80, Math.min(window.innerWidth / 2 - 80, a.x + dx)), y: Math.max(-window.innerHeight / 2 + 40, Math.min(window.innerHeight / 2 - 60, a.y + dy)) });
+    const vv = window.visualViewport;
+    const W = vv?.width ?? window.innerWidth, H = vv?.height ?? window.innerHeight, T = vv?.offsetTop ?? 0;
+    const M = 8; // jarak aman dari tepi layar / panel browser
+    let dx = e.clientX - a.px, dy = e.clientY - a.py;
+    // batasi supaya bagian atas pop-up tidak masuk ke bawah panel browser
+    dy = Math.max(dy, T + M - a.r.top);
+    if (!hp) {
+      dy = Math.min(dy, T + H - M - a.r.bottom);
+      dx = Math.max(Math.min(dx, W - M - a.r.right), M - a.r.left);
+    }
+    setPos(hp ? { x: 0, y: a.y + dy } : { x: a.x + dx, y: a.y + dy });
   }
   function selesai() {
     awal.current = null;
