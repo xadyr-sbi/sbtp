@@ -56,7 +56,7 @@ export function ToastHost() {
 }
 
 // ---------- lembar bawah (dialog) ----------
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
+export function Sheet({ open, onClose, title, children, lebar }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode; lebar?: boolean }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [geser, setGeser] = useState(false);
   const awal = useRef<{ px: number; py: number; x: number; y: number; r: DOMRect } | null>(null);
@@ -107,7 +107,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return createPortal(
     <div className="dlg" onClick={onClose}>
       <div
-        className={"sheetc" + (geser ? " drag" : "")}
+        className={"sheetc" + (lebar ? " lebar" : "") + (geser ? " drag" : "")}
         role="dialog"
         aria-modal="true"
         aria-label={title}

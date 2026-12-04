@@ -155,9 +155,10 @@ function Isi() {
         )}
       </section>
 
-      <Sheet open={!!det} onClose={() => setDet(null)} title={det?.nama}>
+      <Sheet lebar open={!!det} onClose={() => setDet(null)} title={det?.nama}>
         {det && (
           <>
+            <div className="det-atas">
             <div className="profil-hd">
               <label className="foto-kecil" title="Ganti pas foto">
                 {foto ? <img src={foto} alt="Pas foto" /> : <span>{det.nama.slice(0, 1)}</span>}
@@ -174,23 +175,26 @@ function Isi() {
                 <p className="hint" style={{ marginTop: 2 }}>{nKel ? `${nKel} keluhan tercatat` : "Belum ada keluhan tercatat"}</p>
               </div>
             </div>
-            <div className="btns">
+            <div className="btns det-aksi">
               <Link className="btn p s" href={`/p/keluhan?baru=1&no=${encodeURIComponent(det.no_staff)}`}><Ikon n="plus" s={16} />Catat keluhan</Link>
               {waLink(det.telp) && <a className="btn wa s" href={waLink(det.telp)} target="_blank" rel="noopener"><Ikon n="wa" s={16} />WA</a>}
               {waLink(det.hp) && <a className="btn s" href={waLink(det.hp)} target="_blank" rel="noopener">WA keluarga</a>}
             </div>
+            </div>
+            <div className="det-grid">
             {([
               ["Pekerjaan", [["Departemen", det.dept], ["Posisi", det.posisi], ["Tanggal masuk", tglID(det.masuk)], ["Status kerja", det.status]]],
               ["Data diri", [["Jenis kelamin", det.jk], ["Status kawin", det.kawin], ["Tanggal lahir", tglID(det.lahir)], ["NIK KTP", det.nik], ["No. KPJ", det.kpj], ["Alamat", det.alamat]]],
               ["Kontak", [["No. telp", det.telp], ["No. keluarga", det.hp]]],
-            ] as [string, [string, string | null][]][]).map(([judul, isi]) => (
-              <section key={judul} className="dl-grup">
+            ] as [string, [string, string | null][]][]).map(([judul, isi], gi) => (
+              <section key={judul} className={"dl-grup g" + gi}>
                 <h3>{judul}</h3>
                 <dl className="dl">
-                  {isi.map(([x, y]) => <div key={x} style={{ display: "contents" }}><dt>{x}</dt><dd>{y || "-"}</dd></div>)}
+                  {isi.map(([x, y]) => <div key={x} className={"kv" + (x === "Alamat" ? " full" : "")}><dt>{x}</dt><dd>{y || "-"}</dd></div>)}
                 </dl>
               </section>
             ))}
+            </div>
           </>
         )}
       </Sheet>
