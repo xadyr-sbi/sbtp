@@ -6,17 +6,17 @@ import { sb } from "@/lib/supabase/client";
 import { Ikon } from "./ui";
 import { TombolAkun } from "./Akun";
 
-export const MENU_P = [
-  { href: "/p", label: "Beranda", ikon: "home", hp: true },
+export const MENU_P: { href: string; label: string; ikon: string; hp?: boolean; grup?: string }[] = [
+  { href: "/p", label: "Beranda", ikon: "home", hp: true, grup: "Utama" },
   { href: "/p/karyawan", label: "Karyawan", ikon: "users", hp: true },
   { href: "/p/keluhan", label: "Keluhan", ikon: "chat", hp: true },
   { href: "/p/kta", label: "KTA & aktivasi", ikon: "card", hp: true },
-  { href: "/p/iuran", label: "Buku iuran", ikon: "wallet" },
+  { href: "/p/iuran", label: "Buku iuran", ikon: "wallet", grup: "Organisasi" },
   { href: "/p/berita", label: "Berita", ikon: "news" },
   { href: "/p/surat", label: "Surat", ikon: "doc" },
   { href: "/p/bacaan", label: "Bacaan & keuangan", ikon: "book" },
   { href: "/p/broadcast", label: "Broadcast WA", ikon: "wa" },
-  { href: "/p/pengaturan", label: "Pengaturan", ikon: "gear" },
+  { href: "/p/pengaturan", label: "Pengaturan", ikon: "gear", grup: "Sistem" },
 ];
 
 export async function keluar(router: ReturnType<typeof useRouter>) {
@@ -34,7 +34,10 @@ export default function ShellPengurus({ email, children }: { email: string; chil
       <aside className="side" aria-label="Menu pengurus">
         <div className="brand"><img src="/logo.png" alt="" />SBTP-FSBI</div>
         {MENU_P.map((m) => (
-          <Link key={m.href} href={m.href} className={on(m.href) ? "on" : ""}><Ikon n={m.ikon} s={20} />{m.label}</Link>
+          <div key={m.href} style={{ display: "contents" }}>
+            {m.grup && <div className="lbl">{m.grup}</div>}
+            <Link href={m.href} className={on(m.href) ? "on" : ""}><Ikon n={m.ikon} s={20} />{m.label}</Link>
+          </div>
         ))}
         <div style={{ flex: 1 }} />
         <Link href="/" target="_blank"><Ikon n="home" s={20} />Halaman umum</Link>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { sb } from "@/lib/supabase/client";
 import { Ikon } from "@/components/ui";
 import { TombolAkun } from "@/components/Akun";
+import { TopNav } from "@/components/Publik";
 import { STS, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
 import { tglID, lokal } from "@/lib/fmt";
 
@@ -54,6 +55,7 @@ export default function HalAnggota() {
             <div className="t2">Anggota{k ? ` · No. Staff ${k.no_staff}` : ""}</div>
             <div className="t1">Halo, {k?.nama?.split(" ")[0] || "anggota"}</div>
           </div>
+          <TopNav menu={[{ href: "/anggota#kta", label: "KTA saya" }, { href: "/anggota#keluhan", label: "Keluhan" }, { href: "/anggota#profil", label: "Profil" }, { href: "/bacaan", label: "Bacaan" }, { href: "/berita", label: "Berita" }]} />
           <TombolAkun />
         </div>
       </header>
@@ -128,7 +130,7 @@ export default function HalAnggota() {
           <Ikon n="right" s={18} c="#d9d2c9" />
         </Link>
       </main>
-      <nav className="bnav" aria-label="Menu anggota">
+      <nav className="bnav pub" aria-label="Menu anggota">
         <a href="#kta" className="on"><Ikon n="card" />KTA saya</a>
         <a href="#keluhan"><Ikon n="chat" />Keluhan</a>
         <a href="#profil"><Ikon n="user" />Profil</a>

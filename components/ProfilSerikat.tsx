@@ -39,7 +39,7 @@ export default function ProfilSerikat({ p, org, anggota }: { p: Profil; org: Org
 
       <section className="card">
         <div className="row-h"><h2>Pengurus</h2><span className="small mut">Periode {p.periode}</span></div>
-        <div className="grid2">
+        <div className="grid2 pg-inti">
           {inti.map((x) => (
             <figure key={x.nama} style={{ margin: 0, background: "var(--red)", color: "#fff", borderRadius: 16, overflow: "hidden" }}>
               {x.foto && <img src={x.foto} alt={x.nama} style={{ width: "100%", aspectRatio: "3/4", objectFit: "cover", display: "block" }} />}
@@ -47,10 +47,11 @@ export default function ProfilSerikat({ p, org, anggota }: { p: Profil; org: Org
             </figure>
           ))}
         </div>
+        <div className="pg-grups">
         {grup.map(([jab, L]) => (
           <div key={jab}>
             <h3 style={{ margin: "6px 0 8px" }}>{jab}</h3>
-            <div className="grid2">
+            <div className="grid2 pg-grup">
               {L.map((x) => (
                 <figure key={x.nama} style={{ margin: 0, display: "flex", gap: 10, alignItems: "center", background: "var(--sand)", borderRadius: 14, padding: 8 }}>
                   {x.foto ? <img src={x.foto} alt={x.nama} style={{ width: 52, height: 68, objectFit: "cover", borderRadius: 10, flex: "none" }} /> : <span style={{ width: 52, height: 68, borderRadius: 10, background: "var(--line)", flex: "none" }} />}
@@ -60,6 +61,7 @@ export default function ProfilSerikat({ p, org, anggota }: { p: Profil; org: Org
             </div>
           </div>
         ))}
+        </div>
       </section>
 
       <h2 style={{ marginTop: 4 }}>Hasil perjuangan</h2>

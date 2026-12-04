@@ -41,7 +41,7 @@ export default function DaftarBeritaP() {
         {L === null ? <Kerangka baris={4} /> : (
           <section className="card" style={{ gap: 0 }}>
             {L.map((b) => (
-              <div key={b.id} className="bl" style={{ flexWrap: "wrap" }}>
+              <div key={b.id} className="bl bisa-wrap" style={{ flexWrap: "wrap" }}>
                 {b.foto ? <img className="th" src={b.foto} alt="" style={{ width: 88 }} /> : <span className="th" style={{ width: 88 }} />}
                 <span style={{ flex: "1 1 160px", minWidth: 0 }}>
                   <span style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
@@ -52,7 +52,7 @@ export default function DaftarBeritaP() {
                   <h3>{b.judul}</h3>
                   <span className="waktu">{b.terbit ? `${waktuRelatif(b.terbit_at)} · dibaca ${b.dibaca}` : `diubah ${waktuRelatif(b.updated_at)}`}</span>
                 </span>
-                <span className="btns" style={{ width: "100%", justifyContent: "flex-end" }}>
+                <span className="btns aksi-baris">
                   <Link className="btn s" href={`/p/berita/tulis?id=${b.id}`}>Ubah</Link>
                   {b.terbit && <a className="btn s" href={`/berita/${b.slug}`} target="_blank" rel="noopener">Lihat</a>}
                   {b.terbit && <button className="btn s wa" onClick={() => bagikan(b)}><Ikon n="wa" s={16} />Bagikan</button>}

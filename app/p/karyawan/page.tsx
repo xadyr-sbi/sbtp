@@ -112,7 +112,28 @@ function Isi() {
         </div>
         <p className="hint">{L === null ? "Memuat…" : `${num(F.length)} karyawan cocok · ${num(ang)} anggota · ${num(F.length - ang)} non anggota`}</p>
         {L === null && <Kerangka baris={6} />}
-        <div className="rows">
+        {L && F.length > 0 && (
+          <div className="only-lg scroll">
+            <table className="t">
+              <thead><tr><th>No. Staff</th><th>Nama</th><th>Departemen</th><th>Posisi</th><th>JK</th><th>Masuk</th><th>Status</th><th>Serikat</th></tr></thead>
+              <tbody>
+                {F.slice(page * PER, page * PER + PER).map((k) => (
+                  <tr key={k.no_staff} className="click" onClick={() => buka(k)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && buka(k)}>
+                    <td className="nw">{k.no_staff}</td>
+                    <td><b>{k.nama}</b></td>
+                    <td>{k.dept || "-"}</td>
+                    <td>{k.posisi || "-"}</td>
+                    <td>{jkPendek(k.jk) || "-"}</td>
+                    <td className="nw">{tglS(k.masuk)}</td>
+                    <td>{k.status || "-"}</td>
+                    <td>{k.serikat ? <span className="tag ok">ANGGOTA</span> : <span className="tag">NON</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="rows only-hp">
           {F.slice(page * PER, page * PER + PER).map((k) => (
             <button key={k.no_staff} className="rowc" onClick={() => buka(k)}>
               <span className="av">{k.nama.slice(0, 1)}</span>
@@ -123,8 +144,8 @@ function Isi() {
               {k.serikat ? <span className="tag ok">ANGGOTA</span> : <span className="tag">NON</span>}
             </button>
           ))}
-          {L && !F.length && <p className="empty">{L.length ? "Tidak ada yang cocok." : "Belum ada data. Unggah file Excel di atas."}</p>}
         </div>
+        {L && !F.length && <p className="empty">{L.length ? "Tidak ada yang cocok." : "Belum ada data. Unggah file Excel di atas."}</p>}
         {pages > 1 && (
           <div className="pager">
             <button className="btn s" disabled={page <= 0} onClick={() => setPg(page - 1)}>‹ Sebelumnya</button>
@@ -137,23 +158,39 @@ function Isi() {
       <Sheet open={!!det} onClose={() => setDet(null)} title={det?.nama}>
         {det && (
           <>
-            <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-              {foto ? <img src={foto} alt="Pas foto" style={{ width: 84, height: 112, objectFit: "cover", borderRadius: 10 }} /> : <div style={{ width: 84, height: 112, borderRadius: 10, background: "var(--sand)" }} />}
-              <div style={{ flex: 1 }}>
-                <p className="small mut" style={{ margin: "0 0 8px" }}>{det.no_staff} · {det.serikat ? "ANGGOTA" : "NON ANGGOTA"} · {det.status || "-"}</p>
-                <label className="btn s" style={{ cursor: "pointer" }}><Ikon n="up" s={16} />Unggah pas foto<input type="file" accept="image/*" hidden onChange={(e) => { unggahFoto(e.target.files?.[0]); e.target.value = ""; }} /></label>
+            <div className="profil-hd">
+              <label className="foto-kecil" title="Ganti pas foto">
+                {foto ? <img src={foto} alt="Pas foto" /> : <span>{det.nama.slice(0, 1)}</span>}
+                <span className="ganti"><Ikon n="up" s={14} /></span>
+                <input type="file" accept="image/*" hidden onChange={(e) => { unggahFoto(e.target.files?.[0]); e.target.value = ""; }} />
+              </label>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <span className="tag g">{det.no_staff}</span>
+                  {det.serikat ? <span className="tag ok">Anggota FSBI</span> : <span className="tag">Non anggota</span>}
+                  <span className={"tag " + (det.status === "AKTIF" ? "ok" : "g")}>{det.status || "-"}</span>
+                </div>
+                <p className="small" style={{ margin: "6px 0 0" }}>{det.posisi || "-"} · {det.dept || "-"}</p>
+                <p className="hint" style={{ marginTop: 2 }}>{nKel ? `${nKel} keluhan tercatat` : "Belum ada keluhan tercatat"}</p>
               </div>
             </div>
-            <dl className="dl">
-              {([["Departemen", det.dept], ["Posisi", det.posisi], ["Jenis kelamin", det.jk], ["Status kawin", det.kawin], ["Keanggotaan", det.serikat ? "Anggota FSBI" : "Non anggota"], ["Tanggal lahir", tglID(det.lahir)], ["NIK KTP", det.nik], ["No. KPJ", det.kpj], ["Tanggal masuk", tglID(det.masuk)], ["Alamat", det.alamat], ["No. telp", det.telp], ["No. keluarga", det.hp], ["Keluhan tercatat", nKel + " kasus"]] as [string, string | null][]).map(([a, b]) => (
-                <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b || "-"}</dd></div>
-              ))}
-            </dl>
             <div className="btns">
-              <Link className="btn p" href={`/p/keluhan?baru=1&no=${encodeURIComponent(det.no_staff)}`}>Catat keluhan</Link>
-              {waLink(det.telp) && <a className="btn wa" href={waLink(det.telp)} target="_blank" rel="noopener"><Ikon n="wa" s={18} />WA</a>}
-              {waLink(det.hp) && <a className="btn" href={waLink(det.hp)} target="_blank" rel="noopener">WA keluarga</a>}
+              <Link className="btn p s" href={`/p/keluhan?baru=1&no=${encodeURIComponent(det.no_staff)}`}><Ikon n="plus" s={16} />Catat keluhan</Link>
+              {waLink(det.telp) && <a className="btn wa s" href={waLink(det.telp)} target="_blank" rel="noopener"><Ikon n="wa" s={16} />WA</a>}
+              {waLink(det.hp) && <a className="btn s" href={waLink(det.hp)} target="_blank" rel="noopener">WA keluarga</a>}
             </div>
+            {([
+              ["Pekerjaan", [["Departemen", det.dept], ["Posisi", det.posisi], ["Tanggal masuk", tglID(det.masuk)], ["Status kerja", det.status]]],
+              ["Data diri", [["Jenis kelamin", det.jk], ["Status kawin", det.kawin], ["Tanggal lahir", tglID(det.lahir)], ["NIK KTP", det.nik], ["No. KPJ", det.kpj], ["Alamat", det.alamat]]],
+              ["Kontak", [["No. telp", det.telp], ["No. keluarga", det.hp]]],
+            ] as [string, [string, string | null][]][]).map(([judul, isi]) => (
+              <section key={judul} className="dl-grup">
+                <h3>{judul}</h3>
+                <dl className="dl">
+                  {isi.map(([x, y]) => <div key={x} style={{ display: "contents" }}><dt>{x}</dt><dd>{y || "-"}</dd></div>)}
+                </dl>
+              </section>
+            ))}
           </>
         )}
       </Sheet>

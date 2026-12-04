@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 const P: Record<string, React.ReactNode> = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -103,7 +104,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     if (hp && pos.y > 140) onClose(); // tarik ke bawah untuk menutup
   }
 
-  return (
+  return createPortal(
     <div className="dlg" onClick={onClose}>
       <div
         className={"sheetc" + (geser ? " drag" : "")}
@@ -122,7 +123,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         </div>
         <div className="sheet-isi">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

@@ -14,6 +14,7 @@ export function Band({ children, tall, kanan }: { children?: React.ReactNode; ta
           <div className="t1">SBTP-FSBI</div>
           <div className="t2">PT. Global Way Indonesia</div>
         </div>
+        <TopNav />
         {kanan ?? <TombolAkun />}
       </div>
       {children}
@@ -29,12 +30,24 @@ const MENU = [
   { href: "/masuk", label: "Masuk", ikon: "user" },
 ];
 
+export function TopNav({ menu }: { menu?: { href: string; label: string }[] }) {
+  const p = usePathname();
+  const L = menu || MENU.filter((m) => m.href !== "/masuk");
+  return (
+    <nav className="topnav" aria-label="Menu">
+      {L.map((m) => (
+        <Link key={m.href} href={m.href} className={(m.href === "/" ? p === "/" : p.startsWith(m.href.split("#")[0]) && m.href !== "/") ? "on" : ""}>{m.label}</Link>
+      ))}
+    </nav>
+  );
+}
+
 export function NavPublik() {
   const p = usePathname();
   const a = useAkun();
   const menu = MENU.map((m) => (m.href === "/masuk" && a ? { href: rumahAkun(a), label: a.peran === "pengurus" ? "Dashboard" : "Akun saya", ikon: "user" } : m));
   return (
-    <nav className="bnav" aria-label="Menu utama">
+    <nav className="bnav pub" aria-label="Menu utama">
       {menu.map((m) => (
         <Link key={m.href} href={m.href} className={(m.href === "/" ? p === "/" : p.startsWith(m.href)) ? "on" : ""}>
           <Ikon n={m.ikon} />

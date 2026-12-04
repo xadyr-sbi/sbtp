@@ -335,3 +335,88 @@ html{scroll-behavior:smooth}
 .blok{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--sand)}
 .blok .bt{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--mut)}
 .tambah-blok{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+
+/* =====================================================================
+   v2 — perombakan kenyamanan (laptop & HP, terang & gelap)
+   ===================================================================== */
+:root{--bg:light-dark(#f4f1ec,#121011);--card:light-dark(#fff,#1d1819);--line:light-dark(#e6dfd6,#362c2e);
+--sand:light-dark(#f7f4ef,#171314);--mut:light-dark(#645b52,#b9aeab);
+--shadow:light-dark(0 1px 2px rgba(40,20,20,.05),0 0 0 transparent),light-dark(0 8px 24px rgba(40,20,20,.06),0 0 0 transparent)}
+.card{box-shadow:var(--shadow)}
+.card.lift{box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 32px rgba(40,10,10,.12)}
+/* animasi tanpa "transform" pada wadah, supaya pop-up & menu melayang selalu menempel ke layar */
+.fade,.page{animation:pudar .22s ease-out both}
+/* kartu gelap (saldo kas) tetap menonjol di mode gelap */
+.card.ink{background:linear-gradient(135deg,#1c1314 0%,#2c0d14 100%);border:1px solid #4a1c26}
+/* chip berupa tautan */
+a.chip{text-decoration:none;color:inherit}
+a.chip.on{color:#fff}
+/* input file */
+input[type=file]{font-size:14px;color:var(--mut);max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;margin-right:10px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tools>select{flex:1 1 170px}
+.rowc{transition:background-color .15s,transform .12s}
+@media(hover:hover){.rowc:hover{background:color-mix(in srgb,var(--sand) 55%,var(--line))}.t tr.click:hover td{background:var(--sand)}}
+.t td{font-size:14px}
+.t tbody tr:last-child td{border-bottom:0}
+.only-lg{display:none}
+@media(min-width:900px){.only-lg{display:block}.only-hp{display:none!important}}
+.aksi-baris{width:100%;justify-content:flex-end}
+@media(min-width:700px){.aksi-baris{width:auto}.bl.bisa-wrap{flex-wrap:nowrap;align-items:center}}
+
+/* ---------- pop-up ---------- */
+@media(min-width:700px){
+  .dlg{align-items:flex-start;padding:10vh 16px 16px}
+  .dlg .sheetc{max-width:540px;max-height:min(74vh,700px);border-radius:18px}
+  .sheet-hd{padding:6px 18px 10px}
+  .sheet-isi{padding:14px 18px 18px}
+  .sheet-isi .dl{font-size:14px;gap:5px 12px}
+}
+
+/* ---------- navigasi atas (laptop) untuk halaman umum & anggota ---------- */
+.topnav{display:none}
+@media(min-width:960px){
+  .topnav{display:flex;gap:2px;margin-left:auto;margin-right:8px}
+  .topnav a{color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 14px;border-radius:99px;opacity:.92}
+  .topnav a:hover{background:rgba(0,0,0,.14);opacity:1}
+  .topnav a.on{background:rgba(0,0,0,.24);opacity:1}
+  .bnav.pub{display:none}
+  .page{padding-bottom:48px}
+}
+
+/* ---------- pengurus di laptop ---------- */
+@media(min-width:960px){
+  .shell{grid-template-columns:250px minmax(0,1fr)}
+  .side{padding:18px 12px 14px;gap:1px}
+  .side .brand{padding:2px 10px 14px;font-size:16px;border-bottom:1px solid var(--line);margin-bottom:6px}
+  .side .brand img{width:40px;height:40px}
+  .side .lbl{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);padding:14px 12px 6px;opacity:.85}
+  .side a{font-size:14.5px;padding:9px 12px}
+  .side a.on{box-shadow:0 6px 16px rgba(200,16,46,.28)}
+  .shell .band{padding:14px 32px}
+  .shell .band-top,.shell .band>div{max-width:1240px!important}
+  .shell .band .search{max-width:640px}
+  .shell .page{padding:22px 32px 48px;max-width:1240px;gap:16px}
+}
+@media(min-width:1400px){.shell .page,.shell .band-top{max-width:1320px}}
+/* detail karyawan */
+.profil-hd{display:flex;gap:14px;align-items:center}
+.foto-kecil{position:relative;width:64px;height:84px;border-radius:12px;overflow:hidden;background:var(--sand);border:1px solid var(--line);display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--red2);cursor:pointer;flex:none}
+.foto-kecil img{width:100%;height:100%;object-fit:cover}
+.foto-kecil .ganti{position:absolute;right:4px;bottom:4px;width:24px;height:24px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.dl-grup{border-top:1px solid var(--line);padding-top:10px}
+.dl-grup h3{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+/* pop-up di laptop: di tengah, sedikit lebih kecil */
+@media(min-width:700px){
+  .dlg{align-items:center;padding:24px 16px}
+  .dlg .sheetc{max-width:520px;max-height:min(72vh,680px)}
+}
+/* berita utama tidak terlalu tinggi di laptop */
+@media(min-width:900px){.hl{aspect-ratio:16/8;max-height:440px}}
+/* tombol simpan di pop-up formulir selalu terlihat */
+.sheet-isi>.form>.btns:last-child{position:sticky;bottom:-18px;margin:4px -16px -18px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:2}
+@media(min-width:700px){.sheet-isi>.form>.btns:last-child{margin:4px -18px -18px;padding:12px 18px 14px}}
+/* profil serikat di laptop: foto pengurus tidak raksasa */
+@media(min-width:820px){.pg-inti{grid-template-columns:repeat(2,minmax(0,230px))!important}}
+.pg-grups{display:grid;gap:4px 18px}
+@media(min-width:820px){.pg-grups{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}}
