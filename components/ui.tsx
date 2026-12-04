@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const P: Record<string, React.ReactNode> = {
   home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -56,8 +56,13 @@ export function ToastHost() {
 
 // ---------- lembar bawah (dialog) ----------
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: React.ReactNode }) {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [geser, setGeser] = useState(false);
+  const awal = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
+
   useEffect(() => {
     if (!open) return;
+    setPos({ x: 0, y: 0 });
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
     document.body.style.overflow = "hidden";
@@ -66,17 +71,47 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       document.body.style.overflow = "";
     };
   }, [open, onClose]);
+
   if (!open) return null;
+
+  const hp = typeof window !== "undefined" && window.innerWidth < 700;
+  function mulai(e: React.PointerEvent) {
+    if ((e.target as HTMLElement).closest("button")) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    awal.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
+    setGeser(true);
+  }
+  function gerak(e: React.PointerEvent) {
+    const a = awal.current;
+    if (!a) return;
+    const dx = e.clientX - a.px, dy = e.clientY - a.py;
+    // HP: hanya geser naik-turun; layar lebar: bebas
+    setPos(hp ? { x: 0, y: Math.max(-window.innerHeight * 0.4, a.y + dy) } : { x: Math.max(-window.innerWidth / 2 + 80, Math.min(window.innerWidth / 2 - 80, a.x + dx)), y: Math.max(-window.innerHeight / 2 + 40, Math.min(window.innerHeight / 2 - 60, a.y + dy)) });
+  }
+  function selesai() {
+    awal.current = null;
+    setGeser(false);
+    if (hp && pos.y > 140) onClose(); // tarik ke bawah untuk menutup
+  }
+
   return (
     <div className="dlg" onClick={onClose}>
-      <div className="sheetc" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        {title && (
-          <div className="row-h" style={{ alignItems: "center" }}>
-            <h2>{title}</h2>
+      <div
+        className={"sheetc" + (geser ? " drag" : "")}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+        style={{ transform: pos.x || pos.y ? `translate(${pos.x}px, ${pos.y}px)` : undefined }}
+      >
+        <div className="sheet-hd" onPointerDown={mulai} onPointerMove={gerak} onPointerUp={selesai} onPointerCancel={selesai} onDoubleClick={() => setPos({ x: 0, y: 0 })} title="Geser untuk memindahkan">
+          <span className="grip" aria-hidden="true" />
+          <div className="row-h" style={{ alignItems: "center", flexWrap: "nowrap" }}>
+            <h2 style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</h2>
             <button className="btn s" onClick={onClose} aria-label="Tutup"><Ikon n="x" s={18} /></button>
           </div>
-        )}
-        {children}
+        </div>
+        <div className="sheet-isi">{children}</div>
       </div>
     </div>
   );
