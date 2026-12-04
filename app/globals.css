@@ -555,3 +555,8 @@ details.info ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:co
 .ps-row small.dsr{color:var(--red2);font-weight:600}
 .ps-row>b{white-space:nowrap;font-size:15px}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
+/* status simpan otomatis profil */
+.simpan-st{position:sticky;top:8px;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:600;padding:9px 12px;border-radius:12px;background:var(--sand);border:1px solid var(--line);color:var(--mut)}
+.simpan-st.ok{background:light-dark(#e7f6ec,#17301f);border-color:light-dark(#b9e2c6,#2c5a3a);color:light-dark(#17703a,#7fd69c)}
+.simpan-st.gagal{background:var(--soft);border-color:var(--red);color:var(--red2)}
+.simpan-st .btn{margin-left:auto}
