@@ -40,6 +40,7 @@ export default function ShellPengurus({ email, children }: { email: string; chil
           </div>
         ))}
         <div style={{ flex: 1 }} />
+        <Link href="/tools" target="_blank"><Ikon n="tools" s={20} />Tools buruh</Link>
         <Link href="/" target="_blank"><Ikon n="home" s={20} />Halaman umum</Link>
         <a href="#" onClick={(e) => { e.preventDefault(); keluar(router); }}><Ikon n="out" s={20} />Keluar</a>
         <p className="hint" style={{ padding: "6px 12px" }}>{email}</p>

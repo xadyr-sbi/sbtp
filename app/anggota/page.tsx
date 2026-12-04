@@ -55,7 +55,7 @@ export default function HalAnggota() {
             <div className="t2">Anggota{k ? ` · No. Staff ${k.no_staff}` : ""}</div>
             <div className="t1">Halo, {k?.nama?.split(" ")[0] || "anggota"}</div>
           </div>
-          <TopNav menu={[{ href: "/anggota#kta", label: "KTA saya" }, { href: "/anggota#keluhan", label: "Keluhan" }, { href: "/anggota#profil", label: "Profil" }, { href: "/bacaan", label: "Bacaan" }, { href: "/berita", label: "Berita" }]} />
+          <TopNav menu={[{ href: "/anggota#kta", label: "KTA saya" }, { href: "/anggota#keluhan", label: "Keluhan" }, { href: "/anggota#profil", label: "Profil" }, { href: "/bacaan", label: "Bacaan" }, { href: "/berita", label: "Berita" }, { href: "/tools", label: "Tools" }]} />
           <TombolAkun />
         </div>
       </header>
@@ -135,6 +135,7 @@ export default function HalAnggota() {
         <a href="#keluhan"><Ikon n="chat" />Keluhan</a>
         <a href="#profil"><Ikon n="user" />Profil</a>
         <Link href="/bacaan"><Ikon n="book" />Bacaan</Link>
+        <Link href="/tools"><Ikon n="tools" />Tools</Link>
       </nav>
     </>
   );

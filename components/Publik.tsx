@@ -27,6 +27,7 @@ const MENU = [
   { href: "/berita", label: "Berita", ikon: "news" },
   { href: "/bacaan", label: "Bacaan", ikon: "book" },
   { href: "/keluhan", label: "Keluhan", ikon: "chat" },
+  { href: "/tools", label: "Tools", ikon: "tools" },
   { href: "/masuk", label: "Masuk", ikon: "user" },
 ];
 

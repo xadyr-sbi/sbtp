@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Band, NavPublik } from "@/components/Publik";
+import { Ikon } from "@/components/ui";
+
+export const metadata: Metadata = {
+  title: "Tools buruh — SBTP-FSBI",
+  description: "Kalender hitung lembur dan kalkulator pesangon PHK menurut UU 27/2026.",
+};
+
+const ALAT = [
+  {
+    href: "/tools/lembur", ikon: "cal", judul: "Kalender lembur",
+    isi: "Catat jam lembur per tanggal. Tanggal merah otomatis, total upah lembur sebulan langsung keluar.",
+    tag: ["Tarif hari kerja & libur", "Bisa dibagikan ke WA"],
+  },
+  {
+    href: "/tools/pesangon", ikon: "calc", judul: "Hitung pesangon PHK",
+    isi: "Perkiraan uang pesangon, penghargaan masa kerja, penggantian hak, dan uang pisah sesuai alasan PHK.",
+    tag: ["UU 27/2026 & PP 35/2021", "Pekerja kontrak juga"],
+  },
+];
+
+export default function Tools() {
+  return (
+    <>
+      <Band>
+        <div className="hero">
+          <div className="slogan">Alat bantu buruh</div>
+          <h1>Tools</h1>
+          <p>Hitung sendiri hak Anda. Semua perhitungan berjalan di HP Anda; angka upah tidak dikirim ke mana pun.</p>
+        </div>
+      </Band>
+      <main className="page">
+        <div className="alat-grid">
+          {ALAT.map((a) => (
+            <Link key={a.href} href={a.href} className="alat">
+              <span className="alat-ico"><Ikon n={a.ikon} s={28} /></span>
+              <span className="alat-tx">
+                <b>{a.judul}</b>
+                <span>{a.isi}</span>
+                <span className="alat-tag">{a.tag.map((t) => <i key={t}>{t}</i>)}</span>
+              </span>
+              <Ikon n="right" s={20} />
+            </Link>
+          ))}
+        </div>
+        <p className="hint" style={{ textAlign: "center" }}>Hasil hitungan adalah perkiraan hak minimal menurut aturan. Bila ada selisih dengan yang Anda terima, sampaikan lewat menu <Link href="/keluhan">Keluhan</Link>.</p>
+      </main>
+      <NavPublik />
+    </>
+  );
+}
