@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { PBand } from "@/components/ShellPengurus";
-import { toast } from "@/components/ui";
+import Link from "next/link";
+import { Ikon, toast } from "@/components/ui";
 import { DaftarBacaan } from "@/components/DaftarBacaan";
 import { sb } from "@/lib/supabase/client";
 import { acak, today } from "@/lib/fmt";
@@ -12,12 +13,17 @@ export default function HalBacaanP() {
   const [L, setL] = useState<Bacaan[]>([]);
   const [kat, setKat] = useState<"bacaan" | "keuangan">("bacaan");
   const [sibuk, setSibuk] = useState(false);
+  const [privatSiap, setPrivatSiap] = useState<boolean | null>(null);
 
   const muat = useCallback(async () => {
     const { data } = await sb().from("bacaan").select("*").order("created_at", { ascending: false });
     setL((data as Bacaan[]) || []);
   }, []);
-  useEffect(() => { muat(); }, [muat]);
+  useEffect(() => {
+    muat();
+    sb().from("bacaan").select("wadah").limit(1).then(({ error }) => setPrivatSiap(!error));
+  }, [muat]);
+  const keuTertunda = kat === "keuangan" && privatSiap === false;
 
   async function tambah(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,22 +36,24 @@ export default function HalBacaanP() {
     if (!judul) { toast("Isi judul."); return; }
     if (!ada && !url) { toast("Pilih file atau isi link."); return; }
     if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+    if (kat === "keuangan" && privatSiap === false) { toast("Pasang dulu pembaruan database di Pengaturan."); return; }
     if (ada && file!.size > 4 * 1024 * 1024) { toast("File maksimal 4 MB. Untuk file lebih besar, simpan di Google Drive lalu tempel link-nya."); return; }
+    const wadah = kat === "keuangan" && privatSiap ? "keuangan" : "baca";
     setSibuk(true);
     try {
       let path: string | null = null;
       if (ada) {
         path = Date.now().toString(36) + acak(5).toLowerCase() + ((file!.name.match(/\.[a-z0-9]{1,8}$/i) || [""])[0].toLowerCase());
-        const { error } = await sb().storage.from("baca").upload(path, file!, { contentType: file!.type || "application/octet-stream", upsert: false });
+        const { error } = await sb().storage.from(wadah).upload(path, file!, { contentType: file!.type || "application/octet-stream", upsert: false });
         if (error) throw error;
       }
       const { error } = await sb().from("bacaan").insert({
-        kategori: kat, judul, rin: rin || null, url: url || null, tgl: today(),
+        kategori: kat, judul, rin: rin || null, url: url || null, tgl: today(), ...(privatSiap ? { wadah } : {}),
         file_path: path, file_name: ada ? file!.name : null, file_size: ada ? file!.size : null, file_type: ada ? file!.type : null,
       });
       if (error) throw error;
       form.reset();
-      toast(kat === "keuangan" ? "Laporan keuangan diterbitkan untuk semua." : "Bacaan ditambahkan.");
+      toast(kat === "keuangan" ? "Laporan keuangan diterbitkan, khusus yang login." : "Bacaan ditambahkan untuk umum.");
       muat();
     } catch (x) {
       toast("Gagal menambahkan: " + (x as Error).message);
@@ -58,13 +66,13 @@ export default function HalBacaanP() {
     if (!confirm(`Hapus "${b.judul}"${b.file_path ? " beserta filenya" : ""}?`)) return;
     const { error } = await sb().from("bacaan").delete().eq("id", b.id);
     if (error) { toast(error.message); return; }
-    if (b.file_path) await sb().storage.from("baca").remove([b.file_path]);
+    if (b.file_path) await sb().storage.from(b.wadah === "keuangan" ? "keuangan" : "baca").remove([b.file_path]);
     muat();
   }
 
   return (
     <>
-      <PBand judul="Bacaan & laporan keuangan" sub="Dibaca semua orang" />
+      <PBand judul="Bacaan & laporan keuangan" sub="Laporan keuangan khusus yang login" />
       <main className="page">
         <div className="cols">
           <form className="card form" onSubmit={tambah} autoComplete="off">
@@ -73,11 +81,14 @@ export default function HalBacaanP() {
               <button type="button" role="tab" aria-selected={kat === "bacaan"} className={"chip" + (kat === "bacaan" ? " on" : "")} onClick={() => setKat("bacaan")}>Bacaan</button>
               <button type="button" role="tab" aria-selected={kat === "keuangan"} className={"chip" + (kat === "keuangan" ? " on" : "")} onClick={() => setKat("keuangan")}>Laporan keuangan</button>
             </div>
+            {kat === "keuangan" && (keuTertunda
+              ? <div className="err">Agar laporan keuangan hanya bisa dibuka yang login, pasang dulu pembaruan database: <Link href="/p/pengaturan#database">Pengaturan › Perbarui database</Link>.</div>
+              : <div className="todo"><Ikon n="lock" s={18} /><span className="small">Laporan keuangan hanya bisa dilihat dan dibuka oleh anggota &amp; pengurus yang login. Link file tidak bisa disebar ke luar.</span></div>)}
             <div className="fld"><label className="f" htmlFor="judul">Judul *</label><input id="judul" name="judul" maxLength={200} placeholder={kat === "keuangan" ? "cth. Laporan keuangan November 2026" : ""} /></div>
             <div className="fld"><label className="f" htmlFor="rin">Ringkasan</label><textarea id="rin" name="rin" maxLength={3000} style={{ minHeight: 80 }} /></div>
             <div className="fld"><label className="f" htmlFor="file">File (PDF, gambar, Word — maks. 4 MB)</label><input id="file" name="file" type="file" accept={kat === "keuangan" ? "application/pdf" : undefined} /></div>
             <div className="fld"><label className="f" htmlFor="url">atau link (Google Drive, YouTube, situs)</label><input id="url" name="url" inputMode="url" placeholder="https://…" /></div>
-            <button className="btn p" disabled={sibuk}>{sibuk ? <><span className="spin" />Mengunggah…</> : kat === "keuangan" ? "Terbitkan laporan" : "Tambahkan"}</button>
+            <button className="btn p" disabled={sibuk || keuTertunda}>{sibuk ? <><span className="spin" />Mengunggah…</> : kat === "keuangan" ? "Terbitkan laporan" : "Tambahkan"}</button>
           </form>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <section className="card"><h2>Laporan keuangan</h2><DaftarBacaan L={L.filter((b) => b.kategori === "keuangan")} onHapus={hapus} /></section>

@@ -11,7 +11,8 @@ async function arahkan(router: ReturnType<typeof useRouter>) {
   const { data: { user } } = await sb().auth.getUser();
   if (!user) return;
   const { data } = await sb().from("pengguna").select("peran").eq("user_id", user.id).maybeSingle();
-  router.replace(data?.peran === "pengurus" ? "/p" : "/anggota");
+  const ke = new URLSearchParams(location.search).get("ke") || "";
+  router.replace(/^\/(?!\/)/.test(ke) ? ke : data?.peran === "pengurus" ? "/p" : "/anggota");
   router.refresh();
 }
 

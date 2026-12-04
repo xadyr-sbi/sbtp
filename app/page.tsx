@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Band, NavPublik } from "@/components/Publik";
 import { useRingkasan, judulRingkasan, KartuAngka, KartuDept } from "@/components/RingkasanPublik";
-import { DaftarBacaan } from "@/components/DaftarBacaan";
+import { DaftarBacaan, KunciKeuangan } from "@/components/DaftarBacaan";
+import { useAkun } from "@/components/Akun";
 import ProfilSerikat from "@/components/ProfilSerikat";
 import { KerangkaAngka } from "@/components/Loading";
 import { BarisBerita } from "@/components/KartuBerita";
@@ -19,17 +20,21 @@ export default function Beranda() {
   const { org } = useOrg();
   const [semua, setSemua] = useState(false);
   const [baca, setBaca] = useState<Bacaan[]>([]);
+  const akun = useAkun();
   const [profil, setProfil] = useState<Profil>(lengkapiProfil());
   const [hal, setHal] = useState(0);
   const [berita, setBerita] = useState<Berita[]>([]);
   const geser = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    sb().from("bacaan").select("*").order("created_at", { ascending: false }).limit(20).then(({ data }) => setBaca((data as Bacaan[]) || []));
     sb().from("pengaturan").select("v").eq("k", "profil").maybeSingle().then(({ data }) => data?.v && setProfil(lengkapiProfil(data.v as Partial<Profil>)));
     sb().from("berita").select("id,slug,judul,kategori,foto,terbit_at").eq("terbit", true).order("terbit_at", { ascending: false }).limit(3).then(({ data }) => setBerita((data as Berita[]) || []));
     if (location.hash === "#profil") setTimeout(() => ke(1, false), 50);
   }, []);
+  useEffect(() => {
+    if (akun === undefined) return;
+    sb().from("bacaan").select("*").order("created_at", { ascending: false }).limit(20).then(({ data }) => setBaca((data as Bacaan[]) || []));
+  }, [akun]);
 
   function ke(i: number, halus = true) {
     const el = geser.current;
@@ -79,12 +84,14 @@ export default function Beranda() {
             <div className="cols">
               {d && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                {keu.length > 0 && (
+                {keu.length > 0 ? (
                   <section className="card">
                     <div className="row-h"><h2>Laporan keuangan</h2><Link href="/bacaan?k=keuangan">Semua</Link></div>
                     <DaftarBacaan L={keu} />
                   </section>
-                )}
+                ) : akun === null ? (
+                  <section className="card"><KunciKeuangan ringkas /></section>
+                ) : null}
                 <section className="card">
                   <div className="row-h"><h2>Bacaan terbaru</h2><Link href="/bacaan">Lihat semua</Link></div>
                   <DaftarBacaan L={umum} />

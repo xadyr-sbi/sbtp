@@ -223,9 +223,12 @@ create policy "baca org" on public.pengaturan for select to anon, authenticated 
 drop policy if exists "pengurus penuh" on public.pengaturan;
 create policy "pengurus penuh" on public.pengaturan for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
 
--- bacaan: dibaca semua orang, ditulis pengurus
+-- bacaan: umum dibaca semua orang; laporan keuangan hanya yang login; ditulis pengurus
+alter table public.bacaan add column if not exists wadah text not null default 'baca';
 drop policy if exists "baca semua" on public.bacaan;
-create policy "baca semua" on public.bacaan for select to anon, authenticated using (true);
+create policy "baca semua" on public.bacaan for select to anon using (kategori <> 'keuangan');
+drop policy if exists "baca login" on public.bacaan;
+create policy "baca login" on public.bacaan for select to authenticated using (true);
 drop policy if exists "pengurus penuh" on public.bacaan;
 create policy "pengurus penuh" on public.bacaan for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
 
@@ -262,6 +265,15 @@ drop policy if exists "pengurus unggah" on storage.objects;
 create policy "pengurus unggah" on storage.objects for insert to authenticated with check (bucket_id = 'baca' and public.is_pengurus());
 drop policy if exists "pengurus hapus" on storage.objects;
 create policy "pengurus hapus" on storage.objects for delete to authenticated using (bucket_id = 'baca' and public.is_pengurus());
+-- file laporan keuangan: wadah tertutup, hanya yang login
+insert into storage.buckets (id, name, public) values ('keuangan','keuangan', false)
+on conflict (id) do update set public = false;
+drop policy if exists "keuangan login" on storage.objects;
+create policy "keuangan login" on storage.objects for select to authenticated using (bucket_id = 'keuangan');
+drop policy if exists "keuangan unggah" on storage.objects;
+create policy "keuangan unggah" on storage.objects for insert to authenticated with check (bucket_id = 'keuangan' and public.is_pengurus());
+drop policy if exists "keuangan hapus" on storage.objects;
+create policy "keuangan hapus" on storage.objects for delete to authenticated using (bucket_id = 'keuangan' and public.is_pengurus());
 
 -- =====================================================================
 -- JADIKAN AKUN PENGURUS
@@ -329,3 +341,4 @@ end $$;
 revoke all on function public.jalankan_migrasi(text, text) from public, anon, authenticated;
 grant execute on function public.jalankan_migrasi(text, text) to service_role;
 insert into public.migrasi(nama) values ('001_berita') on conflict do nothing;
+insert into public.migrasi(nama) values ('002_keuangan_login') on conflict do nothing;
