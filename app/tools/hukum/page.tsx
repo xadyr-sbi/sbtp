@@ -9,7 +9,12 @@ import {
   LANGKAH_SERIKAT, LANGKAH_TANPA_SERIKAT, type Pasal,
 } from "@/lib/hukum";
 
-const CHIP = ["PHK", "pesangon", "lembur", "upah", "cuti", "THR", "kontrak/PKWT", "mogok", "demo", "serikat", "cuti hamil", "bubar serikat"];
+const CHIP = [
+  "PHK", "Pesangon", "Upah", "Lembur", "THR", "Cuti", "Cuti hamil", "Cuti haid",
+  "Kontrak PKWT", "Jam kerja", "Mogok", "Demo", "Serikat", "K3",
+  "BPJS", "Upah minimum", "Libur", "Pekerja perempuan", "Pekerja anak", "Alih daya",
+  "Magang", "Mutasi", "Diskriminasi", "Intimidasi", "Perselisihan",
+];
 
 function sorot(teks: string, terms: string[]) {
   const esc = teks.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
@@ -25,6 +30,7 @@ export default function Hukum() {
   const [q, setQ] = useState("");
   const [fUU, setFUU] = useState("");                     // saringan per-UU ("" = semua)
   const [buka, setBuka] = useState(false);
+  const [semuaChip, setSemuaChip] = useState(false);
   const [jalur, setJalur] = useState<"serikat" | "tanpa">("serikat");
 
   useEffect(() => {
@@ -68,7 +74,12 @@ export default function Hukum() {
           {q && <button className="hk-x" onClick={() => setQ("")} aria-label="Hapus">×</button>}
         </div>
         <div className="hk-chips">
-          {CHIP.map((c) => <button key={c} className="hk-chip" onClick={() => setQ(c)}>{c}</button>)}
+          {(semuaChip ? CHIP : CHIP.slice(0, 14)).map((c) => (
+            <button key={c} className="hk-chip" onClick={() => setQ(c)}>{c}</button>
+          ))}
+          <button className="hk-chip hk-chipmore" onClick={() => setSemuaChip(!semuaChip)}>
+            {semuaChip ? "− sembunyikan" : `+ ${CHIP.length - 14} lainnya`}
+          </button>
         </div>
 
         {/* Langkah penyelesaian */}

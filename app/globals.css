@@ -698,3 +698,4 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hk-rangkum>b{display:block;font-size:16px;margin-bottom:4px}
 .hk-rangkum>p{font-size:14px;line-height:1.5;color:var(--ink);margin:0 0 8px}
 .hk-rlihat{font-size:12.5px;color:var(--red2);font-weight:600}
+.hk-chipmore{border-style:dashed !important;color:var(--red2) !important;font-weight:600}
