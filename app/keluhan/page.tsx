@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
 import { sb } from "@/lib/supabase/client";
 import { KAT, type Karyawan } from "@/lib/types";
 
 export default function KirimKeluhan() {
+  const router = useRouter();
+  const [siap, setSiap] = useState(false);
   const [anonim, setAnonim] = useState(false);
   const [diri, setDiri] = useState<Karyawan | null>(null);
   const [kirim, setKirim] = useState(false);
@@ -16,13 +19,15 @@ export default function KirimKeluhan() {
   useEffect(() => {
     (async () => {
       const { data: { user } } = await sb().auth.getUser();
-      if (!user) return;
+      if (!user) { router.replace("/masuk?ke=/keluhan"); return; }
       const { data: p } = await sb().from("pengguna").select("peran,no_staff").eq("user_id", user.id).maybeSingle();
-      if (p?.peran !== "anggota" || !p.no_staff) return;
-      const { data } = await sb().from("karyawan").select("*").eq("no_staff", p.no_staff).maybeSingle();
-      if (data) setDiri(data as Karyawan);
+      if (p?.peran === "anggota" && p.no_staff) {
+        const { data } = await sb().from("karyawan").select("*").eq("no_staff", p.no_staff).maybeSingle();
+        if (data) setDiri(data as Karyawan);
+      }
+      setSiap(true);
     })();
-  }, []);
+  }, [router]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -62,7 +67,9 @@ export default function KirimKeluhan() {
         </div>
       </Band>
       <main className="page" style={{ maxWidth: 720 }}>
-        {ok ? (
+        {!siap ? (
+          <section className="card"><p className="hint">Memuat…</p></section>
+        ) : ok ? (
           <section className="card">
             <h2>Terima kasih, keluhan sudah diterima</h2>
             <p className="lead">Pengurus akan menindaklanjuti dan menghubungi bila perlu.{diri ? " Status keluhan bisa dipantau di halaman anggota." : ""}</p>
