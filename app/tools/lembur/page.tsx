@@ -9,6 +9,7 @@ import { useAkun } from "@/components/Akun";
 import { useOrg } from "@/lib/data";
 import { rp, unduh } from "@/lib/fmt";
 import { kirimPdf, pdfLembur, siapkanPdf, unduhPdf } from "@/lib/pdf";
+import { catatKunjungan } from "@/lib/lacak";
 import {
   BULAN, HARI, HARI3, LIBUR, SETELAN_AWAL, TAHUN_LIBUR, UPAH_ACUAN, batasJam, dasarUpah, hitungHari, isoD, jamTeks,
   jenisHari, periode, rapikanSetelan, senin, tglPanjang, tglPendek, upahSejam, type Catatan, type Jenis, type Setelan,
@@ -47,6 +48,7 @@ export default function KalenderLembur() {
     setSiap(true);
     void siapkanPdf();
   }, []);
+  useEffect(() => { catatKunjungan("lembur"); }, []);
   // isi nama otomatis untuk anggota yang login
   useEffect(() => {
     if (siap && akun?.nama && !s.nama) setS((x) => ({ ...x, nama: akun.no ? `${akun.nama} (${akun.no})` : akun.nama }));

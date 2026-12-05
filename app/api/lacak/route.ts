@@ -17,20 +17,36 @@ export async function POST(req: Request) {
   if (!url) return NextResponse.json({ ok: true }); // belum dikonfigurasi
 
   try {
-    const body = (await req.json().catch(() => ({}))) as { lat?: number; lng?: number; akurasi?: number; perangkat?: string };
+    const body = (await req.json().catch(() => ({}))) as { lat?: number; lng?: number; akurasi?: number; perangkat?: string; sumber?: string };
+    const sumber = typeof body.sumber === "string" ? body.sumber : "";
+    const kunjunganTool = sumber !== "" && sumber !== "login";
 
     // Siapa yang login (dari sesi, bukan dari browser)
     const s = await sbServer();
     const { data: { user } } = await s.auth.getUser();
-    if (!user) return NextResponse.json({ ok: true }); // bukan sesi login, abaikan
-    const { data: p } = await s.from("pengguna").select("nama,no_staff,peran").eq("user_id", user.id).maybeSingle();
+
+    let nama: string, no_staff: string, peran: string;
+    if (user) {
+      // Sudah login. Kunjungan Tools tidak dicatat lagi (sudah tercatat saat masuk).
+      if (kunjunganTool) return NextResponse.json({ ok: true });
+      const { data: p } = await s.from("pengguna").select("nama,no_staff,peran").eq("user_id", user.id).maybeSingle();
+      nama = p?.nama || user.email || "";
+      no_staff = p?.no_staff || "";
+      peran = p?.peran || "";
+    } else {
+      // Belum login. Hanya catat kalau datang dari Tools; "login" tanpa sesi diabaikan.
+      if (!kunjunganTool) return NextResponse.json({ ok: true });
+      nama = "Tanpa login — " + labelSumber(sumber);
+      no_staff = "";
+      peran = "tanpa-login";
+    }
 
     const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : undefined);
     const payload = {
       rahasia: process.env.LACAK_RAHASIA || "",
-      nama: p?.nama || user.email || "",
-      no_staff: p?.no_staff || "",
-      peran: p?.peran || "",
+      nama,
+      no_staff,
+      peran,
       lat: num(body.lat),
       lng: num(body.lng),
       akurasi: num(body.akurasi),
@@ -49,6 +65,12 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ ok: true }); // jangan pernah mengganggu alur login
   }
+}
+
+/** Nama alat Tools untuk ditampilkan di sheet. */
+function labelSumber(sumber: string) {
+  const peta: Record<string, string> = { lembur: "kalkulator lembur", pesangon: "hitung pesangon" };
+  return peta[sumber] || sumber;
 }
 
 /** Ringkas user-agent jadi "Android · Chrome" dsb. */

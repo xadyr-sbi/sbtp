@@ -8,6 +8,7 @@ import { sb } from "@/lib/supabase/client";
 import { useOrg } from "@/lib/data";
 import { rp, tglID } from "@/lib/fmt";
 import { kirimPdf, pdfPesangon, siapkanPdf, unduhPdf } from "@/lib/pdf";
+import { catatKunjungan } from "@/lib/lacak";
 import {
   ALASAN, NAMA_REZIM, TGL_UU27, UPAH_ACUAN, hitungPesangon, isoD, kompensasiPkwt, rezimDari, teksMasa, type Pola,
 } from "@/lib/alat";
@@ -40,6 +41,7 @@ export default function HitungPesangon() {
       if (data) setDiri(data as { nama: string; masuk: string | null });
     })();
   }, []);
+  useEffect(() => { catatKunjungan("pesangon"); }, []);
   useEffect(() => { if (siap) simpanLokal(KUNCI, f); }, [f, siap]);
 
   const upah = (f.pokok || 0) + (f.tmk || 0);

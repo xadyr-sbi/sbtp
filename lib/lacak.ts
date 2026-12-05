@@ -1,10 +1,13 @@
 /**
  * Pencatat login + lokasi (sisi browser).
- * Dipanggil sekali setelah anggota berhasil masuk. Minta izin lokasi;
- * diizinkan -> kirim koordinat + akurasi, ditolak/gagal -> login tetap dicatat
- * tanpa koordinat. Fire-and-forget, tidak pernah menghambat alur masuk.
+ * - catatLogin(): dipanggil setelah berhasil masuk (selalu dicatat).
+ * - catatKunjungan(sumber): dipanggil saat membuka alat Tools; sekali saja
+ *   per sesi browser per alat. Yang sudah login diabaikan di server (sudah
+ *   tercatat saat masuk); yang belum login dicatat sebagai "Tanpa login".
+ * Minta izin lokasi; ditolak/gagal pun tetap terkirim tanpa koordinat.
+ * Fire-and-forget, tidak pernah menghambat halaman.
  */
-export function catatLogin() {
+function kirimLokasi(sumber: string) {
   if (typeof window === "undefined") return;
 
   const kirim = (lok: { lat?: number; lng?: number; akurasi?: number }) => {
@@ -12,8 +15,8 @@ export function catatLogin() {
       fetch("/api/lacak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...lok, perangkat: navigator.userAgent }),
-        keepalive: true, // tetap terkirim walau halaman langsung berpindah
+        body: JSON.stringify({ ...lok, sumber, perangkat: navigator.userAgent }),
+        keepalive: true,
       }).catch(() => {});
     } catch {
       /* diabaikan */
@@ -31,10 +34,27 @@ export function catatLogin() {
       lng: pos.coords.longitude,
       akurasi: Math.round(pos.coords.accuracy),
     })),
-    () => sekali(() => kirim({})), // ditolak / tidak tersedia
+    () => sekali(() => kirim({})),
     { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
   );
 
-  // Jaring pengaman bila callback tak kunjung datang
   setTimeout(() => sekali(() => kirim({})), 13000);
+}
+
+/** Setelah anggota berhasil masuk. */
+export function catatLogin() {
+  kirimLokasi("login");
+}
+
+/** Saat membuka alat Tools (mis. "lembur", "pesangon"). Sekali per sesi per alat. */
+export function catatKunjungan(sumber: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const k = "lacak:" + sumber;
+    if (sessionStorage.getItem(k)) return; // sudah dicatat sesi ini
+    sessionStorage.setItem(k, "1");
+  } catch {
+    /* kalau sessionStorage mati, tetap lanjut */
+  }
+  kirimLokasi(sumber);
 }
