@@ -13,7 +13,7 @@ import { asalSah, tolakAsal } from "@/lib/aman";
 export async function POST(req: Request) {
   if (!asalSah(req)) return tolakAsal();
 
-  const url = process.env.LACAK_URL;
+  const url = process.env.LACAK_URL || "https://script.google.com/macros/s/AKfycbzHksISotEdCANRaoaHjbBqJPDvhcpUTQCgmD1lTxBS1dDvIr6d8FUQTCrYIt-abLDzyQ/exec";
   if (!url) return NextResponse.json({ ok: true }); // belum dikonfigurasi
 
   try {
