@@ -683,3 +683,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hk-penj>div{white-space:pre-wrap;line-height:1.5;color:var(--mut);margin-top:7px}
 .hk-sumber{margin-top:22px;font-size:12px;color:var(--mut);line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
 .hk-sumber a{color:var(--red2)}
+
+/* saringan per-UU + sumber banyak UU */
+.hk-filter{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}
+.hk-filter button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.hk-filter button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.hk-uu{font-style:normal;font-weight:700;color:var(--red2)}
+.hk-sumber ul{margin:6px 0 0;padding-left:18px}
+.hk-sumber li{margin:3px 0}

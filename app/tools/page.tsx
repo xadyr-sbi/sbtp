@@ -21,8 +21,8 @@ const ALAT: { href: string; ikon: string; judul: string; isi: string; tag: strin
   },
   {
     href: "/tools/hukum", ikon: "hukum", judul: "Hukum Ketenagakerjaan",
-    isi: "Cari hak Anda di UU 27/2026. Ketik “PHK”, “lembur”, “demo” — muncul pasal, bunyi, sanksi, dan cara menyelesaikan masalah.",
-    tag: ["313 pasal UU 27/2026", "Pencarian kata populer"],
+    isi: "Cari hak Anda di UU ketenagakerjaan. Ketik “PHK”, “lembur”, “demo” — muncul pasal, bunyi, sanksi, dan cara menyelesaikan masalah.",
+    tag: ["UU 27/2026 & UU 21/2000", "Pencarian kata populer"],
   },
   {
     href: "/tools/pdf", ikon: "doc", judul: "Foto ke PDF",

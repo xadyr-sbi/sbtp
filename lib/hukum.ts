@@ -3,21 +3,41 @@
 // dengan OCR + penataan. Untuk rujukan resmi, selalu cek PDF di tautan SUMBER.
 
 export type Pasal = {
+  uu: string;         // id undang-undang (lihat DAFTAR_UU)
   no: number;
   bab: string;        // angka romawi
   babJudul: string;
   teks: string;
   penjelasan?: string;
-  sanksi?: number[];  // nomor pasal pidana terkait (BAB XX)
+  sanksi?: number[];  // nomor pasal sanksi/pidana terkait
 };
 
-export const SUMBER = {
-  judul: "UU No. 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan",
-  singkat: "UU 27/2026",
-  berlaku: "28 Oktober 2026",
-  data: "/hukum/uu27.json",
-  resmi: "https://jdih.setneg.go.id/detailperaturan?jns=UU&no=27&thn=2026",
+export type SumberUU = {
+  id: string;
+  singkat: string;
+  judul: string;
+  berlaku: string;
+  data: string;
+  resmi: string;
 };
+
+// Daftar UU yang bisa dicari. Tambah entri + file JSON-nya untuk menambah UU.
+export const DAFTAR_UU: SumberUU[] = [
+  {
+    id: "uu27-2026", singkat: "UU 27/2026",
+    judul: "UU No. 27 Tahun 2026 — Pelindungan Ketenagakerjaan",
+    berlaku: "28 Oktober 2026", data: "/hukum/uu27.json",
+    resmi: "https://jdih.setneg.go.id/detailperaturan?jns=UU&no=27&thn=2026",
+  },
+  {
+    id: "uu21-2000", singkat: "UU 21/2000",
+    judul: "UU No. 21 Tahun 2000 — Serikat Pekerja/Serikat Buruh",
+    berlaku: "4 Agustus 2000", data: "/hukum/uu21.json",
+    resmi: "https://peraturan.go.id/files/uu21-2000.pdf",
+  },
+];
+
+export const UU_BY_ID: Record<string, SumberUU> = Object.fromEntries(DAFTAR_UU.map((u) => [u.id, u]));
 
 // Kamus istilah populer: kata sehari-hari anggota -> istilah di dalam UU.
 export const ISTILAH: Record<string, string[]> = {
