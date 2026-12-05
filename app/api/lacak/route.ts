@@ -51,43 +51,6 @@ export async function POST(req: Request) {
   }
 }
 
-/**
- * Diagnosa (sementara). Buka /api/lacak?cek=1 di browser saat sudah login.
- * Menulis satu baris "CEK DIAGNOSTIK" ke sheet bila rahasia cocok, lalu
- * melaporkan di mana macetnya. Tidak membocorkan nilai rahasia.
- */
-export async function GET(req: Request) {
-  if (new URL(req.url).searchParams.get("cek") !== "1") return NextResponse.json({ ok: true });
-
-  const s = await sbServer();
-  const { data: { user } } = await s.auth.getUser();
-  const rahasiaDiVercel = !!process.env.LACAK_RAHASIA;
-  const url = process.env.LACAK_URL || "https://script.google.com/macros/s/AKfycbzHksISotEdCANRaoaHjbBqJPDvhcpUTQCgmD1lTxBS1dDvIr6d8FUQTCrYIt-abLDzyQ/exec";
-
-  let upstreamStatus: number | null = null;
-  let upstreamBalas = "";
-  try {
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ rahasia: process.env.LACAK_RAHASIA || "", nama: "CEK DIAGNOSTIK", no_staff: "cek", perangkat: "diagnostik" }),
-      signal: AbortSignal.timeout(9000),
-    });
-    upstreamStatus = r.status;
-    upstreamBalas = (await r.text()).slice(0, 200);
-  } catch (e) {
-    upstreamBalas = "gagal menghubungi Apps Script: " + String(e);
-  }
-
-  return NextResponse.json({
-    login: !!user,
-    rahasia_di_vercel: rahasiaDiVercel,
-    url_terpasang: !!url,
-    upstream_status: upstreamStatus,
-    upstream_balas: upstreamBalas,
-  });
-}
-
 /** Ringkas user-agent jadi "Android · Chrome" dsb. */
 function ringkasPerangkat(ua: string) {
   if (!ua) return "";
