@@ -5,7 +5,7 @@ import { Band, NavPublik } from "@/components/Publik";
 import { Ikon } from "@/components/ui";
 import { Memuat } from "@/components/Loading";
 import {
-  DAFTAR_UU, UU_BY_ID, cariPasal, istilahCari,
+  DAFTAR_UU, UU_BY_ID, cariPasal, istilahCari, ringkasUntuk,
   LANGKAH_SERIKAT, LANGKAH_TANPA_SERIKAT, type Pasal,
 } from "@/lib/hukum";
 
@@ -44,6 +44,7 @@ export default function Hukum() {
   }, [data]);
 
   const terms = useMemo(() => istilahCari(q), [q]);
+  const ringkas = useMemo(() => (q.trim() ? ringkasUntuk(q) : null), [q]);
   const hasilSemua = useMemo(() => (data && q.trim() ? cariPasal(q, data) : []), [data, q]);
   const hasil = useMemo(() => (fUU ? hasilSemua.filter((h) => h.p.uu === fUU) : hasilSemua), [hasilSemua, fUU]);
 
@@ -94,6 +95,16 @@ export default function Hukum() {
 
         {gagal && <p className="err">Gagal memuat data hukum. Coba muat ulang halaman.</p>}
         {!data && !gagal && <Memuat />}
+
+        {/* Ringkasan topik */}
+        {data && q.trim() && ringkas && (
+          <div className="hk-rangkum">
+            <div className="hk-rtag">RINGKASAN</div>
+            <b>{ringkas.judul}</b>
+            <p>{ringkas.isi}</p>
+            <span className="hk-rlihat">📖 Lihat {ringkas.lihat}</span>
+          </div>
+        )}
 
         {/* Saringan per-UU + info jumlah */}
         {data && q.trim() && (
