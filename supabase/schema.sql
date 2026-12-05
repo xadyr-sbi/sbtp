@@ -200,6 +200,13 @@ drop policy if exists "pengurus penuh" on public.foto;
 create policy "pengurus penuh" on public.foto for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
 drop policy if exists "anggota lihat diri" on public.foto;
 create policy "anggota lihat diri" on public.foto for select to authenticated using (no_staff = public.my_no_staff());
+drop policy if exists "anggota simpan foto" on public.foto;
+create policy "anggota simpan foto" on public.foto for insert to authenticated
+  with check (no_staff = public.my_no_staff() and data like 'data:image/jpeg;base64,%' and length(data) <= 200000);
+drop policy if exists "anggota ubah foto" on public.foto;
+create policy "anggota ubah foto" on public.foto for update to authenticated
+  using (no_staff = public.my_no_staff())
+  with check (no_staff = public.my_no_staff() and data like 'data:image/jpeg;base64,%' and length(data) <= 200000);
 
 -- keluhan: pengurus semua, anggota hanya keluhannya
 drop policy if exists "pengurus penuh" on public.keluhan;
@@ -342,3 +349,4 @@ revoke all on function public.jalankan_migrasi(text, text) from public, anon, au
 grant execute on function public.jalankan_migrasi(text, text) to service_role;
 insert into public.migrasi(nama) values ('001_berita') on conflict do nothing;
 insert into public.migrasi(nama) values ('002_keuangan_login') on conflict do nothing;
+insert into public.migrasi(nama) values ('003_foto_anggota') on conflict do nothing;

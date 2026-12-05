@@ -163,3 +163,33 @@ export function kirimPdf(doc: JsPDF, nama: string, teks: string): "bagikan" | "u
   return "unduh";
 }
 export const unduhPdf = (doc: JsPDF, nama: string) => doc.save(nama);
+
+// ---------------- foto ke PDF ----------------
+export type Kertas = "a4" | "f4" | "foto";
+export type Arah = "otomatis" | "tegak" | "datar";
+const UKURAN: Record<"a4" | "f4", [number, number]> = { a4: [210, 297], f4: [215, 330] };
+/** Susun halaman dari foto (JPEG). margin dalam mm. */
+export function pdfFoto(hal: { data: string; w: number; h: number }[], o: { kertas: Kertas; arah: Arah; margin: number }) {
+  const { jsPDF } = mod as Mod;
+  let doc: JsPDF | null = null;
+  for (const p of hal) {
+    const m = o.margin;
+    let pw: number, ph: number;
+    if (o.kertas === "foto") {
+      pw = p.w >= p.h ? 297 : 210;
+      ph = (pw - 2 * m) * (p.h / p.w) + 2 * m;
+    } else {
+      const [a, b] = UKURAN[o.kertas];
+      const datar = o.arah === "datar" || (o.arah === "otomatis" && p.w > p.h);
+      pw = datar ? b : a; ph = datar ? a : b;
+    }
+    const ori = pw > ph ? "l" : "p";
+    if (!doc) doc = new jsPDF({ unit: "mm", format: [pw, ph], orientation: ori, compress: true });
+    else doc.addPage([pw, ph], ori);
+    const aw = pw - 2 * m, ah = ph - 2 * m;
+    const k = Math.min(aw / p.w, ah / p.h);
+    const iw = p.w * k, ih = p.h * k;
+    doc.addImage(p.data, "JPEG", (pw - iw) / 2, (ph - ih) / 2, iw, ih, undefined, "NONE");
+  }
+  return doc as JsPDF;
+}

@@ -22,4 +22,17 @@ drop policy if exists "keuangan hapus" on storage.objects;
 create policy "keuangan hapus" on storage.objects for delete to authenticated using (bucket_id = 'keuangan' and public.is_pengurus());
 `,
   },
+  {
+    nama: "003_foto_anggota",
+    ket: "Anggota yang login bisa mengunggah pas foto KTA miliknya sendiri",
+    sql: `
+drop policy if exists "anggota simpan foto" on public.foto;
+create policy "anggota simpan foto" on public.foto for insert to authenticated
+  with check (no_staff = public.my_no_staff() and data like 'data:image/jpeg;base64,%' and length(data) <= 200000);
+drop policy if exists "anggota ubah foto" on public.foto;
+create policy "anggota ubah foto" on public.foto for update to authenticated
+  using (no_staff = public.my_no_staff())
+  with check (no_staff = public.my_no_staff() and data like 'data:image/jpeg;base64,%' and length(data) <= 200000);
+`,
+  },
 ];

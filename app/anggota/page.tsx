@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sb } from "@/lib/supabase/client";
-import { Ikon } from "@/components/ui";
+import { Ikon, toast } from "@/components/ui";
+import { PotongKta } from "@/components/PotongKta";
 import { TombolAkun } from "@/components/Akun";
 import { TopNav } from "@/components/Publik";
 import { STS, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
@@ -19,6 +20,19 @@ export default function HalAnggota() {
   const [pt, setPt] = useState("PT. Global Way Indonesia");
   const [err, setErr] = useState("");
   const [lihatNik, setLihatNik] = useState(false);
+  const [potong, setPotong] = useState(false);
+
+  async function simpanFoto(data: string) {
+    if (!k) return;
+    const { error } = await sb().from("foto").upsert({ no_staff: k.no_staff, data, updated_at: new Date().toISOString() }, { onConflict: "no_staff" });
+    if (error) {
+      toast(/row-level|policy|permission/i.test(error.message) ? "Fitur unggah foto belum aktif. Minta pengurus memasang pembaruan database." : "Foto gagal disimpan: " + error.message);
+      return;
+    }
+    setFoto(data);
+    setPotong(false);
+    toast("Foto KTA tersimpan.");
+  }
 
   useEffect(() => {
     (async () => {
@@ -80,7 +94,13 @@ export default function HalAnggota() {
           </div>
           <div className="st" />
         </section>
-        {!foto && k && <p className="hint">Pas foto belum ada. Serahkan pas foto ke pengurus agar tampil di kartu.</p>}
+        {k && (
+          <div className="kta-aksi">
+            {!foto && <span className="hint">Pas foto belum ada di kartu.</span>}
+            <button className="btn s" onClick={() => setPotong(true)}><Ikon n="user" s={16} />{foto ? "Ganti foto KTA" : "Unggah foto KTA"}</button>
+          </div>
+        )}
+        <PotongKta open={potong} onClose={() => setPotong(false)} onSimpan={simpanFoto} />
 
         <section id="keluhan" className="card">
           <div className="row-h"><h2>Keluhan saya</h2><Link href="/keluhan">+ Kirim baru</Link></div>
