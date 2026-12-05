@@ -8,7 +8,7 @@ import { sb } from "@/lib/supabase/client";
 import { ambilFotoMap, ambilKaryawan, semua, useOrg } from "@/lib/data";
 import { cetak, daftarKode, lembarKta } from "@/lib/cetak";
 import { acak, num, tglID, tglS, today, waLink } from "@/lib/fmt";
-import type { Karyawan } from "@/lib/types";
+import { noAnggota, type Karyawan } from "@/lib/types";
 
 const PER = 50;
 
@@ -149,7 +149,7 @@ export default function HalKta() {
                   <div className="tl">KARTU TANDA ANGGOTA</div>
                   <div className="bd">
                     {prev.foto ? <img className="ph" src={prev.foto} alt="" /> : <div className="ph" />}
-                    <dl><dt>No. Anggota</dt><dd>{prev.k.no_staff}</dd><dt>Nama</dt><dd>{prev.k.nama}</dd><dt>Departemen</dt><dd>{prev.k.dept}</dd><dt>Perusahaan</dt><dd>{org.pt}</dd><dt>Masuk kerja</dt><dd>{tglID(prev.k.masuk)}</dd></dl>
+                    <dl><dt>No. Anggota</dt><dd>{noAnggota(prev.k.no_staff)}</dd><dt>Nama</dt><dd>{prev.k.nama}</dd><dt>Departemen</dt><dd>{prev.k.dept}</dd><dt>Perusahaan</dt><dd>{org.pt}</dd><dt>Masuk kerja</dt><dd>{tglID(prev.k.masuk)}</dd></dl>
                   </div>
                   <div className="st" />
                 </div>

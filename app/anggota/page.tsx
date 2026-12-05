@@ -8,7 +8,7 @@ import { Ikon, toast } from "@/components/ui";
 import { PotongKta } from "@/components/PotongKta";
 import { TombolAkun } from "@/components/Akun";
 import { TopNav } from "@/components/Publik";
-import { STS, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
+import { STS, noAnggota, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
 import { tglID, lokal } from "@/lib/fmt";
 
 export default function HalAnggota() {
@@ -85,7 +85,7 @@ export default function HalAnggota() {
           <div className="bd">
             {foto ? <img className="ph" src={foto} alt="Pas foto" /> : <div className="ph" />}
             <dl>
-              <dt>No. Anggota</dt><dd>{k?.no_staff || "—"}</dd>
+              <dt>No. Anggota</dt><dd>{noAnggota(k?.no_staff)}</dd>
               <dt>Nama</dt><dd>{k?.nama || "—"}</dd>
               <dt>Departemen</dt><dd>{k?.dept || "—"}</dd>
               <dt>Masuk kerja</dt><dd>{tglID(k?.masuk) || "—"}</dd>

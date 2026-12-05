@@ -50,3 +50,10 @@ export const DEF_ORG: Org = {
 };
 
 export const emailAnggota = (no: string) => `${String(no).trim().toLowerCase()}@anggota.sbtp-fsbi.id`;
+
+/** No. Anggota di KTA: "sbtp.sbi/" + 5 angka terakhir No. Staff (NIK karyawan). Contoh 100054 -> sbtp.sbi/00054 */
+export const noAnggota = (noStaff?: string | null) => {
+  if (!noStaff) return "—";
+  const d = String(noStaff).replace(/\D/g, "");
+  return "sbtp.sbi/" + (d ? d.slice(-5).padStart(5, "0") : String(noStaff).slice(-5));
+};

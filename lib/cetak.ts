@@ -1,6 +1,6 @@
 // Template cetak: kop surat, laporan keluhan, rekap, KTA, surat. (dipindahkan dari dashboard lama)
 import { esc, tglID, tglS, today, BLNF, ROM } from "./fmt";
-import type { Org, Keluhan, Karyawan, Surat } from "./types";
+import { noAnggota, type Org, type Keluhan, type Karyawan, type Surat } from "./types";
 
 const LOGO = "/logo-kop.png";
 const LOGO_C = "/logo.png";
@@ -70,7 +70,7 @@ export const ktaHead = (s: Org) =>
 
 export function lembarKta(s: Org, L: Karyawan[], foto: Record<string, string>) {
   const front = (k: Karyawan) => `<div class="pc"><div class="h">${ktaHead(s)}</div><div class="tl">KARTU TANDA ANGGOTA</div>${foto[k.no_staff] ? `<img class="ph" src="${foto[k.no_staff]}" alt="">` : '<div class="ph"></div>'}
-    <dl><dt>No. Anggota</dt><dd>${esc(k.no_staff)}</dd><dt>Nama</dt><dd>${esc(k.nama)}</dd><dt>Departemen</dt><dd>${esc(k.dept)}</dd><dt>Perusahaan</dt><dd>${esc(s.pt)}</dd><dt>Masuk kerja</dt><dd>${esc(tglID(k.masuk))}</dd></dl>
+    <dl><dt>No. Anggota</dt><dd>${esc(noAnggota(k.no_staff))}</dd><dt>Nama</dt><dd>${esc(k.nama)}</dd><dt>Departemen</dt><dd>${esc(k.dept)}</dd><dt>Perusahaan</dt><dd>${esc(s.pt)}</dd><dt>Masuk kerja</dt><dd>${esc(tglID(k.masuk))}</dd></dl>
     <div class="sg">Ketua,${s.ttd ? `<img src="${s.ttd}" alt="">` : "<br><br>"}<b>${esc(s.ketua)}</b></div><div class="st"></div></div>`;
   const back = () => `<div class="pc bk"><div class="bh">KETENTUAN</div><ol><li>Kartu ini milik anggota yang namanya tercantum dan tidak dapat dipindahtangankan.</li><li>Berlaku selama masih menjadi anggota dan membayar iuran sesuai AD/ART.</li><li>Wajib dikembalikan bila keanggotaan berakhir.</li><li>Kehilangan kartu segera lapor ke sekretariat.</li></ol>
     <div class="ft"><b>SBTP – FSBI ${esc(s.pt)}</b><br>${s.bukti ? "No. Bukti Pencatatan: " + esc(s.bukti) + "<br>" : ""}${s.alamat ? esc(s.alamat) + "<br>" : ""}${[s.email && "Email: " + esc(s.email), s.wa && "WA " + esc(s.wa)].filter(Boolean).join(" · ")}</div><img class="wm" src="${LOGO_C}" alt=""><div class="st"></div></div>`;
