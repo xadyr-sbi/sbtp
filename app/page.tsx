@@ -84,7 +84,7 @@ export default function Beranda() {
             )}
             {d && <GrafikAnggota d={d} />}
             <div className="cols">
-              {d && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
+              {akun && d && d.per_dept.length > 0 && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 {keu.length > 0 ? (
                   <section className="card">

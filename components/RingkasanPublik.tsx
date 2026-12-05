@@ -10,7 +10,11 @@ export function useRingkasan() {
   const [d, setD] = useState<Ringkasan | null>(null);
   const [err, setErr] = useState("");
   useEffect(() => {
-    sb().rpc("ringkasan_publik").then(({ data, error }) => (error ? setErr(error.message) : setD(data as Ringkasan)));
+    const muat = () => sb().rpc("ringkasan_publik").then(({ data, error }) => (error ? setErr(error.message) : setD(data as Ringkasan)));
+    muat();
+    // muat ulang saat sesi login dikenali, agar yang login mendapat data kepadatan
+    const { data: sub } = sb().auth.onAuthStateChange(() => muat());
+    return () => sub.subscription.unsubscribe();
   }, []);
   return { d, err };
 }

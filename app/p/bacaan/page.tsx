@@ -12,6 +12,7 @@ import type { Bacaan } from "@/lib/types";
 export default function HalBacaanP() {
   const [L, setL] = useState<Bacaan[]>([]);
   const [kat, setKat] = useState<"bacaan" | "keuangan">("bacaan");
+  const [khusus, setKhusus] = useState(false);
   const [sibuk, setSibuk] = useState(false);
   const [privatSiap, setPrivatSiap] = useState<boolean | null>(null);
 
@@ -23,7 +24,8 @@ export default function HalBacaanP() {
     muat();
     sb().from("bacaan").select("wadah").limit(1).then(({ error }) => setPrivatSiap(!error));
   }, [muat]);
-  const keuTertunda = kat === "keuangan" && privatSiap === false;
+  const privatPilih = kat === "keuangan" || (kat === "bacaan" && khusus);
+  const privatTertunda = privatPilih && privatSiap === false;
 
   async function tambah(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -36,9 +38,9 @@ export default function HalBacaanP() {
     if (!judul) { toast("Isi judul."); return; }
     if (!ada && !url) { toast("Pilih file atau isi link."); return; }
     if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
-    if (kat === "keuangan" && privatSiap === false) { toast("Pasang dulu pembaruan database di Pengaturan."); return; }
+    if (privatPilih && privatSiap === false) { toast("Pasang dulu pembaruan database di Pengaturan."); return; }
     if (ada && file!.size > 4 * 1024 * 1024) { toast("File maksimal 4 MB. Untuk file lebih besar, simpan di Google Drive lalu tempel link-nya."); return; }
-    const wadah = kat === "keuangan" && privatSiap ? "keuangan" : "baca";
+    const wadah = privatPilih && privatSiap ? "keuangan" : "baca";
     setSibuk(true);
     try {
       let path: string | null = null;
@@ -48,12 +50,12 @@ export default function HalBacaanP() {
         if (error) throw error;
       }
       const { error } = await sb().from("bacaan").insert({
-        kategori: kat, judul, rin: rin || null, url: url || null, tgl: today(), ...(privatSiap ? { wadah } : {}),
+        kategori: kat, judul, rin: rin || null, url: url || null, tgl: today(), khusus: kat === "bacaan" && khusus, ...(privatSiap ? { wadah } : {}),
         file_path: path, file_name: ada ? file!.name : null, file_size: ada ? file!.size : null, file_type: ada ? file!.type : null,
       });
       if (error) throw error;
       form.reset();
-      toast(kat === "keuangan" ? "Laporan keuangan diterbitkan, khusus yang login." : "Bacaan ditambahkan untuk umum.");
+      toast(privatPilih ? "Diterbitkan khusus yang login." : "Bacaan ditambahkan untuk umum.");
       muat();
     } catch (x) {
       toast("Gagal menambahkan: " + (x as Error).message);
@@ -81,14 +83,20 @@ export default function HalBacaanP() {
               <button type="button" role="tab" aria-selected={kat === "bacaan"} className={"chip" + (kat === "bacaan" ? " on" : "")} onClick={() => setKat("bacaan")}>Bacaan</button>
               <button type="button" role="tab" aria-selected={kat === "keuangan"} className={"chip" + (kat === "keuangan" ? " on" : "")} onClick={() => setKat("keuangan")}>Laporan keuangan</button>
             </div>
-            {kat === "keuangan" && (keuTertunda
-              ? <div className="err">Agar laporan keuangan hanya bisa dibuka yang login, pasang dulu pembaruan database: <Link href="/p/pengaturan#database">Pengaturan › Perbarui database</Link>.</div>
-              : <div className="todo"><Ikon n="lock" s={18} /><span className="small">Laporan keuangan hanya bisa dilihat dan dibuka oleh anggota &amp; pengurus yang login. Link file tidak bisa disebar ke luar.</span></div>)}
+            {kat === "bacaan" && (
+              <label className="todo" style={{ cursor: "pointer", gap: 10 }}>
+                <input type="checkbox" checked={khusus} onChange={(e) => setKhusus(e.target.checked)} style={{ width: 18, height: 18 }} />
+                <span className="small"><b>Khusus anggota</b> (mis. PKB) — hanya tampil &amp; bisa dibuka oleh yang login.</span>
+              </label>
+            )}
+            {privatPilih && (privatTertunda
+              ? <div className="err">Agar hanya bisa dibuka yang login, pasang dulu pembaruan database: <Link href="/p/pengaturan#database">Pengaturan › Perbarui database</Link>.</div>
+              : <div className="todo"><Ikon n="lock" s={18} /><span className="small">Hanya bisa dilihat &amp; dibuka oleh anggota &amp; pengurus yang login. Link file tidak bisa disebar ke luar.</span></div>)}
             <div className="fld"><label className="f" htmlFor="judul">Judul *</label><input id="judul" name="judul" maxLength={200} placeholder={kat === "keuangan" ? "cth. Laporan keuangan November 2026" : ""} /></div>
             <div className="fld"><label className="f" htmlFor="rin">Ringkasan</label><textarea id="rin" name="rin" maxLength={3000} style={{ minHeight: 80 }} /></div>
             <div className="fld"><label className="f" htmlFor="file">File (PDF, gambar, Word — maks. 4 MB)</label><input id="file" name="file" type="file" accept={kat === "keuangan" ? "application/pdf" : undefined} /></div>
             <div className="fld"><label className="f" htmlFor="url">atau link (Google Drive, YouTube, situs)</label><input id="url" name="url" inputMode="url" placeholder="https://…" /></div>
-            <button className="btn p" disabled={sibuk || keuTertunda}>{sibuk ? <><span className="spin" />Mengunggah…</> : kat === "keuangan" ? "Terbitkan laporan" : "Tambahkan"}</button>
+            <button className="btn p" disabled={sibuk || privatTertunda}>{sibuk ? <><span className="spin" />Mengunggah…</> : kat === "keuangan" ? "Terbitkan laporan" : khusus ? "Terbitkan (khusus anggota)" : "Tambahkan"}</button>
           </form>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <section className="card"><h2>Laporan keuangan</h2><DaftarBacaan L={L.filter((b) => b.kategori === "keuangan")} onHapus={hapus} /></section>

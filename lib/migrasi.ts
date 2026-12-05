@@ -244,4 +244,48 @@ $$;
 grant execute on function public.ringkasan_publik() to anon, authenticated;
 `,
   },
+  {
+    nama: "008_kepadatan_login",
+    ket: "Kepadatan per departemen hanya untuk yang login (angka per departemen disembunyikan dari publik)",
+    sql: `
+create or replace function public.ringkasan_publik() returns json
+language sql stable security definer set search_path = public as $$
+  with a as (select * from karyawan where upper(coalesce(status,'')) = 'AKTIF')
+  select json_build_object(
+    'total',   (select count(*) from a),
+    'ang',     (select count(*) from a where serikat),
+    'non',     (select count(*) from a where not serikat),
+    'ang_p',   (select count(*) from a where serikat and lower(jk) like 'p%'),
+    'ang_l',   (select count(*) from a where serikat and lower(jk) like 'l%'),
+    'non_p',   (select count(*) from a where not serikat and lower(jk) like 'p%'),
+    'non_l',   (select count(*) from a where not serikat and lower(jk) like 'l%'),
+    'kel_buka',(select count(*) from keluhan where status <> 'Selesai'),
+    'kel_total',(select count(*) from keluhan),
+    'per_dept', case when public.terdaftar() then coalesce((select json_agg(x order by x.jml desc) from (
+        select coalesce(nullif(dept,''),'(tanpa departemen)') as dept,
+               count(*) as jml, count(*) filter (where serikat) as ang
+        from a group by 1) x), '[]'::json) else '[]'::json end,
+    'tumbuh', coalesce((select json_agg(t order by t.bln) from (
+        select to_char(date_trunc('month', masuk + interval '2 months'), 'YYYY-MM') as bln, count(*) as baru
+        from a where serikat and masuk is not null and (masuk + interval '2 months') <= now()
+        group by 1) t), '[]'::json),
+    'diperbarui', (select max(updated_at) from karyawan)
+  );
+$$;
+grant execute on function public.ringkasan_publik() to anon, authenticated;
+`,
+  },
+  {
+    nama: "009_bacaan_khusus",
+    ket: "Opsi 'khusus anggota' pada bacaan (mis. PKB): hanya tampil untuk yang login",
+    sql: `
+alter table public.bacaan add column if not exists khusus boolean not null default false;
+drop policy if exists "baca semua" on public.bacaan;
+create policy "baca semua" on public.bacaan for select to anon
+  using (kategori <> 'keuangan' and not coalesce(khusus, false));
+drop policy if exists "baca login" on public.bacaan;
+create policy "baca login" on public.bacaan for select to authenticated
+  using ((kategori <> 'keuangan' and not coalesce(khusus, false)) or public.terdaftar());
+`,
+  },
 ];
