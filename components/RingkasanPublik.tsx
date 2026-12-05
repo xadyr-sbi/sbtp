@@ -27,7 +27,7 @@ export function judulRingkasan(d: Ringkasan | null) {
 
 export function KartuAngka({ d }: { d: Ringkasan }) {
   return (
-    <section className="card lift">
+    <section className="card lift kartu-ang">
       <div className="row-h small mut"><span>Anggota aktif</span><span><b style={{ color: "var(--ink)" }}>{num(d.ang)}</b> dari {num(d.total)}</span></div>
       <div className="prog"><i style={{ width: `${pct(d.ang, d.total)}%` }} /></div>
       <div className="grid2 grid4">
