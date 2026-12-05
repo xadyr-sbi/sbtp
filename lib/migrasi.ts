@@ -35,4 +35,119 @@ create policy "anggota ubah foto" on public.foto for update to authenticated
   with check (no_staff = public.my_no_staff() and data like 'data:image/jpeg;base64,%' and length(data) <= 200000);
 `,
   },
+  {
+    nama: "004_notifikasi_keamanan",
+    ket: "Lonceng notifikasi otomatis, laporan keuangan hanya untuk akun terdaftar, pembatas percobaan aktivasi",
+    sql: `
+-- (1) Akun terdaftar = ada di tabel pengguna (anggota/pengurus). Akun daftar-sendiri tidak dihitung.
+create or replace function public.terdaftar() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from pengguna where user_id = auth.uid());
+$$;
+drop policy if exists "baca login" on public.bacaan;
+create policy "baca login" on public.bacaan for select to authenticated using (kategori <> 'keuangan' or public.terdaftar());
+drop policy if exists "keuangan login" on storage.objects;
+create policy "keuangan login" on storage.objects for select to authenticated using (bucket_id = 'keuangan' and public.terdaftar());
+
+-- (2) Notifikasi: diisi otomatis oleh database
+create table if not exists public.notifikasi (
+  id bigserial primary key,
+  created_at timestamptz not null default now(),
+  untuk text not null,        -- 'semua' | 'pengurus' | 'anggota:<no_staff>'
+  jenis text not null,        -- berita | bacaan | keuangan | keluhan | aduan
+  judul text not null,
+  isi text,
+  tautan text
+);
+create index if not exists notifikasi_waktu_idx on public.notifikasi (created_at desc);
+alter table public.notifikasi enable row level security;
+drop policy if exists "lihat notifikasi" on public.notifikasi;
+create policy "lihat notifikasi" on public.notifikasi for select to authenticated using (
+  (untuk = 'semua' and public.terdaftar())
+  or (untuk = 'pengurus' and public.is_pengurus())
+  or (untuk = 'anggota:' || coalesce(public.my_no_staff(), '~'))
+);
+grant select on public.notifikasi to authenticated;
+
+create table if not exists public.notif_dibaca (
+  user_id uuid primary key default auth.uid(),
+  terakhir timestamptz not null default now()
+);
+alter table public.notif_dibaca enable row level security;
+drop policy if exists "dibaca sendiri" on public.notif_dibaca;
+create policy "dibaca sendiri" on public.notif_dibaca for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update on public.notif_dibaca to authenticated;
+
+create or replace function public.notif_tambah(p_untuk text, p_jenis text, p_judul text, p_isi text, p_tautan text) returns void
+language sql security definer set search_path = public as $$
+  insert into notifikasi(untuk, jenis, judul, isi, tautan) values (p_untuk, p_jenis, left(p_judul, 160), left(p_isi, 300), p_tautan);
+  delete from notifikasi where created_at < now() - interval '120 days';
+$$;
+revoke execute on function public.notif_tambah(text, text, text, text, text) from public, anon, authenticated;
+
+create or replace function public.notif_berita() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.terbit and (tg_op = 'INSERT' or not coalesce(old.terbit, false)) then
+    perform notif_tambah('semua', 'berita', 'Berita baru', new.judul, '/berita/' || new.slug);
+  end if;
+  return new;
+end $$;
+drop trigger if exists notif_berita on public.berita;
+create trigger notif_berita after insert or update on public.berita for each row execute function public.notif_berita();
+
+create or replace function public.notif_bacaan() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.tgl < current_date - 7 then return new; end if;  -- data lama dari pemulihan cadangan: tanpa notifikasi
+  if new.kategori = 'keuangan' then
+    perform notif_tambah('semua', 'keuangan', 'Laporan keuangan baru', new.judul, '/bacaan?k=keuangan');
+  else
+    perform notif_tambah('semua', 'bacaan', 'Bacaan baru', new.judul, '/bacaan');
+  end if;
+  return new;
+end $$;
+drop trigger if exists notif_bacaan on public.bacaan;
+create trigger notif_bacaan after insert on public.bacaan for each row execute function public.notif_bacaan();
+
+create or replace function public.notif_keluhan() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare ket text := coalesce(new.nomor || ' · ', '') || new.judul;
+begin
+  if coalesce(new.no_staff, '') = '' then return new; end if;
+  if tg_op = 'INSERT' then
+    if new.tgl >= current_date - 7 then
+      perform notif_tambah('anggota:' || new.no_staff, 'keluhan', 'Keluhan Anda dicatat pengurus', ket, '/anggota#keluhan');
+    end if;
+  elsif new.status is distinct from old.status then
+    perform notif_tambah('anggota:' || new.no_staff, 'keluhan', 'Status keluhan: ' || new.status, ket, '/anggota#keluhan');
+  elsif coalesce(new.info, '') <> '' and new.info is distinct from old.info then
+    perform notif_tambah('anggota:' || new.no_staff, 'keluhan', 'Pesan baru dari pengurus', coalesce(new.nomor || ' · ', '') || new.info, '/anggota#keluhan');
+  end if;
+  return new;
+end $$;
+drop trigger if exists notif_keluhan on public.keluhan;
+create trigger notif_keluhan after insert or update on public.keluhan for each row execute function public.notif_keluhan();
+
+create or replace function public.notif_aduan() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform notif_tambah('pengurus', 'aduan', 'Keluhan baru masuk', coalesce(new.data->>'judul', new.data->>'nama', 'Lihat kotak masuk keluhan'), '/p/keluhan');
+  return new;
+end $$;
+drop trigger if exists notif_aduan on public.aduan;
+create trigger notif_aduan after insert on public.aduan for each row execute function public.notif_aduan();
+
+-- (3) Catatan percobaan aktivasi (pembatas tebak-tebakan NIK). Hanya server yang bisa membaca/menulis.
+create table if not exists public.percobaan (
+  id bigserial primary key,
+  kunci text not null,
+  waktu timestamptz not null default now()
+);
+create index if not exists percobaan_kunci_idx on public.percobaan (kunci, waktu desc);
+alter table public.percobaan enable row level security;
+revoke insert, update, delete on public.notifikasi from anon, authenticated;
+revoke all on public.percobaan from anon, authenticated;
+`,
+  },
 ];

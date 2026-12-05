@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { peranSaya, sbAdmin } from "@/lib/supabase/server";
 import { MIGRASI } from "@/lib/migrasi";
+import { asalSah, tolakAsal } from "@/lib/aman";
 
 async function status() {
   const { data, error } = await sbAdmin().from("migrasi").select("nama");
@@ -15,7 +16,8 @@ export async function GET() {
   try { return NextResponse.json(await status()); } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
 
-export async function POST() {
+export async function POST(req: Request) {
+  if (!asalSah(req)) return tolakAsal();
   const { peran } = await peranSaya();
   if (peran !== "pengurus") return NextResponse.json({ error: "Khusus pengurus." }, { status: 403 });
   try {

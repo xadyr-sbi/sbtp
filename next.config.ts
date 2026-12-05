@@ -1,11 +1,46 @@
 import type { NextConfig } from "next";
 
 const SB = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://example.supabase.co";
+const SB_ASAL = (() => { try { return new URL(SB).origin; } catch { return ""; } })();
+
+// Kebijakan keamanan konten: hanya memuat skrip/gaya/koneksi dari situs sendiri (+ Supabase).
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  `connect-src 'self' ${SB_ASAL}`.trim(),
+  "media-src 'self' blob:",
+  "worker-src 'self' blob:",
+  "frame-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "manifest-src 'self'",
+  process.env.VERCEL ? "upgrade-insecure-requests" : "",
+].filter(Boolean).join("; ");
+
+const HEADER_AMAN = [
+  { key: "Content-Security-Policy", value: CSP },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+];
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async rewrites() {
     // Proxy ke Supabase: domain supabase.co diblokir sebagian provider di Indonesia
     return [{ source: "/sb/:path*", destination: `${SB.replace(/\/+$/, "")}/:path*` }];
+  },
+  async headers() {
+    // Semua halaman kecuali /sb/* (file PDF dari penyimpanan harus tetap bisa dibuka penampil PDF browser)
+    return [{ source: "/:path((?!sb/).*)", headers: HEADER_AMAN }];
   },
 };
 

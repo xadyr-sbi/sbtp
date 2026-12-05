@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sb } from "@/lib/supabase/client";
 import { Ikon } from "./ui";
+import { Lonceng } from "./Lonceng";
 
 export type Akun = { peran: "pengurus" | "anggota" | null; nama: string; no: string | null } | null;
 
@@ -63,6 +64,8 @@ export function TombolAkun() {
 
   const depan = a.nama.split(" ")[0];
   return (
+    <div className="akun-grup">
+    {a.peran && <Lonceng />}
     <div className="akun" ref={ref}>
       <button className="akun-btn" aria-haspopup="menu" aria-expanded={buka} onClick={() => setBuka(!buka)}>
         <span className="akun-av">{depan.slice(0, 1).toUpperCase()}</span>
@@ -88,6 +91,7 @@ export function TombolAkun() {
           <button role="menuitem" className="akun-out" onClick={keluar}><Ikon n="out" s={18} />Keluar</button>
         </div>
       )}
+    </div>
     </div>
   );
 }

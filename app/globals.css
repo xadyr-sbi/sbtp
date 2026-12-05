@@ -622,3 +622,26 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .fp-bidang{height:min(62vh,560px)}.fp-lihat{max-height:min(62vh,560px)}
   .fp-editor .ed-putar .btn{flex:1 1 auto}
 }
+
+/* ================= Lonceng notifikasi ================= */
+.akun-grup{display:flex;align-items:center;gap:8px}
+.lonceng{position:relative}
+.lonceng-btn{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.2);color:#fff;display:grid;place-items:center;cursor:pointer}
+.lonceng-btn:hover{background:rgba(0,0,0,.3)}
+.lonceng-n{position:absolute;top:-2px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--yel);color:#17130f;font-size:11.5px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--red);animation:lonceng-pop .3s ease-out}
+@keyframes lonceng-pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.lonceng-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:45;width:380px;max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);overflow:hidden}
+@media(max-width:600px){.lonceng-panel{position:fixed;left:8px;right:8px;top:64px;width:auto;max-height:calc(100dvh - 150px)}}
+.lonceng-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.lonceng-hd b{font-size:16px}
+.lonceng-x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.lonceng-list{overflow:auto;padding:6px;display:flex;flex-direction:column;gap:2px}
+.lonceng-it{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:10px;border:0;border-radius:12px;background:none;color:inherit;cursor:pointer;font:inherit;position:relative}
+.lonceng-it:hover{background:var(--sand)}
+.lonceng-it.baru{background:color-mix(in srgb,var(--red) 7%,transparent)}
+.lonceng-it .tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lonceng-it .tx b{font-size:14px}
+.lonceng-it .tx small{font-size:13px;color:var(--mut);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lonceng-it .tx small.wkt{font-size:11.5px}
+.lonceng-titik{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;margin-top:6px}
+@media(max-width:430px){.akun-grup .akun-nm{display:none}.akun-grup .akun-btn{padding-right:8px;gap:4px}}
