@@ -37,6 +37,7 @@ export type Org = {
 export type Ringkasan = {
   total: number; ang: number; non: number; ang_p: number; ang_l: number; non_p: number; non_l: number;
   kel_buka: number; kel_total: number; per_dept: { dept: string; jml: number; ang: number }[]; diperbarui: string | null;
+  kel_baru?: number; kel_proses?: number; kel_selesai?: number;
   tumbuh?: { bln: string; baru: number }[];
 };
 

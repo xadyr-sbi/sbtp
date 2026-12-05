@@ -34,7 +34,18 @@ export function KartuAngka({ d }: { d: Ringkasan }) {
         <div className="stat"><b>{num(d.total)}</b><span>karyawan aktif</span></div>
         <div className="stat soft"><b>{num(d.ang)}</b><span>anggota serikat</span></div>
         <div className="stat"><b>{num(d.non)}</b><span>belum anggota</span></div>
-        <div className="stat"><b>{num(d.kel_buka)}</b><span>keluhan belum selesai</span></div>
+        {d.kel_selesai === undefined ? (
+          <div className="stat"><b>{num(d.kel_buka)}</b><span>keluhan belum selesai</span></div>
+        ) : (
+          <div className="stat kel3">
+            <div className="k3">
+              <span><b>{num(d.kel_baru)}</b>Keluhan</span>
+              <span><b>{num(d.kel_proses)}</b>Diproses</span>
+              <span className="sel"><b>{num(d.kel_selesai)}</b>Selesai</span>
+            </div>
+            <span className="cap">status keluhan</span>
+          </div>
+        )}
       </div>
       <div className="small mut" style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
         <span>Anggota perempuan <b style={{ color: "var(--ink)" }}>{num(d.ang_p)}</b></span>

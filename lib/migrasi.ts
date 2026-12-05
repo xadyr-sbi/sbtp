@@ -288,4 +288,38 @@ create policy "baca login" on public.bacaan for select to authenticated
   using ((kategori <> 'keuangan' and not coalesce(khusus, false)) or public.terdaftar());
 `,
   },
+  {
+    nama: "010_keluhan_tiga_status",
+    ket: "Angka keluhan di halaman depan dibagi 3: Keluhan (baru), Diproses, Selesai",
+    sql: `
+create or replace function public.ringkasan_publik() returns json
+language sql stable security definer set search_path = public as $$
+  with a as (select * from karyawan where upper(coalesce(status,'')) = 'AKTIF')
+  select json_build_object(
+    'total',   (select count(*) from a),
+    'ang',     (select count(*) from a where serikat),
+    'non',     (select count(*) from a where not serikat),
+    'ang_p',   (select count(*) from a where serikat and lower(jk) like 'p%'),
+    'ang_l',   (select count(*) from a where serikat and lower(jk) like 'l%'),
+    'non_p',   (select count(*) from a where not serikat and lower(jk) like 'p%'),
+    'non_l',   (select count(*) from a where not serikat and lower(jk) like 'l%'),
+    'kel_buka',(select count(*) from keluhan where status <> 'Selesai'),
+    'kel_total',(select count(*) from keluhan),
+    'kel_baru',(select count(*) from keluhan where status = 'Baru'),
+    'kel_proses',(select count(*) from keluhan where status <> 'Baru' and status <> 'Selesai'),
+    'kel_selesai',(select count(*) from keluhan where status = 'Selesai'),
+    'per_dept', case when public.terdaftar() then coalesce((select json_agg(x order by x.jml desc) from (
+        select coalesce(nullif(dept,''),'(tanpa departemen)') as dept,
+               count(*) as jml, count(*) filter (where serikat) as ang
+        from a group by 1) x), '[]'::json) else '[]'::json end,
+    'tumbuh', coalesce((select json_agg(t order by t.bln) from (
+        select to_char(date_trunc('month', masuk + interval '2 months'), 'YYYY-MM') as bln, count(*) as baru
+        from a where serikat and masuk is not null and (masuk + interval '2 months') <= now()
+        group by 1) t), '[]'::json),
+    'diperbarui', (select max(updated_at) from karyawan)
+  );
+$$;
+grant execute on function public.ringkasan_publik() to anon, authenticated;
+`,
+  },
 ];
