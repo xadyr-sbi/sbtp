@@ -21,7 +21,7 @@ export default function Aktivasi() {
     if (g("pw") !== g("pw2")) { setErr("Kata sandi dan ulangan tidak sama."); return; }
     setProses(true);
     try {
-      const body = { no: g("no"), password: g("pw"), ...(pakaiKode ? { kode: g("kode") } : { nik: g("nik") }) };
+      const body = { no: g("no"), password: g("pw"), ...(pakaiKode ? { kode: g("kode"), nik: g("nik"), lahir: g("lahir") } : { nik: g("nik") }) };
       const r = await fetch("/api/aktivasi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Aktivasi gagal.");
@@ -42,7 +42,7 @@ export default function Aktivasi() {
       <Band>
         <div className="hero">
           <h1>{pakaiKode ? "Ganti kata sandi" : "Aktivasi akun anggota"}</h1>
-          <p>{pakaiKode ? "Pakai kode dari pengurus untuk membuat kata sandi baru." : "Sekali saja: cocokkan No. Staff dan NIK KTP, lalu buat kata sandi sendiri."}</p>
+          <p>{pakaiKode ? "Masukkan kode dari pengurus, NIK KTP, dan tanggal lahir Anda, lalu buat kata sandi baru." : "Sekali saja: cocokkan No. Staff dan NIK KTP, lalu buat kata sandi sendiri."}</p>
         </div>
       </Band>
       <main className="page" style={{ maxWidth: 460 }}>
@@ -50,7 +50,11 @@ export default function Aktivasi() {
           {err && <div className="err">{err}</div>}
           <div className="fld"><label className="f" htmlFor="no">No. Staff</label><input id="no" name="no" required inputMode="numeric" /></div>
           {pakaiKode ? (
-            <div className="fld"><label className="f" htmlFor="kode">Kode dari pengurus</label><input id="kode" name="kode" required style={{ textTransform: "uppercase", letterSpacing: ".15em" }} maxLength={12} /></div>
+            <>
+              <div className="fld"><label className="f" htmlFor="kode">Kode dari pengurus</label><input id="kode" name="kode" required style={{ textTransform: "uppercase", letterSpacing: ".15em" }} maxLength={12} /></div>
+              <div className="fld"><label className="f" htmlFor="nik">NIK KTP (16 angka)</label><input id="nik" name="nik" required inputMode="numeric" maxLength={20} /></div>
+              <div className="fld"><label className="f" htmlFor="lahir">Tanggal lahir</label><input id="lahir" name="lahir" type="date" required /></div>
+            </>
           ) : (
             <div className="fld"><label className="f" htmlFor="nik">NIK KTP (16 angka)</label><input id="nik" name="nik" required inputMode="numeric" maxLength={20} /></div>
           )}

@@ -27,7 +27,7 @@ const digit = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 export async function POST(req: Request) {
   if (!asalSah(req)) return tolakAsal();
   try {
-    const { no, nik, kode, password } = (await req.json()) as { no?: string; nik?: string; kode?: string; password?: string };
+    const { no, nik, kode, password, lahir } = (await req.json()) as { no?: string; nik?: string; kode?: string; password?: string; lahir?: string };
     const n = String(no || "").trim();
     if (!n) return NextResponse.json({ error: "Isi No. Staff." }, { status: 400 });
     if (!password || password.length < 8) return NextResponse.json({ error: "Kata sandi minimal 8 karakter." }, { status: 400 });
@@ -40,14 +40,17 @@ export async function POST(req: Request) {
     const [gNo, gIp] = await Promise.all([jumlahGagal(a, kNo), jumlahGagal(a, kIp)]);
     if (gNo >= BATAS_NO || gIp >= BATAS_IP)
       return NextResponse.json({ error: "Terlalu banyak percobaan yang salah. Demi keamanan, tunggu 1 jam lalu coba lagi, atau minta bantuan pengurus." }, { status: 429 });
-    const { data: kar } = await a.from("karyawan").select("nama,nik,serikat").eq("no_staff", n).maybeSingle();
+    const { data: kar } = await a.from("karyawan").select("nama,nik,serikat,lahir").eq("no_staff", n).maybeSingle();
     const { data: ada } = await a.from("pengguna").select("user_id").eq("peran", "anggota").eq("no_staff", n).maybeSingle();
 
     if (kode) {
       const { data: akt } = await a.from("aktivasi").select("kode,dipakai").eq("no_staff", n).maybeSingle();
-      if (!akt || akt.dipakai || String(akt.kode).toUpperCase() !== String(kode).trim().toUpperCase()) {
+      const kodeOk = !!(akt && !akt.dipakai && String(akt.kode).toUpperCase() === String(kode).trim().toUpperCase());
+      const nikOk = !!(kar && digit(kar.nik).length >= 8 && digit(kar.nik) === digit(nik));
+      const lahirOk = !!(kar && kar.lahir && String(kar.lahir).slice(0, 10) === String(lahir).slice(0, 10));
+      if (!kodeOk || !nikOk || !lahirOk) {
         await catatGagal(a, [kNo, kIp]);
-        return NextResponse.json({ error: "No. Staff atau kode salah, atau kode sudah dipakai. Minta kode baru ke pengurus." }, { status: 400 });
+        return NextResponse.json({ error: "Data tidak cocok. Periksa lagi kode dari pengurus, NIK KTP, dan tanggal lahir. Bila NIK/tanggal lahir di data salah atau kosong, hubungi pengurus." }, { status: 400 });
       }
     } else {
       const ok = kar && digit(kar.nik).length >= 8 && digit(kar.nik) === digit(nik);
