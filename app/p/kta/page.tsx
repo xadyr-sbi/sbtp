@@ -147,6 +147,7 @@ export default function HalKta() {
                 <div className="kta">
                   <div className="hd"><span className="lg"><img src="/logo.png" alt="" /></span><div><span>SERIKAT BURUH TINGKAT PERUSAHAAN</span><span className="b">FEDERASI SERIKAT BURUH INDEPENDEN</span><span>(SBTP – FSBI) {org.pt.toUpperCase()}</span></div></div>
                   <div className="tl">KARTU TANDA ANGGOTA</div>
+                  <img className="wm" src="/logo.png" alt="" aria-hidden="true" />
                   <div className="bd">
                     {prev.foto ? <img className="ph" src={prev.foto} alt="" /> : <div className="ph" />}
                     <dl><dt>No. Anggota</dt><dd>{noAnggota(prev.k.no_staff)}</dd><dt>Nama</dt><dd>{prev.k.nama}</dd><dt>Departemen</dt><dd>{prev.k.dept}</dd><dt>Perusahaan</dt><dd>{org.pt}</dd><dt>Masuk kerja</dt><dd>{tglID(prev.k.masuk)}</dd></dl>

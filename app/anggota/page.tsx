@@ -82,6 +82,7 @@ export default function HalAnggota() {
             <div><span>SERIKAT BURUH TINGKAT PERUSAHAAN</span><span className="b">FEDERASI SERIKAT BURUH INDEPENDEN</span><span>(SBTP – FSBI) {pt.toUpperCase()}</span></div>
           </div>
           <div className="tl">KARTU TANDA ANGGOTA</div>
+          <img className="wm" src="/logo.png" alt="" aria-hidden="true" />
           <div className="bd">
             {foto ? <img className="ph" src={foto} alt="Pas foto" /> : <div className="ph" />}
             <dl>

@@ -69,7 +69,7 @@ export const ktaHead = (s: Org) =>
   `<span class="lg"><img src="${LOGO_C}" alt=""></span><div><span>SERIKAT BURUH TINGKAT PERUSAHAAN</span><span class="b">FEDERASI SERIKAT BURUH INDEPENDEN</span><span class="c">(SBTP – FSBI)</span><span>${esc((s.pt || "").toUpperCase())}</span></div>`;
 
 export function lembarKta(s: Org, L: Karyawan[], foto: Record<string, string>) {
-  const front = (k: Karyawan) => `<div class="pc"><div class="h">${ktaHead(s)}</div><div class="tl">KARTU TANDA ANGGOTA</div>${foto[k.no_staff] ? `<img class="ph" src="${foto[k.no_staff]}" alt="">` : '<div class="ph"></div>'}
+  const front = (k: Karyawan) => `<div class="pc"><div class="h">${ktaHead(s)}</div><div class="tl">KARTU TANDA ANGGOTA</div><img class="wmf" src="${LOGO_C}" alt="">${foto[k.no_staff] ? `<img class="ph" src="${foto[k.no_staff]}" alt="">` : '<div class="ph"></div>'}
     <dl><dt>No. Anggota</dt><dd>${esc(noAnggota(k.no_staff))}</dd><dt>Nama</dt><dd>${esc(k.nama)}</dd><dt>Departemen</dt><dd>${esc(k.dept)}</dd><dt>Perusahaan</dt><dd>${esc(s.pt)}</dd><dt>Masuk kerja</dt><dd>${esc(tglID(k.masuk))}</dd></dl>
     <div class="sg">Ketua,${s.ttd ? `<img src="${s.ttd}" alt="">` : "<br><br>"}<b>${esc(s.ketua)}</b></div><div class="st"></div></div>`;
   const back = () => `<div class="pc bk"><div class="bh">KETENTUAN</div><ol><li>Kartu ini milik anggota yang namanya tercantum dan tidak dapat dipindahtangankan.</li><li>Berlaku selama masih menjadi anggota dan membayar iuran sesuai AD/ART.</li><li>Wajib dikembalikan bila keanggotaan berakhir.</li><li>Kehilangan kartu segera lapor ke sekretariat.</li></ol>
