@@ -257,6 +257,10 @@ language sql stable security definer set search_path = public as $$
         select coalesce(nullif(dept,''),'(tanpa departemen)') as dept,
                count(*) as jml, count(*) filter (where serikat) as ang
         from a group by 1) x), '[]'::json),
+    'tumbuh', coalesce((select json_agg(t order by t.bln) from (
+        select to_char(date_trunc('month', masuk + interval '2 months'), 'YYYY-MM') as bln, count(*) as baru
+        from a where serikat and masuk is not null and (masuk + interval '2 months') <= now()
+        group by 1) t), '[]'::json),
     'diperbarui', (select max(updated_at) from karyawan)
   );
 $$;

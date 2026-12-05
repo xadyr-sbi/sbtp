@@ -37,6 +37,7 @@ export type Org = {
 export type Ringkasan = {
   total: number; ang: number; non: number; ang_p: number; ang_l: number; non_p: number; non_l: number;
   kel_buka: number; kel_total: number; per_dept: { dept: string; jml: number; ang: number }[]; diperbarui: string | null;
+  tumbuh?: { bln: string; baru: number }[];
 };
 
 export const KAT = ["Upah & tunjangan","Lembur","Jam kerja & shift","Cuti & izin","K3 / keselamatan kerja","Kontrak / PKWT / PHK","BPJS / jaminan sosial","Mutasi & jabatan","Sanksi / SP","Perlakuan atasan / intimidasi","Pelecehan / diskriminasi","Fasilitas kerja","Lainnya"];

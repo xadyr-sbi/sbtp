@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Band, NavPublik } from "@/components/Publik";
 import { useRingkasan, judulRingkasan, KartuAngka, KartuDept } from "@/components/RingkasanPublik";
+import GrafikAnggota from "@/components/GrafikAnggota";
 import { DaftarBacaan, KunciKeuangan } from "@/components/DaftarBacaan";
 import { useAkun } from "@/components/Akun";
 import ProfilSerikat from "@/components/ProfilSerikat";
@@ -81,6 +82,7 @@ export default function Beranda() {
                 {berita.map((b) => <BarisBerita key={b.id} b={b} />)}
               </section>
             )}
+            {d && <GrafikAnggota d={d} />}
             <div className="cols">
               {d && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
