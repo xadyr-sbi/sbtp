@@ -61,6 +61,24 @@ export default function HalAnggota() {
 
   const nikSamar = (n?: string | null) => (n && n.length > 8 ? n.slice(0, 4) + " •••• •••• " + n.slice(-4) : n || "-");
 
+  const gBaru = kel.filter((x) => x.status === "Baru");
+  const gProses = kel.filter((x) => x.status !== "Baru" && x.status !== "Selesai");
+  const gSelesai = kel.filter((x) => x.status === "Selesai");
+  const kartuKel = (x: Keluhan) => {
+    const i = Math.max(0, STS.indexOf(x.status));
+    return (
+      <div key={x.id} className="todo" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
+        <div className="small"><b>{x.judul}</b><br /><span className="mut">{x.nomor} · dilaporkan {tglID(x.tgl)}</span></div>
+        <ol className="steps" aria-label={`Tahap: ${x.status}`}>
+          {["Baru", "Diproses", "Bipartit", "Mediasi", "Selesai"].map((s, j) => (
+            <li key={s} className={(j <= i ? "done" : "") + (j === i ? " now" : "")}><i /><b>{s}</b></li>
+          ))}
+        </ol>
+        {x.info && <p className="small" style={{ margin: 0 }}><b>Pesan pengurus:</b> {x.info}</p>}
+      </div>
+    );
+  };
+
   return (
     <>
       <header className="band" style={{ paddingBottom: 96 }}>
@@ -108,26 +126,31 @@ export default function HalAnggota() {
 
         <section id="keluhan" className="card">
           <div className="row-h"><h2>Keluhan saya</h2><Link href="/keluhan">+ Kirim baru</Link></div>
-          {adu.map((a) => (
-            <div key={a.id} className="todo" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
-              <div className="small"><b>{a.data.judul}</b><br /><span className="mut">Terkirim {tglID(lokal(a.created_at))} · menunggu dibaca pengurus</span></div>
-            </div>
-          ))}
-          {kel.map((x) => {
-            const i = Math.max(0, STS.indexOf(x.status));
-            return (
-              <div key={x.id} className="todo" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
-                <div className="small"><b>{x.judul}</b><br /><span className="mut">{x.nomor} · dilaporkan {tglID(x.tgl)}</span></div>
-                <ol className="steps" aria-label={`Tahap: ${x.status}`}>
-                  {["Baru", "Diproses", "Bipartit", "Mediasi", "Selesai"].map((s, j) => (
-                    <li key={s} className={(j <= i ? "done" : "") + (j === i ? " now" : "")}><i /><b>{s}</b></li>
+          {!adu.length && !kel.length ? (
+            <p className="hint">Belum ada keluhan.</p>
+          ) : (
+            <>
+              <div className="kel-grup"><span className="n">1</span>Keluhan<span className="c">{adu.length + gBaru.length}</span></div>
+              {adu.length + gBaru.length === 0 ? (
+                <p className="kel-kosong">Belum ada.</p>
+              ) : (
+                <>
+                  {adu.map((a) => (
+                    <div key={a.id} className="todo" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+                      <div className="small"><b>{a.data.judul}</b><br /><span className="mut">Terkirim {tglID(lokal(a.created_at))} · menunggu dibaca pengurus</span></div>
+                    </div>
                   ))}
-                </ol>
-                {x.info && <p className="small" style={{ margin: 0 }}><b>Pesan pengurus:</b> {x.info}</p>}
-              </div>
-            );
-          })}
-          {!adu.length && !kel.length && <p className="hint">Belum ada keluhan.</p>}
+                  {gBaru.map(kartuKel)}
+                </>
+              )}
+
+              <div className="kel-grup"><span className="n">2</span>Diproses<span className="c">{gProses.length}</span></div>
+              {gProses.length === 0 ? <p className="kel-kosong">Belum ada.</p> : gProses.map(kartuKel)}
+
+              <div className="kel-grup"><span className="n">3</span>Selesai<span className="c">{gSelesai.length}</span></div>
+              {gSelesai.length === 0 ? <p className="kel-kosong">Belum ada.</p> : gSelesai.map(kartuKel)}
+            </>
+          )}
         </section>
 
         {k && (
