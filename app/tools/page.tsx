@@ -20,6 +20,11 @@ const ALAT: { href: string; ikon: string; judul: string; isi: string; tag: strin
     tag: ["Tarif hari kerja & libur", "Bisa dibagikan ke WA"],
   },
   {
+    href: "/tools/hukum", ikon: "hukum", judul: "Hukum Ketenagakerjaan",
+    isi: "Cari hak Anda di UU 27/2026. Ketik “PHK”, “lembur”, “demo” — muncul pasal, bunyi, sanksi, dan cara menyelesaikan masalah.",
+    tag: ["313 pasal UU 27/2026", "Pencarian kata populer"],
+  },
+  {
     href: "/tools/pdf", ikon: "doc", judul: "Foto ke PDF",
     isi: "Gabungkan foto dokumen jadi satu PDF. Luruskan yang miring, potong 4 sudut, dan jadikan seperti hasil scan.",
     tag: ["Mode scan dokumen", "Kirim PDF ke WA"],
