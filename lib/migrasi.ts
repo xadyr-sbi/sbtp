@@ -186,4 +186,31 @@ create policy "grup saya ubah" on public.anggota_grup for update to authenticate
 grant select, insert, update on public.anggota_grup to authenticated;
 `,
   },
+  {
+    nama: "006_grup_otomatis_adil",
+    ket: "Pembagian grup otomatis & adil: anggota baru masuk ke grup yang paling sedikit isinya (seri = acak)",
+    sql: `
+create or replace function public.gabung_grup_otomatis() returns int
+language plpgsql security definer set search_path = public as $$
+declare ns text; g int;
+begin
+  ns := my_no_staff();
+  if ns is null then raise exception 'bukan anggota'; end if;
+  select grup into g from anggota_grup where no_staff = ns;   -- sudah punya? kembalikan yang ada
+  if g is not null then return g; end if;
+  select gw.no into g
+    from grup_wa gw
+    left join (select grup, count(*) c from anggota_grup group by grup) a on a.grup = gw.no
+    where coalesce(gw.link, '') <> ''
+    order by coalesce(a.c, 0) asc, random()
+    limit 1;                                                   -- grup paling sedikit; seri = acak
+  if g is null then raise exception 'belum ada grup'; end if;
+  insert into anggota_grup(no_staff, grup, status) values (ns, g, 'belum') on conflict (no_staff) do nothing;
+  select grup into g from anggota_grup where no_staff = ns;
+  return g;
+end $$;
+revoke execute on function public.gabung_grup_otomatis() from public, anon;
+grant execute on function public.gabung_grup_otomatis() to authenticated;
+`,
+  },
 ];

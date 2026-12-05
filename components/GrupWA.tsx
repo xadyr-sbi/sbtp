@@ -35,15 +35,26 @@ export function GrupWA({ noStaff }: { noStaff?: string }) {
   async function simpan(grup: number, status: "sudah" | "belum") {
     const { error } = await sb().from("anggota_grup")
       .upsert({ no_staff: noStaff, grup, status, updated_at: new Date().toISOString() }, { onConflict: "no_staff" });
-    if (error) { toast("Gagal menyimpan pilihan grup. Coba lagi."); return; }
+    if (error) { toast("Gagal menyimpan pilihan grup. Coba lagi."); return false; }
     setMilik({ grup, status });
     setTanya("");
+    return true;
   }
   async function belum() {
-    const kand = (terisi.length ? terisi : list).map((x) => x.no);
-    const n = parseInt((noStaff || "").replace(/\D/g, ""), 10) || 0;
-    const grup = kand[n % kand.length];
-    await simpan(grup, "belum");
+    // Utama: fungsi server membagi ke grup paling sedikit (seri = acak).
+    const { data, error } = await sb().rpc("gabung_grup_otomatis");
+    let grup = typeof data === "number" ? data : 0;
+    if (error || !grup) {
+      // Cadangan (kalau pembaruan database belum dijalankan): bagi merata via No. Staff.
+      const kand = (terisi.length ? terisi : list).map((x) => x.no);
+      const n = parseInt((noStaff || "").replace(/\D/g, ""), 10) || 0;
+      grup = kand[n % kand.length];
+      const ok = await simpan(grup, "belum");
+      if (!ok) return;
+    } else {
+      setMilik({ grup, status: "belum" });
+      setTanya("");
+    }
     const link = list.find((x) => x.no === grup)?.link;
     if (link) window.open(link, "_blank", "noopener");
   }
