@@ -150,4 +150,40 @@ revoke insert, update, delete on public.notifikasi from anon, authenticated;
 revoke all on public.percobaan from anon, authenticated;
 `,
   },
+  {
+    nama: "005_grup_whatsapp",
+    ket: "Tombol gabung grup WhatsApp anggota (tiap anggota 1 grup, link hanya untuk yang login)",
+    sql: `
+-- (1) Daftar 6 grup WhatsApp (diisi pengurus). Link hanya bisa dibaca anggota terdaftar.
+create table if not exists public.grup_wa (
+  no int primary key check (no between 1 and 6),
+  nama text,
+  link text,
+  updated_at timestamptz not null default now()
+);
+insert into public.grup_wa(no) select g from generate_series(1, 6) g on conflict (no) do nothing;
+alter table public.grup_wa enable row level security;
+drop policy if exists "grup lihat" on public.grup_wa;
+create policy "grup lihat" on public.grup_wa for select to authenticated using (public.terdaftar());
+drop policy if exists "grup kelola" on public.grup_wa;
+create policy "grup kelola" on public.grup_wa for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+grant select, insert, update on public.grup_wa to authenticated;
+
+-- (2) Grup tiap anggota (pilihan sendiri). Anggota baca/tulis miliknya; pengurus lihat semua.
+create table if not exists public.anggota_grup (
+  no_staff text primary key,
+  grup int not null check (grup between 1 and 6),
+  status text not null default 'belum',
+  updated_at timestamptz not null default now()
+);
+alter table public.anggota_grup enable row level security;
+drop policy if exists "grup saya lihat" on public.anggota_grup;
+create policy "grup saya lihat" on public.anggota_grup for select to authenticated using (no_staff = public.my_no_staff() or public.is_pengurus());
+drop policy if exists "grup saya simpan" on public.anggota_grup;
+create policy "grup saya simpan" on public.anggota_grup for insert to authenticated with check (no_staff = public.my_no_staff());
+drop policy if exists "grup saya ubah" on public.anggota_grup;
+create policy "grup saya ubah" on public.anggota_grup for update to authenticated using (no_staff = public.my_no_staff()) with check (no_staff = public.my_no_staff());
+grant select, insert, update on public.anggota_grup to authenticated;
+`,
+  },
 ];

@@ -699,3 +699,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hk-rangkum>p{font-size:14px;line-height:1.5;color:var(--ink);margin:0 0 8px}
 .hk-rlihat{font-size:12.5px;color:var(--red2);font-weight:600}
 .hk-chipmore{border-style:dashed !important;color:var(--red2) !important;font-weight:600}
+
+/* ===== Grup WhatsApp (anggota) ===== */
+.grup-card .btn.wa{display:inline-flex;align-items:center;gap:8px}
+.grup-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}
+.grup-box{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;max-width:380px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.grup-box h3{font-size:16px;margin:0 0 14px;line-height:1.35}
+.grup-aksi,.grup-list{display:flex;flex-direction:column;gap:9px}
+.grup-list{max-height:48vh;overflow:auto}
+.grup-aksi .btn,.grup-list .btn{width:100%;justify-content:center}
+.grup-tutup{margin-top:12px;width:100%}

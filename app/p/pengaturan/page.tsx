@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PBand } from "@/components/ShellPengurus";
 import EditorProfil from "@/components/EditorProfil";
 import PembaruanDb from "@/components/PembaruanDb";
+import GrupPengurus from "@/components/GrupPengurus";
 import { toast } from "@/components/ui";
 import { sb } from "@/lib/supabase/client";
 import { simpanPengaturan, useOrg } from "@/lib/data";
@@ -114,6 +115,7 @@ export default function HalPengaturan() {
           </div>
         </div>
         <div id="database"><PembaruanDb /></div>
+        <GrupPengurus />
         <EditorProfil />
       </main>
     </>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { sb } from "@/lib/supabase/client";
 import { Ikon, toast } from "@/components/ui";
 import { PotongKta } from "@/components/PotongKta";
+import { GrupWA } from "@/components/GrupWA";
 import { TombolAkun } from "@/components/Akun";
 import { TopNav } from "@/components/Publik";
 import { STS, noAnggota, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
@@ -102,6 +103,8 @@ export default function HalAnggota() {
           </div>
         )}
         <PotongKta open={potong} onClose={() => setPotong(false)} onSimpan={simpanFoto} />
+
+        {k && <GrupWA noStaff={k.no_staff} />}
 
         <section id="keluhan" className="card">
           <div className="row-h"><h2>Keluhan saya</h2><Link href="/keluhan">+ Kirim baru</Link></div>
