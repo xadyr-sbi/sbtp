@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
 import { sb } from "@/lib/supabase/client";
 import { emailAnggota } from "@/lib/types";
+import { catatLogin } from "@/lib/lacak";
 
 async function arahkan(router: ReturnType<typeof useRouter>) {
   const { data: { user } } = await sb().auth.getUser();
@@ -36,6 +37,7 @@ export default function Masuk() {
       setErr(/fetch|network/i.test(error.message) ? "Tidak bisa menghubungi server. Periksa internet." : mode === "anggota" ? "No. Staff atau kata sandi salah. Belum punya akun? Aktivasi dulu." : "Email atau kata sandi salah.");
       return;
     }
+    catatLogin();
     await arahkan(router);
   }
 

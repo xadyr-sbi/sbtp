@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
 import { sb } from "@/lib/supabase/client";
+import { catatLogin } from "@/lib/lacak";
 
 export default function Aktivasi() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function Aktivasi() {
       if (!r.ok) throw new Error(d.error || "Aktivasi gagal.");
       const { error } = await sb().auth.signInWithPassword({ email: d.email, password: g("pw") });
       if (error) throw error;
+      catatLogin();
       router.replace("/anggota");
       router.refresh();
     } catch (x) {
