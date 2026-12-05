@@ -8,7 +8,12 @@ export const metadata: Metadata = {
   description: "Kalender hitung lembur dan kalkulator pesangon PHK menurut UU 27/2026.",
 };
 
-const ALAT = [
+const ALAT: { href: string; ikon: string; judul: string; isi: string; tag: string[]; luar?: boolean }[] = [
+  {
+    href: "https://pay-slip.globalway.co.id/", ikon: "wallet", judul: "SLIP GAJI PT. GWI", luar: true,
+    isi: "Buka slip gaji resmi PT. Global Way Indonesia. Cocokkan upah lembur di slip dengan hasil Kalender lembur.",
+    tag: ["Situs resmi perusahaan", "Terbuka di tab baru"],
+  },
   {
     href: "/tools/lembur", ikon: "cal", judul: "Kalender lembur",
     isi: "Catat jam lembur per tanggal. Tanggal merah otomatis, total upah lembur sebulan langsung keluar.",
@@ -33,17 +38,24 @@ export default function Tools() {
       </Band>
       <main className="page">
         <div className="alat-grid">
-          {ALAT.map((a) => (
-            <Link key={a.href} href={a.href} className="alat">
-              <span className="alat-ico"><Ikon n={a.ikon} s={28} /></span>
-              <span className="alat-tx">
-                <b>{a.judul}</b>
-                <span>{a.isi}</span>
-                <span className="alat-tag">{a.tag.map((t) => <i key={t}>{t}</i>)}</span>
-              </span>
-              <Ikon n="right" s={20} />
-            </Link>
-          ))}
+          {ALAT.map((a) => {
+            const isi = (
+              <>
+                <span className="alat-ico"><Ikon n={a.ikon} s={28} /></span>
+                <span className="alat-tx">
+                  <b>{a.judul}</b>
+                  <span>{a.isi}</span>
+                  <span className="alat-tag">{a.tag.map((t) => <i key={t}>{t}</i>)}</span>
+                </span>
+                <Ikon n={a.luar ? "out" : "right"} s={20} />
+              </>
+            );
+            return a.luar ? (
+              <a key={a.href} href={a.href} className="alat luar" target="_blank" rel="noopener noreferrer">{isi}</a>
+            ) : (
+              <Link key={a.href} href={a.href} className="alat">{isi}</Link>
+            );
+          })}
         </div>
         <p className="hint" style={{ textAlign: "center" }}>Hasil hitungan adalah perkiraan hak minimal menurut aturan. Bila ada selisih dengan yang Anda terima, sampaikan lewat menu <Link href="/keluhan">Keluhan</Link>.</p>
       </main>
