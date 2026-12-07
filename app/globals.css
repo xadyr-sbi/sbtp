@@ -231,6 +231,9 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .paper h5{margin:10px 0 4px;font:700 12.5px/1.3 Archivo,Arial,sans-serif}
 .paper .hbp{display:grid;grid-template-columns:12em 1fr 3em;gap:3px 8px;align-items:center;font:12px Arial,sans-serif}
 .paper .hbp span:nth-child(3n+2){height:10px;background:#c8102e}
+.paper .kblok{break-inside:avoid;page-break-inside:avoid;margin:0 0 12px;border-top:2px solid #c8102e;padding-top:6px}
+.paper .kblok .kh{font:700 12.5px Archivo,Arial,sans-serif;margin-bottom:3px}
+.paper .kblok .kst{font-weight:400}
 .ttd{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:18px;gap:10px}
 .ttd span{display:block;height:58px}
 

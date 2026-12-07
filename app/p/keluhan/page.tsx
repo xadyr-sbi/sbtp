@@ -8,7 +8,7 @@ import { Kerangka } from "@/components/Loading";
 import { ChatKeluhan } from "@/components/ChatKeluhan";
 import { sb } from "@/lib/supabase/client";
 import { ambilKaryawan, useOrg } from "@/lib/data";
-import { cetak, laporanKeluhan, nomorKeluhan, rekapKeluhan } from "@/lib/cetak";
+import { cetak, daftarKeluhan, laporanKeluhan, nomorKeluhan, rekapKeluhan } from "@/lib/cetak";
 import { lokal, tglID, tglS, today, waLink } from "@/lib/fmt";
 import { KAT, STS, type Aduan, type Karyawan, type Keluhan } from "@/lib/types";
 
@@ -24,6 +24,8 @@ function Isi() {
   const [q, setQ] = useState("");
   const [fSt, setFSt] = useState("open");
   const [bln, setBln] = useState(today().slice(0, 7));
+  const [dari, setDari] = useState(today().slice(0, 8) + "01");
+  const [sampai, setSampai] = useState(today());
   const [f, setF] = useState<Form | null>(null);
   const [cari, setCari] = useState("");
 
@@ -115,6 +117,12 @@ function Isi() {
     return (L || []).filter((k) => (!fSt || (fSt === "open" ? OPEN(k) : k.status === fSt)) && (!s || [k.nama, k.no_staff, k.judul, k.kat, k.dept, k.nomor].join(" ").toLowerCase().includes(s)));
   }, [L, q, fSt]);
   const R = useMemo(() => (L || []).filter((k) => k.tgl.slice(0, 7) === bln), [L, bln]);
+  const rentang = useMemo(() => (L || []).filter((k) => k.tgl >= dari && k.tgl <= sampai), [L, dari, sampai]);
+  function cetakRentang() {
+    if (dari > sampai) { toast("Tanggal \"Dari\" harus sebelum \"Sampai\"."); return; }
+    if (!rentang.length) { toast("Tidak ada keluhan pada rentang itu."); return; }
+    cetak(daftarKeluhan(org, dari, sampai, rentang));
+  }
   const cnt = (fn: (k: Keluhan) => string) => {
     const o: Record<string, number> = {};
     R.forEach((k) => { const v = fn(k) || "-"; o[v] = (o[v] || 0) + 1; });
@@ -182,6 +190,16 @@ function Isi() {
           <button className="btn" onClick={() => cetak(rekapKeluhan(org, bln, R, STS))}><Ikon n="print" s={18} />Cetak rekap bulanan</button>
         </section>
       </div>
+
+      <section className="card">
+        <h2>Cetak daftar keluhan (PDF)</h2>
+        <p className="hint">Pilih rentang tanggal lalu cetak. Di jendela cetak, pilih tujuan <b>&quot;Simpan sebagai PDF&quot;</b>. Mencakup semua status.</p>
+        <div className="tools">
+          <div className="fld" style={{ flex: "1 1 150px" }}><label className="f" htmlFor="dari">Dari tanggal</label><input id="dari" type="date" value={dari} max={sampai} onChange={(e) => setDari(e.target.value)} /></div>
+          <div className="fld" style={{ flex: "1 1 150px" }}><label className="f" htmlFor="sampai">Sampai tanggal</label><input id="sampai" type="date" value={sampai} min={dari} onChange={(e) => setSampai(e.target.value)} /></div>
+        </div>
+        <div className="btns"><button className="btn p" onClick={cetakRentang}><Ikon n="print" s={18} />Cetak PDF ({rentang.length} keluhan)</button></div>
+      </section>
 
       <Sheet open={!!f} onClose={() => setF(null)} title={f?.id ? "Keluhan " + (f.nomor || "") : "Keluhan baru"}>
         {f && (

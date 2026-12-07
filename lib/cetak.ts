@@ -64,6 +64,25 @@ export function rekapKeluhan(s: Org, bulan: string, L: Keluhan[], STS: string[])
    ${penutup(s, today())}</div>`;
 }
 
+export function daftarKeluhan(s: Org, dari: string, sampai: string, L: Keluhan[]) {
+  const sorted = [...L].sort((a, b) => a.tgl.localeCompare(b.tgl));
+  const open = sorted.filter((k) => k.status !== "Selesai").length;
+  const blok = (k: Keluhan) => `<div class="kblok"><div class="kh"><b>${esc(k.nomor || "-")}</b> · ${esc(tglID(k.tgl))} · <span class="kst">${esc(k.status)}</span>${k.selesai ? " (selesai " + esc(tglID(k.selesai)) + ")" : ""}</div>
+    <table class="bx"><tr><th style="width:28%">Pelapor</th><td>${esc(k.nama)}${k.no_staff ? " · " + esc(k.no_staff) : ""}</td></tr>
+    <tr><th>Departemen / posisi</th><td>${esc(k.dept || "-")}${k.posisi ? " / " + esc(k.posisi) : ""}</td></tr>
+    <tr><th>Kategori</th><td>${esc(k.kat)}</td></tr>
+    <tr><th>Judul</th><td><b>${esc(k.judul)}</b></td></tr>
+    <tr><th>Kronologi</th><td>${esc(k.kro || "-")}</td></tr>
+    <tr><th>Tuntutan / harapan</th><td>${esc(k.tun || "-")}</td></tr>
+    <tr><th>Tindak lanjut &amp; hasil</th><td>${esc(k.tl || "-")}</td></tr>
+    <tr><th>Ditangani oleh</th><td>${esc(k.pic || "-")}</td></tr></table></div>`;
+  return `<div class="paper">${kop(s)}<h4>DAFTAR KELUHAN ANGGOTA</h4>
+   <p style="text-align:center;margin-top:-8px">Periode: ${esc(tglID(dari))} – ${esc(tglID(sampai))}</p>
+   <table class="bx"><tr><th>Keluhan masuk</th><th>Selesai</th><th>Belum selesai</th></tr><tr><td>${sorted.length}</td><td>${sorted.length - open}</td><td>${open}</td></tr></table>
+   ${sorted.length ? sorted.map(blok).join("") : "<p>Tidak ada keluhan pada periode ini.</p>"}
+   ${penutup(s, today())}</div>`;
+}
+
 // ---------- KTA ----------
 export const ktaHead = (s: Org) =>
   `<span class="lg"><img src="${LOGO_C}" alt=""></span><div><span>SERIKAT BURUH TINGKAT PERUSAHAAN</span><span class="b">FEDERASI SERIKAT BURUH INDEPENDEN</span><span class="c">(SBTP – FSBI)</span><span>${esc((s.pt || "").toUpperCase())}</span></div>`;
