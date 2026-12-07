@@ -10,7 +10,10 @@ export type Keluhan = {
   judul: string; kro: string | null; tun: string | null; tl: string | null; info: string | null;
   no_staff: string | null; nama: string | null; dept: string | null; posisi: string | null;
   serikat: string | null; telp: string | null; selesai: string | null; created_at?: string;
+  user_id?: string | null;
 };
+
+export type ChatKeluhan = { id: string; dari: "pengurus" | "anggota"; teks: string; created_at: string };
 
 export type Aduan = {
   id: string; created_at: string; user_id: string | null; no_staff: string | null; ditangani: boolean;

@@ -322,4 +322,82 @@ $$;
 grant execute on function public.ringkasan_publik() to anon, authenticated;
 `,
   },
+  {
+    nama: "011_keluhan_chat",
+    ket: "Balasan dua arah (chat) antara pengurus dan pelapor pada tiap keluhan; pelapor tanpa nama tetap bisa memantau lewat akunnya",
+    sql: `
+-- penghubung rahasia: menautkan keluhan ke akun pengirim (dipakai utk kiriman tanpa nama; nama tetap disembunyikan dari pengurus)
+alter table public.keluhan add column if not exists user_id uuid;
+
+-- anggota bisa melihat keluhannya sendiri, termasuk yang dikirim tanpa nama (lewat user_id)
+drop policy if exists "anggota lihat diri" on public.keluhan;
+create policy "anggota lihat diri" on public.keluhan for select to authenticated
+  using (no_staff = public.my_no_staff() or user_id = auth.uid());
+
+-- tabel percakapan keluhan
+create table if not exists public.keluhan_chat (
+  id uuid primary key default gen_random_uuid(),
+  keluhan_id uuid not null references public.keluhan(id) on delete cascade,
+  dari text not null check (dari in ('pengurus','anggota')),
+  teks text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists keluhan_chat_kid on public.keluhan_chat(keluhan_id, created_at);
+alter table public.keluhan_chat enable row level security;
+
+drop policy if exists "chat pengurus" on public.keluhan_chat;
+create policy "chat pengurus" on public.keluhan_chat for all to authenticated
+  using (public.is_pengurus()) with check (public.is_pengurus() and dari = 'pengurus');
+
+drop policy if exists "chat pelapor baca" on public.keluhan_chat;
+create policy "chat pelapor baca" on public.keluhan_chat for select to authenticated
+  using (exists (select 1 from public.keluhan k where k.id = keluhan_id
+    and (k.no_staff = public.my_no_staff() or k.user_id = auth.uid())));
+
+drop policy if exists "chat pelapor kirim" on public.keluhan_chat;
+create policy "chat pelapor kirim" on public.keluhan_chat for insert to authenticated
+  with check (dari = 'anggota' and exists (select 1 from public.keluhan k where k.id = keluhan_id
+    and (k.no_staff = public.my_no_staff() or k.user_id = auth.uid())));
+
+grant select, insert on public.keluhan_chat to authenticated;
+
+-- notifikasi balasan chat (ke pelapor bila dari pengurus; ke pengurus bila dari pelapor)
+create or replace function public.notif_keluhan_chat() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare k public.keluhan; target text;
+begin
+  select * into k from keluhan where id = new.keluhan_id;
+  if new.dari = 'pengurus' then
+    target := coalesce(nullif(k.no_staff, ''), (select no_staff from pengguna where user_id = k.user_id));
+    if target is not null then
+      perform notif_tambah('anggota:' || target, 'keluhan', 'Balasan pengurus', coalesce(k.nomor || ' · ', '') || left(new.teks, 120), '/anggota#keluhan');
+    end if;
+  else
+    perform notif_tambah('pengurus', 'keluhan', 'Balasan pelapor', coalesce(k.nomor || ' · ', '') || left(new.teks, 120), '/p/keluhan?buka=' || k.id::text);
+  end if;
+  return new;
+end $$;
+drop trigger if exists notif_keluhan_chat on public.keluhan_chat;
+create trigger notif_keluhan_chat after insert on public.keluhan_chat for each row execute function public.notif_keluhan_chat();
+
+-- status keluhan juga menjangkau pelapor tanpa nama (lewat user_id -> pengguna)
+create or replace function public.notif_keluhan() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare ket text := coalesce(new.nomor || ' · ', '') || new.judul;
+        target text := coalesce(nullif(new.no_staff, ''), (select no_staff from pengguna where user_id = new.user_id));
+begin
+  if coalesce(target, '') = '' then return new; end if;
+  if tg_op = 'INSERT' then
+    if new.tgl >= current_date - 7 then
+      perform notif_tambah('anggota:' || target, 'keluhan', 'Keluhan Anda dicatat pengurus', ket, '/anggota#keluhan');
+    end if;
+  elsif new.status is distinct from old.status then
+    perform notif_tambah('anggota:' || target, 'keluhan', 'Status keluhan: ' || new.status, ket, '/anggota#keluhan');
+  elsif coalesce(new.info, '') <> '' and new.info is distinct from old.info then
+    perform notif_tambah('anggota:' || target, 'keluhan', 'Pesan baru dari pengurus', coalesce(new.nomor || ' · ', '') || new.info, '/anggota#keluhan');
+  end if;
+  return new;
+end $$;
+`,
+  },
 ];

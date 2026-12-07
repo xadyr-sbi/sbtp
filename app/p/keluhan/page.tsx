@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
 import { Bars, Ikon, Sheet, toast } from "@/components/ui";
 import { Kerangka } from "@/components/Loading";
+import { ChatKeluhan } from "@/components/ChatKeluhan";
 import { sb } from "@/lib/supabase/client";
 import { ambilKaryawan, useOrg } from "@/lib/data";
 import { cetak, laporanKeluhan, nomorKeluhan, rekapKeluhan } from "@/lib/cetak";
@@ -93,6 +94,7 @@ function Isi() {
       tgl, kat: KAT.includes(d.kat || "") ? d.kat : "Lainnya", status: "Baru", pic: org.ketua, judul: d.judul || "(tanpa judul)", kro: d.kro || "", tun: d.tun || "",
       ...(k ? pelapor(k) : { no_staff: d.no || null, nama: d.nama || "(tanpa nama)", dept: d.dept || "", serikat: "" }),
       telp: d.wa || k?.telp || null,
+      user_id: a.user_id || null,
     };
     row.nomor = await nomorBaru(tgl);
     const { error } = await sb().from("keluhan").insert(row);
@@ -185,30 +187,40 @@ function Isi() {
         {f && (
           <div className="form">
             <div className="fld">
-              <label className="f" htmlFor="pel">Pelapor (cari nama / no. staff)</label>
-              <input id="pel" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Ketik minimal 2 huruf…" />
-              {saran.length > 0 && (
-                <div className="rows" style={{ marginTop: 6 }}>
-                  {saran.map((k) => (
-                    <button key={k.no_staff} type="button" className="rowc" onClick={() => { setF({ ...f, ...pelapor(k) }); setCari(""); }}>
-                      <span><b>{k.nama}</b> · {k.no_staff}<br /><span className="small mut">{k.dept} · {k.status}</span></span>
-                    </button>
-                  ))}
-                </div>
+              {f.id ? (
+                <>
+                  <label className="f">Pelapor</label>
+                  <div className="todo"><span className="small"><b>{f.nama}</b> · {f.no_staff || "-"}<br />{f.dept}{f.posisi ? " · " + f.posisi : ""}{f.serikat ? " · " + f.serikat : ""}</span></div>
+                </>
+              ) : (
+                <>
+                  <label className="f" htmlFor="pel">Pelapor (cari nama / no. staff)</label>
+                  <input id="pel" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Ketik minimal 2 huruf…" />
+                  {saran.length > 0 && (
+                    <div className="rows" style={{ marginTop: 6 }}>
+                      {saran.map((k) => (
+                        <button key={k.no_staff} type="button" className="rowc" onClick={() => { setF({ ...f, ...pelapor(k) }); setCari(""); }}>
+                          <span><b>{k.nama}</b> · {k.no_staff}<br /><span className="small mut">{k.dept} · {k.status}</span></span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {f.nama && <div className="todo" style={{ marginTop: 6 }}><span className="small"><b>{f.nama}</b> · {f.no_staff || "-"}<br />{f.dept} · {f.posisi} · {f.serikat}</span></div>}
+                </>
               )}
-              {f.nama && <div className="todo" style={{ marginTop: 6 }}><span className="small"><b>{f.nama}</b> · {f.no_staff || "-"}<br />{f.dept} · {f.posisi} · {f.serikat}</span></div>}
             </div>
+            {f.id && <p className="hint">Isi laporan dari pelapor terkunci. Yang bisa diubah: Status, PIC, catatan internal, dan balasan pada percakapan.</p>}
             <div className="two">
-              <div className="fld"><label className="f" htmlFor="tgl">Tanggal lapor</label><input id="tgl" type="date" value={f.tgl || ""} onChange={(e) => set("tgl", e.target.value)} /></div>
-              <div className="fld"><label className="f" htmlFor="kat">Kategori</label><select id="kat" value={f.kat} onChange={(e) => set("kat", e.target.value)}>{KAT.map((k) => <option key={k}>{k}</option>)}</select></div>
+              <div className="fld"><label className="f" htmlFor="tgl">Tanggal lapor</label><input id="tgl" type="date" value={f.tgl || ""} onChange={(e) => set("tgl", e.target.value)} disabled={!!f.id} /></div>
+              <div className="fld"><label className="f" htmlFor="kat">Kategori</label><select id="kat" value={f.kat} onChange={(e) => set("kat", e.target.value)} disabled={!!f.id}>{KAT.map((k) => <option key={k}>{k}</option>)}</select></div>
               <div className="fld"><label className="f" htmlFor="st">Status</label><select id="st" value={f.status} onChange={(e) => set("status", e.target.value)}>{STS.map((k) => <option key={k}>{k}</option>)}</select></div>
               <div className="fld"><label className="f" htmlFor="pic">Ditangani oleh (PIC)</label><input id="pic" value={f.pic || ""} onChange={(e) => set("pic", e.target.value)} /></div>
             </div>
-            <div className="fld"><label className="f" htmlFor="jud">Judul singkat</label><input id="jud" value={f.judul || ""} onChange={(e) => set("judul", e.target.value)} placeholder="cth. Lembur hari Minggu tidak dibayar" /></div>
-            <div className="fld"><label className="f" htmlFor="kro">Kronologi</label><textarea id="kro" value={f.kro || ""} onChange={(e) => set("kro", e.target.value)} /></div>
-            <div className="fld"><label className="f" htmlFor="tun">Tuntutan / harapan pelapor</label><textarea id="tun" value={f.tun || ""} onChange={(e) => set("tun", e.target.value)} style={{ minHeight: 80 }} /></div>
+            <div className="fld"><label className="f" htmlFor="jud">Judul singkat</label><input id="jud" value={f.judul || ""} onChange={(e) => set("judul", e.target.value)} placeholder="cth. Lembur hari Minggu tidak dibayar" disabled={!!f.id} /></div>
+            <div className="fld"><label className="f" htmlFor="kro">Kronologi</label><textarea id="kro" value={f.kro || ""} onChange={(e) => set("kro", e.target.value)} disabled={!!f.id} /></div>
+            <div className="fld"><label className="f" htmlFor="tun">Tuntutan / harapan pelapor</label><textarea id="tun" value={f.tun || ""} onChange={(e) => set("tun", e.target.value)} style={{ minHeight: 80 }} disabled={!!f.id} /></div>
             <div className="fld"><label className="f" htmlFor="tl">Tindak lanjut &amp; hasil (catatan internal)</label><textarea id="tl" value={f.tl || ""} onChange={(e) => set("tl", e.target.value)} style={{ minHeight: 80 }} /></div>
-            <div className="fld"><label className="f" htmlFor="info">Pesan untuk pelapor (terlihat di halaman anggota)</label><textarea id="info" value={f.info || ""} onChange={(e) => set("info", e.target.value)} style={{ minHeight: 70 }} placeholder="cth. Sudah dibahas dengan HRD, menunggu jawaban tertulis." /></div>
+            {f.id && <div className="fld"><label className="f">Percakapan dengan pelapor</label><ChatKeluhan keluhanId={f.id} peran="pengurus" /></div>}
             <div className="btns">
               <button className="btn p" onClick={simpan}>Simpan</button>
               <button className="btn" onClick={async () => cetak(laporanKeluhan(org, { ...f, nomor: f.nomor || (await nomorBaru(f.tgl || today())) + " (belum disimpan)" }))}><Ikon n="print" s={18} />Cetak laporan</button>

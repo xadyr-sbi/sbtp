@@ -7,6 +7,7 @@ import { sb } from "@/lib/supabase/client";
 import { Ikon, toast } from "@/components/ui";
 import { PotongKta } from "@/components/PotongKta";
 import { GrupWA } from "@/components/GrupWA";
+import { ChatKeluhan } from "@/components/ChatKeluhan";
 import { TombolAkun } from "@/components/Akun";
 import { TopNav } from "@/components/Publik";
 import { STS, noAnggota, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
@@ -45,7 +46,7 @@ export default function HalAnggota() {
       const [a, b, c, d, o] = await Promise.all([
         s.from("karyawan").select("*").eq("no_staff", p.no_staff).maybeSingle(),
         s.from("foto").select("data").eq("no_staff", p.no_staff).maybeSingle(),
-        s.from("keluhan").select("id,nomor,tgl,kat,status,judul,info,selesai").eq("no_staff", p.no_staff).order("tgl", { ascending: false }),
+        s.from("keluhan").select("id,nomor,tgl,kat,status,judul,info,selesai").or(`no_staff.eq.${p.no_staff},user_id.eq.${user.id}`).order("tgl", { ascending: false }),
         s.from("aduan").select("*").eq("user_id", user.id).eq("ditangani", false).order("created_at", { ascending: false }),
         s.from("pengaturan").select("v").eq("k", "org").maybeSingle(),
       ]);
@@ -124,6 +125,7 @@ export default function HalAnggota() {
                   ))}
                 </ol>
                 {x.info && <p className="small" style={{ margin: 0 }}><b>Pesan pengurus:</b> {x.info}</p>}
+                <ChatKeluhan keluhanId={x.id} peran="anggota" />
               </div>
             );
           })}
