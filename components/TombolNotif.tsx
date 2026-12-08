@@ -9,6 +9,8 @@ type St = "cek" | "tak" | "mati" | "nyala" | "blokir" | "proses";
 
 export function TombolNotif({ noStaff }: { noStaff?: string | null }) {
   const [st, setSt] = useState<St>("cek");
+  const [bantu, setBantu] = useState(false);
+  const iOS = typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent);
 
   const cek = useCallback(async () => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
@@ -64,19 +66,41 @@ export function TombolNotif({ noStaff }: { noStaff?: string | null }) {
   if (st === "tak" || st === "cek") return null;
 
   return (
-    <section className="card notif-ask">
-      <span className="ikn"><Ikon n="bell" s={20} /></span>
-      <div className="tx">
-        <b>Pemberitahuan di HP</b>
-        <span className="small mut">
-          {st === "nyala" ? "Aktif — balasan keluhan & pengumuman akan muncul di HP ini."
-            : st === "blokir" ? "Diblokir. Aktifkan lewat setelan notifikasi browser/HP, lalu buka ulang halaman ini."
-            : "Dapatkan balasan keluhan & pengumuman langsung di HP, walau web ditutup."}
-        </span>
+    <section className="card">
+      <div className="notif-ask">
+        <span className="ikn"><Ikon n="bell" s={20} /></span>
+        <div className="tx">
+          <b>Pemberitahuan di HP</b>
+          <span className="small mut">
+            {st === "nyala" ? "Aktif — balasan keluhan & pengumuman akan muncul di HP ini."
+              : st === "blokir" ? "Diblokir — izin notifikasi untuk situs ini sedang dimatikan."
+              : "Dapatkan balasan keluhan & pengumuman langsung di HP, walau web ditutup."}
+          </span>
+        </div>
+        {st === "mati" && <button className="btn p s" onClick={nyalakan}>Aktifkan</button>}
+        {st === "nyala" && <button className="btn s" onClick={matikan}>Matikan</button>}
+        {st === "blokir" && <button className="btn p s" onClick={() => setBantu((v) => !v)}>Cara aktifkan</button>}
+        {st === "proses" && <button className="btn s" disabled><span className="spin" /></button>}
       </div>
-      {st === "mati" && <button className="btn p s" onClick={nyalakan}>Aktifkan</button>}
-      {st === "nyala" && <button className="btn s" onClick={matikan}>Matikan</button>}
-      {st === "proses" && <button className="btn s" disabled><span className="spin" /></button>}
+
+      {st === "blokir" && bantu && (
+        <div className="notif-bantu">
+          {iOS ? (
+            <ol>
+              <li>Buka situs ini dari <b>ikon di Layar Utama</b> (bukan dari Safari biasa).</li>
+              <li>Masuk <b>Setelan HP → Pemberitahuan → SBTP-FSBI</b>, lalu <b>Izinkan Pemberitahuan</b>.</li>
+              <li>Kembali ke sini dan tekan <b>"Coba lagi"</b>.</li>
+            </ol>
+          ) : (
+            <ol>
+              <li>Ketuk ikon <b>gembok / tombol geser</b> di kiri alamat (atau <b>⋮ → Setelan situs</b>).</li>
+              <li>Pilih <b>Notifikasi</b> → ubah ke <b>Izinkan</b>.</li>
+              <li>Tekan <b>"Coba lagi"</b> di bawah.</li>
+            </ol>
+          )}
+          <button className="btn p s" onClick={nyalakan}>Coba lagi</button>
+        </div>
+      )}
     </section>
   );
 }
