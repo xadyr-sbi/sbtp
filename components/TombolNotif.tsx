@@ -33,7 +33,16 @@ export function TombolNotif({ noStaff }: { noStaff?: string | null }) {
       const reg = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
       const izin = await Notification.requestPermission();
-      if (izin !== "granted") { setSt(izin === "denied" ? "blokir" : "mati"); return; }
+      if (izin !== "granted") {
+        if (izin === "denied") {
+          setSt("blokir");
+          setBantu(true);
+          toast("Masih diblokir. Pastikan izin NOTIFIKASI untuk situs ini = Izinkan (di setelan situs, bukan hanya notifikasi Chrome), lalu muat ulang halaman.");
+        } else {
+          setSt("mati");
+        }
+        return;
+      }
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: kunciVapidUint8(VAPID_PUBLIC) as BufferSource });
       const j = sub.toJSON();
       const { error } = await sb().from("langganan_push").upsert(
@@ -94,8 +103,8 @@ export function TombolNotif({ noStaff }: { noStaff?: string | null }) {
           ) : (
             <ol>
               <li>Ketuk ikon <b>gembok / tombol geser</b> di kiri alamat (atau <b>⋮ → Setelan situs</b>).</li>
-              <li>Pilih <b>Notifikasi</b> → ubah ke <b>Izinkan</b>.</li>
-              <li>Tekan <b>"Coba lagi"</b> di bawah.</li>
+              <li>Pilih <b>Izin → Notifikasi</b> → ubah ke <b>Izinkan</b>. <i>(ini izin untuk situs ini, berbeda dari notifikasi aplikasi Chrome.)</i></li>
+              <li>Halaman akan <b>termuat ulang</b>. Lalu tekan <b>Aktifkan</b> — atau tombol <b>"Coba lagi"</b> di bawah.</li>
             </ol>
           )}
           <button className="btn p s" onClick={nyalakan}>Coba lagi</button>
