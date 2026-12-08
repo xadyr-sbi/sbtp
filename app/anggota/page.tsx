@@ -8,6 +8,7 @@ import { Ikon, toast } from "@/components/ui";
 import { PotongKta } from "@/components/PotongKta";
 import { GrupWA } from "@/components/GrupWA";
 import { ChatKeluhan } from "@/components/ChatKeluhan";
+import { TombolNotif } from "@/components/TombolNotif";
 import { TombolAkun } from "@/components/Akun";
 import { TopNav } from "@/components/Publik";
 import { STS, noAnggota, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
@@ -77,6 +78,7 @@ export default function HalAnggota() {
       </header>
       <main className="page" style={{ marginTop: -78, maxWidth: 560 }}>
         {err && <div className="err">{err}</div>}
+        {k && <TombolNotif noStaff={k.no_staff} />}
 
         <section id="kta" className="kta" aria-label="Kartu tanda anggota digital" style={{ maxWidth: "none" }}>
           <div className="hd">

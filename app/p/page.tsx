@@ -7,6 +7,7 @@ import { PBand } from "@/components/ShellPengurus";
 import { Ikon } from "@/components/ui";
 import { KerangkaAngka } from "@/components/Loading";
 import { BannerDb } from "@/components/PembaruanDb";
+import { TombolNotif } from "@/components/TombolNotif";
 import { useRingkasan, KartuAngka, KartuDept, judulRingkasan } from "@/components/RingkasanPublik";
 import { sb } from "@/lib/supabase/client";
 import { ambilPengaturan, semua, useOrg } from "@/lib/data";
@@ -58,6 +59,7 @@ export default function BerandaPengurus() {
         </form>
       </PBand>
       <main className="page">
+        <TombolNotif />
         <section className="card">
           <h2>Perlu ditindaklanjuti</h2>
           <BannerDb />

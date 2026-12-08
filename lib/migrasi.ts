@@ -400,4 +400,26 @@ begin
 end $$;
 `,
   },
+  {
+    nama: "012_langganan_push",
+    ket: "Tabel langganan notifikasi web (web push) agar pemberitahuan muncul di HP",
+    sql: `
+create table if not exists public.langganan_push (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid(),
+  no_staff text,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  dibuat timestamptz not null default now()
+);
+create index if not exists langganan_push_no on public.langganan_push(no_staff);
+alter table public.langganan_push enable row level security;
+drop policy if exists "push diri" on public.langganan_push;
+create policy "push diri" on public.langganan_push for all to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid() and (no_staff is null or no_staff = public.my_no_staff()));
+grant select, insert, update, delete on public.langganan_push to authenticated;
+`,
+  },
 ];

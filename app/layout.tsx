@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "SBTP-FSBI PT. Global Way Indonesia",
   description: "Dashboard Serikat Buruh Tingkat Perusahaan – Federasi Serikat Buruh Independen",
   icons: { icon: "/logo.png", apple: "/logo.png" },
+  appleWebApp: { capable: true, title: "SBTP-FSBI", statusBarStyle: "default" },
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: "#c8102e", width: "device-width", initialScale: 1 };
