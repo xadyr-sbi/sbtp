@@ -43,6 +43,7 @@ export default function UMKM() {
   const [detail, setDetail] = useState<Jual | null>(null);
   const [kom, setKom] = useState<Kom[]>([]);
   const [pesan, setPesan] = useState("");
+  const [lihat, setLihat] = useState("");
 
   async function muat() {
     const { data } = await sb().from("umkm").select("*, umkm_komentar(count)").order("created_at", { ascending: false });
@@ -149,9 +150,9 @@ export default function UMKM() {
           list.map((x) => (
             <section className="card umkm-c" key={x.id}>
               {(x.foto1 || x.foto2) && (
-                <div className="umkm-ph" onClick={() => bukaDetail(x)} role="button">
-                  {x.foto1 && <img src={fotoUrl(x.foto1)} alt="" loading="lazy" />}
-                  {x.foto2 && <img src={fotoUrl(x.foto2)} alt="" loading="lazy" />}
+                <div className="umkm-ph">
+                  {x.foto1 && <img src={fotoUrl(x.foto1)} alt="" loading="lazy" onClick={() => setLihat(fotoUrl(x.foto1))} />}
+                  {x.foto2 && <img src={fotoUrl(x.foto2)} alt="" loading="lazy" onClick={() => setLihat(fotoUrl(x.foto2))} />}
                 </div>
               )}
               <div className="umkm-jt" onClick={() => bukaDetail(x)} role="button">{x.judul}</div>
@@ -195,8 +196,8 @@ export default function UMKM() {
           <>
             {(detail.foto1 || detail.foto2) && (
               <div className="umkm-ph" style={{ marginBottom: 12 }}>
-                {detail.foto1 && <img src={fotoUrl(detail.foto1)} alt="" style={{ height: 170 }} />}
-                {detail.foto2 && <img src={fotoUrl(detail.foto2)} alt="" style={{ height: 170 }} />}
+                {detail.foto1 && <img src={fotoUrl(detail.foto1)} alt="" style={{ height: 170 }} onClick={() => setLihat(fotoUrl(detail.foto1))} />}
+                {detail.foto2 && <img src={fotoUrl(detail.foto2)} alt="" style={{ height: 170 }} onClick={() => setLihat(fotoUrl(detail.foto2))} />}
               </div>
             )}
             <div className="hrg" style={{ fontSize: 20 }}>Rp {num(detail.harga || 0)}</div>
@@ -220,6 +221,13 @@ export default function UMKM() {
           </>
         )}
       </Sheet>
+
+      {lihat && (
+        <div className="lightbox" onClick={() => setLihat("")} role="dialog" aria-label="Foto layar penuh">
+          <img src={lihat} alt="" />
+          <button className="lb-x" onClick={() => setLihat("")} aria-label="Tutup">✕</button>
+        </div>
+      )}
 
       <NavPublik />
     </>

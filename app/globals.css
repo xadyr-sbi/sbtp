@@ -824,3 +824,7 @@ html.anim .reveal.d3{transition-delay:.21s}
 .cmt{background:var(--sand);border-radius:12px;padding:9px 11px;margin-bottom:8px}
 .cmt b{font-size:12.5px}
 .cmt p{font-size:13px;color:var(--ink);margin-top:2px;white-space:pre-wrap}
+.umkm-ph img{cursor:zoom-in}
+.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.93);display:grid;place-items:center;padding:16px;cursor:zoom-out;animation:pudar .18s ease-out both}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.lb-x{position:fixed;top:14px;right:16px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:19px;cursor:pointer;display:grid;place-items:center}
