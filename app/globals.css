@@ -3,7 +3,7 @@
 --bg:light-dark(#f6f3ee,#151112);--card:light-dark(#fff,#211a1b);--ink:light-dark(#17130f,#f3ece8);
 --mut:light-dark(#6b6259,#b3a7a2);--line:light-dark(#e4ddd4,#3a2f30);--red:#c8102e;--red2:light-dark(#9f0c24,#ff5d74);
 --yel:#f5c400;--ok:light-dark(#17803d,#5fd38b);--soft:light-dark(#fbeff0,#2f1d20);--grey:light-dark(#d9d2c9,#4a3f40);
---sand:light-dark(#f6f3ee,#1b1516);--wa:#25d366;--r:18px}
+--sand:light-dark(#f6f3ee,#1b1516);--wa:#25d366;--r:18px;--band:light-dark(#c8102e,#141210)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -15,7 +15,7 @@ h3{font-size:15px;font-weight:700}
 svg{flex:none}
 
 /* ---------- kerangka ---------- */
-.band{background:var(--red);color:#fff;padding:14px 16px 16px}
+.band{background:var(--band);color:#fff;padding:14px 16px 16px;border-bottom:2px solid var(--red)}
 .band.tall{padding-top:11px;padding-bottom:22px}
 .band-top{display:flex;align-items:center;gap:12px;max-width:1100px;margin:auto}
 .band-top .logo{width:44px;height:44px;border-radius:50%;background:#fff;padding:2px;flex:none}
