@@ -44,7 +44,7 @@ export default function Masuk() {
   return (
     <>
       <Band kanan={<span />}>
-        <div className="hero"><h1>Masuk</h1><p>Anggota masuk dengan No. Staff. Pengurus masuk dengan email.</p></div>
+        <div className="hero"><h1>Masuk</h1><p>Anggota masuk dengan No. Staff (No. ID Card). Pengurus masuk dengan email.</p></div>
       </Band>
       <main className="page" style={{ maxWidth: 460 }}>
         <form className="card form" onSubmit={onSubmit}>
@@ -54,7 +54,7 @@ export default function Masuk() {
           </div>
           {err && <div className="err">{err}</div>}
           <div className="fld">
-            <label className="f" htmlFor="id">{mode === "anggota" ? "No. Staff" : "Email"}</label>
+            <label className="f" htmlFor="id">{mode === "anggota" ? "No. Staff (No. ID Card)" : "Email"}</label>
             <input id="id" name="id" key={mode} required type={mode === "anggota" ? "text" : "email"} inputMode={mode === "anggota" ? "numeric" : "email"} autoComplete="username" />
           </div>
           <div className="fld"><label className="f" htmlFor="pw">Kata sandi</label><input id="pw" name="pw" type="password" required autoComplete="current-password" /></div>

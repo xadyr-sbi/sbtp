@@ -49,7 +49,7 @@ export default function HalAnggota() {
       const [a, b, c, d, o] = await Promise.all([
         s.from("karyawan").select("*").eq("no_staff", p.no_staff).maybeSingle(),
         s.from("foto").select("data").eq("no_staff", p.no_staff).maybeSingle(),
-        s.from("keluhan").select("id,nomor,tgl,kat,status,judul,info,selesai").or(`no_staff.eq.${p.no_staff},user_id.eq.${user.id}`).order("tgl", { ascending: false }),
+        s.from("keluhan").select("id,nomor,tgl,kat,status,judul,kro,tun,info,selesai").or(`no_staff.eq.${p.no_staff},user_id.eq.${user.id}`).order("tgl", { ascending: false }),
         s.from("aduan").select("*").eq("user_id", user.id).eq("ditangani", false).order("created_at", { ascending: false }),
         s.from("pengaturan").select("v").eq("k", "org").maybeSingle(),
       ]);
@@ -141,6 +141,7 @@ export default function HalAnggota() {
           {adu.map((a) => (
             <div key={a.id} className="todo" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
               <div className="small"><b>{a.data.judul}</b><br /><span className="mut">Terkirim {tglID(lokal(a.created_at))} · menunggu dibaca pengurus</span></div>
+              {a.data.kro && <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{a.data.kro}</p>}
             </div>
           ))}
           {kel.map((x) => {
@@ -148,6 +149,8 @@ export default function HalAnggota() {
             return (
               <div key={x.id} className="todo" style={{ flexDirection: "column", alignItems: "stretch", gap: 10 }}>
                 <div className="small"><b>{x.judul}</b><br /><span className="mut">{x.nomor} · dilaporkan {tglID(x.tgl)}</span></div>
+                {x.kro && <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{x.kro}</p>}
+                {x.tun && <p className="hint" style={{ margin: 0, whiteSpace: "pre-wrap" }}>Harapan: {x.tun}</p>}
                 <ol className="steps" aria-label={`Tahap: ${x.status}`}>
                   {["Baru", "Diproses", "Bipartit", "Mediasi", "Selesai"].map((s, j) => (
                     <li key={s} className={(j <= i ? "done" : "") + (j === i ? " now" : "")}><i /><b>{s}</b></li>

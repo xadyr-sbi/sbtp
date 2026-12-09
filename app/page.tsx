@@ -60,7 +60,7 @@ export default function Beranda() {
           <div className="slogan">Berani · Jujur · Cerdas · Militan</div>
           {hal === 0 ? (
             <>
-              <h1>Bersatu, Berani, <b>Menang.</b></h1>
+              <h1>Bersatu, Berjuang, <b>Menang.</b></h1>
               <p>Wadah resmi perjuangan hak pekerja — transparan, terorganisir, dan berpihak pada anggota.</p>
               <div className="cta">
                 <Link href="/masuk" className="hbtn p">Masuk anggota</Link>
