@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Ikon } from "./ui";
 import { TombolAkun, useAkun, rumahAkun } from "./Akun";
+import { TemaToggle } from "./TemaToggle";
 
 export function Band({ children, tall, kanan }: { children?: React.ReactNode; tall?: boolean; kanan?: React.ReactNode }) {
   return (
@@ -15,6 +16,7 @@ export function Band({ children, tall, kanan }: { children?: React.ReactNode; ta
           <div className="t2">PT. Global Way Indonesia</div>
         </div>
         <TopNav />
+        <TemaToggle />
         {kanan ?? <TombolAkun />}
       </div>
       {children}
