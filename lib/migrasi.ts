@@ -478,4 +478,62 @@ create trigger aduan_ke_keluhan after insert on public.aduan
   for each row execute function public.aduan_ke_keluhan();
 `,
   },
+  {
+    nama: "014_aduan_auto_keluhan_aman",
+    ket: "Perbaikan trigger auto-jadi-keluhan: hitung di dalam body (bukan DECLARE) dan bungkus dengan penanganan error agar pengiriman keluhan tidak pernah gagal; bila konversi gagal, aduan tetap di kotak masuk utk diproses manual",
+    sql: `
+create or replace function public.aduan_ke_keluhan() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  o jsonb; d jsonb; k record;
+  kode text; ketua text;
+  ts timestamptz; y text; m int;
+  rom text[] := array['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  urut int; nomor text; v_no text;
+begin
+  d := coalesce(new.data, '{}'::jsonb);
+  ts := coalesce(new.created_at, now());
+  y := to_char(ts at time zone 'Asia/Jakarta', 'YYYY');
+  m := extract(month from (ts at time zone 'Asia/Jakarta'))::int;
+  v_no := nullif(coalesce(d->>'no', new.no_staff), '');
+
+  begin
+    select v into o from pengaturan where k = 'org';
+    kode := regexp_replace(coalesce(o->>'kode',''), '^ex/', '');
+    ketua := coalesce(o->>'ketua','');
+    select count(*) + 1 into urut from keluhan where tgl >= (y || '-01-01')::date and tgl <= (y || '-12-31')::date;
+    nomor := 'KEL-' || lpad(urut::text, 3, '0') || '/' || kode || '/' || rom[m] || '/' || y;
+    select * into k from karyawan where no_staff = v_no limit 1;
+
+    insert into keluhan (tgl, kat, status, pic, judul, kro, tun, nomor, no_staff, nama, dept, posisi, serikat, telp, user_id)
+    values (
+      (ts at time zone 'Asia/Jakarta')::date,
+      coalesce(nullif(d->>'kat',''), 'Lainnya'),
+      'Baru', ketua,
+      coalesce(nullif(d->>'judul',''), '(tanpa judul)'),
+      coalesce(d->>'kro',''), coalesce(d->>'tun',''),
+      nomor,
+      coalesce(k.no_staff, v_no),
+      coalesce(k.nama, nullif(d->>'nama',''), '(tanpa nama)'),
+      coalesce(k.dept, d->>'dept', ''),
+      k.posisi,
+      case when k.no_staff is not null then (case when k.serikat then 'ANGGOTA' else 'NON ANGGOTA' end) else '' end,
+      coalesce(nullif(d->>'wa',''), k.telp, k.hp),
+      new.user_id
+    );
+
+    update aduan set ditangani = true where id = new.id;
+  exception when others then
+    -- konversi gagal: biarkan aduan tetap di kotak masuk untuk dijadikan keluhan manual
+    null;
+  end;
+
+  return null;
+end $$;
+
+drop trigger if exists aduan_ke_keluhan on public.aduan;
+create trigger aduan_ke_keluhan after insert on public.aduan
+  for each row execute function public.aduan_ke_keluhan();
+`,
+  },
 ];
