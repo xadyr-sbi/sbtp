@@ -13,6 +13,7 @@ import { TombolAkun } from "@/components/Akun";
 import { TopNav } from "@/components/Publik";
 import { STS, noAnggota, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
 import { tglID, lokal } from "@/lib/fmt";
+import { unduhKta } from "@/lib/kartuKta";
 
 export default function HalAnggota() {
   const router = useRouter();
@@ -63,6 +64,23 @@ export default function HalAnggota() {
 
   const nikSamar = (n?: string | null) => (n && n.length > 8 ? n.slice(0, 4) + " •••• •••• " + n.slice(-4) : n || "-");
 
+  const [unduh, setUnduh] = useState(false);
+  async function unduhKartu() {
+    if (!k || unduh) return;
+    setUnduh(true);
+    try {
+      await unduhKta({
+        no: noAnggota(k.no_staff),
+        nama: k.nama || "",
+        dept: k.dept || "",
+        masuk: tglID(k.masuk) || "—",
+        status: k.serikat && k.status === "AKTIF" ? "ANGGOTA AKTIF" : k.serikat ? "ANGGOTA" : "BUKAN ANGGOTA",
+        pt: pt || "",
+      }, foto);
+    } catch { toast("Gagal mengunduh KTA. Coba lagi."); }
+    setUnduh(false);
+  }
+
   return (
     <>
       <header className="band" style={{ paddingBottom: 96 }}>
@@ -103,6 +121,7 @@ export default function HalAnggota() {
           <div className="kta-aksi">
             {!foto && <span className="hint">Pas foto belum ada di kartu.</span>}
             <button className="btn s" onClick={() => setPotong(true)}><Ikon n="user" s={16} />{foto ? "Ganti foto KTA" : "Unggah foto KTA"}</button>
+            <button className="btn p s" onClick={unduhKartu} disabled={unduh}>{unduh ? <span className="spin" /> : <><Ikon n="down" s={16} />Unduh KTA (HD)</>}</button>
           </div>
         )}
         <PotongKta open={potong} onClose={() => setPotong(false)} onSimpan={simpanFoto} />
