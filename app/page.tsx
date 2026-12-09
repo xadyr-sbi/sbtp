@@ -86,19 +86,19 @@ export default function Beranda() {
             {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
             {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
             <section className="tiles" aria-label="Pintasan">
-              <Link href="/keluhan" className="htile"><span className="ic"><Ikon n="chat" s={20} /></span><b>Keluhan</b><span>Lapor &amp; pantau status</span></Link>
-              <Link href="/tools" className="htile"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
-              <Link href="/tools/hukum" className="htile"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
-              <Link href="/masuk" className="htile"><span className="ic"><Ikon n="user" s={20} /></span><b>Masuk</b><span>Area anggota</span></Link>
+              <Link href="/keluhan" className="htile reveal"><span className="ic"><Ikon n="chat" s={20} /></span><b>Keluhan</b><span>Lapor &amp; pantau status</span></Link>
+              <Link href="/tools" className="htile reveal d1"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
+              <Link href="/tools/hukum" className="htile reveal d2"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
+              <Link href="/masuk" className="htile reveal d3"><span className="ic"><Ikon n="user" s={20} /></span><b>Masuk</b><span>Area anggota</span></Link>
             </section>
             {berita.length > 0 && (
-              <section className="card" style={{ gap: 0 }}>
+              <section className="card reveal" style={{ gap: 0 }}>
                 <div className="row-h" style={{ marginBottom: 6 }}><h2>Berita terbaru</h2><Link href="/berita">Semua berita</Link></div>
                 {berita.map((b) => <BarisBerita key={b.id} b={b} />)}
               </section>
             )}
             {d && <GrafikAnggota d={d} />}
-            <div className="cols">
+            <div className="cols reveal">
               {akun && d && d.per_dept.length > 0 && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 {keu.length > 0 ? (

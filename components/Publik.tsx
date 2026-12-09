@@ -2,14 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { Ikon } from "./ui";
 import { TombolAkun, useAkun, rumahAkun } from "./Akun";
 import { TemaToggle } from "./TemaToggle";
 
 export function Band({ children, tall, kanan }: { children?: React.ReactNode; tall?: boolean; kanan?: React.ReactNode }) {
+  const topRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = topRef.current;
+    if (!el) return;
+    const on = () => el.classList.toggle("turun", window.scrollY > 6);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   return (
     <header className={"band" + (tall ? " tall" : "")}>
-      <div className="band-top">
+      <div className="band-top" ref={topRef}>
         <img className="logo" src="/logo.png" alt="Lambang FSBI" />
         <div style={{ flex: 1 }}>
           <div className="t1">SBTP-FSBI</div>
