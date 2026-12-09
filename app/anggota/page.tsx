@@ -11,7 +11,7 @@ import { ChatKeluhan } from "@/components/ChatKeluhan";
 import { TombolNotif } from "@/components/TombolNotif";
 import { TombolAkun } from "@/components/Akun";
 import { TopNav } from "@/components/Publik";
-import { STS, noAnggota, type Karyawan, type Keluhan, type Aduan } from "@/lib/types";
+import { STS, noAnggota, type Karyawan, type Keluhan, type Aduan, type Org } from "@/lib/types";
 import { tglID, lokal } from "@/lib/fmt";
 import { unduhKta } from "@/lib/kartuKta";
 
@@ -22,6 +22,7 @@ export default function HalAnggota() {
   const [kel, setKel] = useState<Keluhan[]>([]);
   const [adu, setAdu] = useState<Aduan[]>([]);
   const [pt, setPt] = useState("PT. Global Way Indonesia");
+  const [orgData, setOrgData] = useState<Partial<Org>>({});
   const [err, setErr] = useState("");
   const [lihatNik, setLihatNik] = useState(false);
   const [potong, setPotong] = useState(false);
@@ -56,8 +57,8 @@ export default function HalAnggota() {
       if (b.data) setFoto(b.data.data as string);
       setKel((c.data as Keluhan[]) || []);
       setAdu((d.data as Aduan[]) || []);
-      const v = o.data?.v as { pt?: string } | undefined;
-      if (v?.pt) setPt(v.pt);
+      const v = o.data?.v as Partial<Org> | undefined;
+      if (v) { setOrgData(v); if (v.pt) setPt(v.pt); }
     })();
   }, [router]);
 
@@ -76,6 +77,11 @@ export default function HalAnggota() {
         masuk: tglID(k.masuk) || "—",
         status: k.serikat && k.status === "AKTIF" ? "ANGGOTA AKTIF" : k.serikat ? "ANGGOTA" : "BUKAN ANGGOTA",
         pt: pt || "",
+        bukti: orgData.bukti || "",
+        alamat: orgData.alamat || "",
+        kota: orgData.kota || "",
+        email: orgData.email || "",
+        wa: orgData.wa || "",
       }, foto);
     } catch { toast("Gagal mengunduh KTA. Coba lagi."); }
     setUnduh(false);
@@ -101,7 +107,7 @@ export default function HalAnggota() {
         <section id="kta" className="kta" aria-label="Kartu tanda anggota digital" style={{ maxWidth: "none" }}>
           <div className="hd">
             <span className="lg"><img src="/logo.png" alt="" /></span>
-            <div><span>SERIKAT BURUH TINGKAT PERUSAHAAN</span><span className="b">FEDERASI SERIKAT BURUH INDEPENDEN</span><span>(SBTP – FSBI) {pt.toUpperCase()}</span></div>
+            <div><span>SERIKAT BURUH TINGKAT PERUSAHAAN</span><span className="b">FEDERASI SERIKAT BURUH INDEPENDEN</span><span>(SBTP – FSBI) {pt.toUpperCase()}</span><span className="bk">No. Bukti Pencatatan: {orgData.bukti || "005/SP–SB/XII/2019"}</span></div>
           </div>
           <div className="tl">KARTU TANDA ANGGOTA</div>
           <img className="wm" src="/logo.png" alt="" aria-hidden="true" />

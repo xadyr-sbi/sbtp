@@ -221,6 +221,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .kta .hd div{flex:1;text-align:center;line-height:1.14}
 .kta .hd span{display:block;font-weight:700;font-size:.72em;color:#fff}
 .kta .hd .b{font-size:.9em;color:#ffd400}
+.kta .hd .bk{font-size:.6em;font-weight:600;opacity:.95;margin-top:.1em}
 .kta .tl{background:#17130f;color:#ffd400;text-align:center;font-weight:800;font-size:.9em;padding:.7% 0;letter-spacing:.04em}
 .kta .bd{display:flex;gap:4%;padding:2.4% 4%;position:relative}
 .kta>.wm{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);height:56%;width:auto;opacity:.08;pointer-events:none;user-select:none}
