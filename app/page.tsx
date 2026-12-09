@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Band, NavPublik } from "@/components/Publik";
+import { Ikon } from "@/components/ui";
 import { useRingkasan, judulRingkasan, KartuAngka, KartuDept } from "@/components/RingkasanPublik";
 import GrafikAnggota from "@/components/GrafikAnggota";
 import { DaftarBacaan, KunciKeuangan } from "@/components/DaftarBacaan";
@@ -57,8 +58,21 @@ export default function Beranda() {
       <Band tall>
         <div className="hero">
           <div className="slogan">Berani · Jujur · Cerdas · Militan</div>
-          <h1>{hal === 0 ? judulRingkasan(d) : "Profil serikat pekerja"}</h1>
-          <p>{hal === 0 ? "No. Bukti Pencatatan 005/SP–SB/XII/2019" : "Berdiri 19 Desember 2019 · pengurus periode " + profil.periode}</p>
+          {hal === 0 ? (
+            <>
+              <h1>Bersatu, Berani, <b>Menang.</b></h1>
+              <p>Wadah resmi perjuangan hak pekerja — transparan, terorganisir, dan berpihak pada anggota.</p>
+              <div className="cta">
+                <Link href="/masuk" className="hbtn p">Masuk anggota</Link>
+                <Link href="/keluhan" className="hbtn o">Lapor keluhan</Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1>Profil serikat pekerja</h1>
+              <p>Berdiri 19 Desember 2019 · pengurus periode {profil.periode}</p>
+            </>
+          )}
           <div className="tabs2" role="tablist" aria-label="Isi beranda">
             <button role="tab" aria-selected={hal === 0} className={hal === 0 ? "on" : ""} onClick={() => ke(0)}>Ringkasan</button>
             <button role="tab" aria-selected={hal === 1} className={hal === 1 ? "on" : ""} onClick={() => ke(1)}>Profil serikat</button>
@@ -71,10 +85,11 @@ export default function Beranda() {
           <main className="page" style={{ marginTop: 0 }}>
             {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
             {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
-            <section className="card yel">
-              <h2 style={{ fontSize: 19 }}>Punya masalah di tempat kerja?</h2>
-              <p style={{ margin: 0, fontSize: 14 }}>Sampaikan ke pengurus. Keluhan hanya dibaca pengurus SBTP-FSBI, boleh tanpa nama.</p>
-              <Link href="/keluhan" className="btn k" style={{ alignSelf: "flex-start" }}>Kirim keluhan</Link>
+            <section className="tiles" aria-label="Pintasan">
+              <Link href="/keluhan" className="htile"><span className="ic"><Ikon n="chat" s={20} /></span><b>Keluhan</b><span>Lapor &amp; pantau status</span></Link>
+              <Link href="/tools" className="htile"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
+              <Link href="/tools/hukum" className="htile"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
+              <Link href="/masuk" className="htile"><span className="ic"><Ikon n="user" s={20} /></span><b>Masuk</b><span>Area anggota</span></Link>
             </section>
             {berita.length > 0 && (
               <section className="card" style={{ gap: 0 }}>
