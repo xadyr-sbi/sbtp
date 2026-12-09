@@ -27,6 +27,7 @@ export default function UMKM() {
   const [siap, setSiap] = useState(false);
   const [uid, setUid] = useState("");
   const [diri, setDiri] = useState<Karyawan | null>(null);
+  const [pnama, setPnama] = useState("");
   const [list, setList] = useState<Jual[]>([]);
 
   // form pasang
@@ -55,7 +56,8 @@ export default function UMKM() {
       const { data: { user } } = await sb().auth.getUser();
       if (!user) { router.replace("/masuk?ke=/umkm"); return; }
       setUid(user.id);
-      const { data: p } = await sb().from("pengguna").select("no_staff").eq("user_id", user.id).maybeSingle();
+      const { data: p } = await sb().from("pengguna").select("peran,nama,no_staff").eq("user_id", user.id).maybeSingle();
+      if (p?.nama) setPnama(p.nama);
       if (p?.no_staff) {
         const { data } = await sb().from("karyawan").select("*").eq("no_staff", p.no_staff).maybeSingle();
         if (data) setDiri(data as Karyawan);
@@ -91,7 +93,7 @@ export default function UMKM() {
       const p1 = await unggah(f1);
       const p2 = f2 ? await unggah(f2) : null;
       const { error } = await sb().from("umkm").insert({
-        penjual: diri?.nama || "Anggota", dept: diri?.dept || null, no_staff: diri?.no_staff || null,
+        penjual: diri?.nama || pnama || "Anggota", dept: diri?.dept || null, no_staff: diri?.no_staff || null,
         judul: judul.trim(), deskripsi: desk.trim() || null, harga: h,
         wa: (wa || diri?.telp || "").trim() || null, foto1: p1, foto2: p2,
       });
