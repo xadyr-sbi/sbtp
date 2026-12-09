@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('tema');document.documentElement.setAttribute('data-tema',t==='gelap'?'gelap':'terang')}catch(e){document.documentElement.setAttribute('data-tema','terang')}" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
       </head>
       <body>
         <Suspense><NavProgress /></Suspense>
