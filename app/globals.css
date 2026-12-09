@@ -4,6 +4,9 @@
 --mut:light-dark(#6b6259,#b3a7a2);--line:light-dark(#e4ddd4,#3a2f30);--red:#c8102e;--red2:light-dark(#9f0c24,#ff5d74);
 --yel:#f5c400;--ok:light-dark(#17803d,#5fd38b);--soft:light-dark(#fbeff0,#2f1d20);--grey:light-dark(#d9d2c9,#4a3f40);
 --sand:light-dark(#f6f3ee,#1b1516);--wa:#25d366;--r:18px;--band:light-dark(#c8102e,#141210)}
+/* tema manual (andal di semua browser; menimpa default di atas) */
+html[data-tema="terang"]{color-scheme:light;--bg:#f6f3ee;--card:#fff;--ink:#17130f;--mut:#6b6259;--line:#e4ddd4;--red2:#9f0c24;--ok:#17803d;--soft:#fbeff0;--grey:#d9d2c9;--sand:#f6f3ee;--band:#c8102e;--shadow:0 1px 2px rgba(40,20,20,.05)}
+html[data-tema="gelap"]{color-scheme:dark;--bg:#141210;--card:#1d1819;--ink:#f3ece8;--mut:#b3a7a2;--line:#2f2820;--red2:#ff5d74;--ok:#5fd38b;--soft:#2f1d20;--grey:#4a3f40;--sand:#1a1512;--band:#141210;--shadow:0 8px 24px rgba(0,0,0,.4)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}

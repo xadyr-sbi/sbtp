@@ -7,19 +7,17 @@ export function TemaToggle() {
   const [tema, setTema] = useState<"terang" | "gelap" | null>(null);
 
   useEffect(() => {
-    let t = localStorage.getItem("tema");
-    if (t !== "terang" && t !== "gelap") {
-      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "gelap" : "terang";
-    }
-    setTema(t as "terang" | "gelap");
-    document.documentElement.style.colorScheme = t === "gelap" ? "dark" : "light";
+    const saved = localStorage.getItem("tema");
+    const t: "terang" | "gelap" = saved === "gelap" ? "gelap" : "terang";
+    setTema(t);
+    document.documentElement.setAttribute("data-tema", t);
   }, []);
 
   function ganti() {
     const t = tema === "gelap" ? "terang" : "gelap";
     setTema(t);
     try { localStorage.setItem("tema", t); } catch {}
-    document.documentElement.style.colorScheme = t === "gelap" ? "dark" : "light";
+    document.documentElement.setAttribute("data-tema", t);
   }
 
   const gelap = tema === "gelap";
