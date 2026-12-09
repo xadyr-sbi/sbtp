@@ -129,7 +129,7 @@ export default function UMKM() {
     if (!detail || !pesan.trim()) return;
     const teks = pesan.trim();
     setPesan("");
-    const { error } = await sb().from("umkm_komentar").insert({ umkm_id: detail.id, nama: diri?.nama || "Anggota", teks });
+    const { error } = await sb().from("umkm_komentar").insert({ umkm_id: detail.id, nama: diri?.nama || pnama || "Anggota", teks });
     if (error) { toast("Gagal mengirim komentar."); setPesan(teks); return; }
     const { data } = await sb().from("umkm_komentar").select("id,user_id,nama,teks,created_at").eq("umkm_id", detail.id).order("created_at");
     setKom((data as Kom[]) || []);
