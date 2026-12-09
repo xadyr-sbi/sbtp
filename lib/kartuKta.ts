@@ -4,6 +4,7 @@
 export type DataKta = {
   no: string; nama: string; dept: string; masuk: string; status: string; pt: string;
   bukti?: string; alamat?: string; kota?: string; email?: string; wa?: string;
+  ketua?: string; ttd?: string;
 };
 
 type Ctx = CanvasRenderingContext2D;
@@ -14,6 +15,12 @@ function muatGambar(src: string): Promise<HTMLImageElement> {
 async function muatFoto(url: string): Promise<HTMLImageElement> {
   const r = await fetch(url); const b = await r.blob(); const u = URL.createObjectURL(b);
   try { return await muatGambar(u); } finally { setTimeout(() => URL.revokeObjectURL(u), 2000); }
+}
+// data URL -> langsung (andal, tak mencemari canvas); URL jarak jauh -> lewat blob
+async function muatSrc(src: string): Promise<HTMLImageElement | null> {
+  if (!src) return null;
+  try { return src.startsWith("data:") ? await muatGambar(src) : await muatFoto(src); }
+  catch { return null; }
 }
 function rr(x: Ctx, X: number, Y: number, w: number, h: number, r: number) {
   x.beginPath(); x.moveTo(X + r, Y);
@@ -33,7 +40,7 @@ function bungkus(x: Ctx, t: string, max: number) {
 
 const W = 1012, CH = 638;
 
-function depan(x: Ctx, oy: number, d: DataKta, logo: HTMLImageElement | null, foto: HTMLImageElement | null) {
+function depan(x: Ctx, oy: number, d: DataKta, logo: HTMLImageElement | null, foto: HTMLImageElement | null, ttd: HTMLImageElement | null) {
   x.fillStyle = "#fff"; x.fillRect(0, oy, W, CH);
   const HH = 172;
   const g = x.createLinearGradient(0, oy, W, oy + HH);
@@ -60,14 +67,25 @@ function depan(x: Ctx, oy: number, d: DataKta, logo: HTMLImageElement | null, fo
     x.fillStyle = "#b9ada0"; x.font = "600 16px Arial"; x.textAlign = "center"; x.fillText("PAS FOTO", px + pw / 2, py + ph / 2); x.textAlign = "left";
   }
   x.save(); rr(x, px, py, pw, ph, 12); x.strokeStyle = "#c8102e"; x.lineWidth = 4; x.stroke(); x.restore();
-  const lx = px + pw + 40; x.textBaseline = "alphabetic";
+  const lx = px + pw + 34; x.textBaseline = "alphabetic";
   const F: [string, string][] = [["No. Anggota", d.no], ["Nama", d.nama], ["Departemen", d.dept], ["Masuk kerja", d.masuk], ["Status", d.status]];
-  x.font = "600 25px Arial"; let lw = 0; for (const [l] of F) lw = Math.max(lw, x.measureText(l).width);
-  const vx = lx + lw + 28; let fy = oy + 300;
+  x.font = "600 22px Arial"; let lw = 0; for (const [l] of F) lw = Math.max(lw, x.measureText(l).width);
+  const vx = lx + lw + 20, vmax = 700 - vx; let fy = oy + 298;
   for (const [l, v] of F) {
-    x.fillStyle = "#6b6259"; x.font = "400 25px Arial"; x.fillText(l, lx, fy);
-    x.fillStyle = "#17130f"; x.font = "800 27px Arial"; x.fillText(potong(x, v || "—", W - vx - 30), vx, fy); fy += 64;
+    x.fillStyle = "#6b6259"; x.font = "400 22px Arial"; x.fillText(l, lx, fy);
+    x.fillStyle = "#17130f"; x.font = "800 24px Arial"; x.fillText(potong(x, v || "—", vmax), vx, fy); fy += 60;
   }
+  // blok tanda tangan Ketua (kanan bawah)
+  const scx = 843; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.fillStyle = "#6b6259"; x.font = "400 20px Arial"; x.fillText("Ketua,", scx, oy + 398);
+  if (ttd) {
+    const mw = 232, mh = 128, ar = ttd.width / ttd.height;
+    let w2 = mw, h2 = mw / ar; if (h2 > mh) { h2 = mh; w2 = mh * ar; }
+    x.drawImage(ttd, scx - w2 / 2, oy + 410, w2, h2);
+  }
+  x.strokeStyle = "#9b9189"; x.lineWidth = 1; x.beginPath(); x.moveTo(scx - 110, oy + 556); x.lineTo(scx + 110, oy + 556); x.stroke();
+  x.fillStyle = "#17130f"; x.font = "800 21px Arial"; x.fillText(d.ketua || "", scx, oy + 582);
+  x.textAlign = "left";
   x.fillStyle = "#ffd400"; x.fillRect(0, oy + CH - 28, W, 28);
 }
 
@@ -110,10 +128,10 @@ export async function unduhKta(d: DataKta, fotoUrl?: string | null) {
   x.fillStyle = "#ffffff"; x.fillRect(0, 0, W, H);
 
   const logo = await muatGambar("/logo.png").catch(() => null);
-  let foto: HTMLImageElement | null = null;
-  if (fotoUrl) { foto = await muatFoto(fotoUrl).catch(() => null); }
+  const foto = fotoUrl ? await muatSrc(fotoUrl) : null;
+  const ttd = d.ttd ? await muatSrc(d.ttd) : null;
 
-  depan(x, 0, d, logo, foto);
+  depan(x, 0, d, logo, foto, ttd);
   belakang(x, CH + GAP, d, logo);
 
   await new Promise<void>((res) => {

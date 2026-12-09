@@ -82,6 +82,8 @@ export default function HalAnggota() {
         kota: orgData.kota || "",
         email: orgData.email || "",
         wa: orgData.wa || "",
+        ketua: orgData.ketua || "",
+        ttd: orgData.ttd || "",
       }, foto);
     } catch { toast("Gagal mengunduh KTA. Coba lagi."); }
     setUnduh(false);
