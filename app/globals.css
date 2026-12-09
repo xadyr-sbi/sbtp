@@ -808,3 +808,6 @@ html.anim .reveal.d1{transition-delay:.07s}
 html.anim .reveal.d2{transition-delay:.14s}
 html.anim .reveal.d3{transition-delay:.21s}
 @media(prefers-reduced-motion:reduce){html.anim .reveal{opacity:1!important;translate:none!important}}
+
+/* lompatan anchor anggota tak tertutup header fixed */
+#kta,#keluhan,#profil{scroll-margin-top:84px}
