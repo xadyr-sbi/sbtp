@@ -11,3 +11,32 @@ export async function unggahFoto(file: File, folder = "berita") {
   if (error) throw error;
   return fileUrl(path);
 }
+
+/** Memperkecil & mengompres foto di HP (kembalikan Blob JPEG), untuk diunggah ke bucket lain. */
+export async function kompresFoto(file: File, maks = 1000, mutu = 0.72): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    let w = img.width, h = img.height;
+    if (w > maks || h > maks) {
+      const r = Math.min(maks / w, maks / h);
+      w = Math.round(w * r);
+      h = Math.round(h * r);
+    }
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const x = c.getContext("2d");
+    if (!x) return file;
+    x.drawImage(img, 0, 0, w, h);
+    return await new Promise<Blob>((res) => c.toBlob((b) => res(b || file), "image/jpeg", mutu));
+  } catch {
+    return file;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+}

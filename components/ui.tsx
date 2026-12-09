@@ -12,6 +12,7 @@ const P: Record<string, React.ReactNode> = {
   card: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="12" r="2.5" /><path d="M14 10h4M14 14h4" /></>,
   more: <><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
+  umkm: <><path d="M3 9l1.6-5h14.8L21 9" /><path d="M4 9h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M9 13h6" /></>,
   doc: <><path d="M6 3h9l4 4v14H6z" /><path d="M9 12h7M9 16h7" /></>,
   wa: <path d="M21 12a9 9 0 0 1-13 8l-5 1 1-5A9 9 0 1 1 21 12z" />,
   wallet: <><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></>,

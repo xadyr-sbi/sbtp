@@ -536,4 +536,76 @@ create trigger aduan_ke_keluhan after insert on public.aduan
   for each row execute function public.aduan_ke_keluhan();
 `,
   },
+  {
+    nama: "015_umkm",
+    ket: "Lapak UMKM anggota: tabel jualan & komentar, bucket foto, aturan maksimal 2 jualan per anggota",
+    sql: `
+-- Jualan UMKM anggota
+create table if not exists public.umkm (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid(),
+  no_staff text,
+  penjual text,
+  dept text,
+  judul text not null,
+  deskripsi text,
+  harga integer,
+  wa text,
+  foto1 text,
+  foto2 text,
+  created_at timestamptz not null default now()
+);
+create index if not exists umkm_user_idx on public.umkm(user_id);
+alter table public.umkm enable row level security;
+drop policy if exists "umkm lihat" on public.umkm;
+create policy "umkm lihat" on public.umkm for select to authenticated using (true);
+drop policy if exists "umkm pasang" on public.umkm;
+create policy "umkm pasang" on public.umkm for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "umkm ubah" on public.umkm;
+create policy "umkm ubah" on public.umkm for update to authenticated using (user_id = auth.uid() or public.is_pengurus()) with check (user_id = auth.uid() or public.is_pengurus());
+drop policy if exists "umkm hapus" on public.umkm;
+create policy "umkm hapus" on public.umkm for delete to authenticated using (user_id = auth.uid() or public.is_pengurus());
+grant select, insert, update, delete on public.umkm to authenticated;
+
+-- Komentar jualan
+create table if not exists public.umkm_komentar (
+  id uuid primary key default gen_random_uuid(),
+  umkm_id uuid not null references public.umkm(id) on delete cascade,
+  user_id uuid not null default auth.uid(),
+  nama text,
+  teks text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists umkm_kom_idx on public.umkm_komentar(umkm_id, created_at);
+alter table public.umkm_komentar enable row level security;
+drop policy if exists "kom lihat" on public.umkm_komentar;
+create policy "kom lihat" on public.umkm_komentar for select to authenticated using (true);
+drop policy if exists "kom kirim" on public.umkm_komentar;
+create policy "kom kirim" on public.umkm_komentar for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "kom hapus" on public.umkm_komentar;
+create policy "kom hapus" on public.umkm_komentar for delete to authenticated using (user_id = auth.uid() or public.is_pengurus());
+grant select, insert, delete on public.umkm_komentar to authenticated;
+
+-- Maksimal 2 jualan per anggota
+create or replace function public.umkm_batas() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from umkm where user_id = new.user_id) >= 2 then
+    raise exception 'Maksimal 2 jualan per anggota. Hapus salah satu dulu.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists umkm_batas on public.umkm;
+create trigger umkm_batas before insert on public.umkm for each row execute function public.umkm_batas();
+
+-- Bucket foto UMKM (publik baca; anggota unggah/hapus)
+insert into storage.buckets (id, name, public) values ('umkm','umkm',true) on conflict (id) do nothing;
+drop policy if exists "umkm foto baca" on storage.objects;
+create policy "umkm foto baca" on storage.objects for select using (bucket_id = 'umkm');
+drop policy if exists "umkm foto unggah" on storage.objects;
+create policy "umkm foto unggah" on storage.objects for insert to authenticated with check (bucket_id = 'umkm');
+drop policy if exists "umkm foto hapus" on storage.objects;
+create policy "umkm foto hapus" on storage.objects for delete to authenticated using (bucket_id = 'umkm');
+`,
+  },
 ];

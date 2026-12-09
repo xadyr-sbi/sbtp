@@ -89,7 +89,7 @@ export default function Beranda() {
               <Link href="/keluhan" className="htile reveal"><span className="ic"><Ikon n="chat" s={20} /></span><b>Keluhan</b><span>Lapor &amp; pantau status</span></Link>
               <Link href="/tools" className="htile reveal d1"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
               <Link href="/tools/hukum" className="htile reveal d2"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
-              <Link href="/masuk" className="htile reveal d3"><span className="ic"><Ikon n="user" s={20} /></span><b>Masuk</b><span>Area anggota</span></Link>
+              <Link href="/umkm" className="htile reveal d3"><span className="ic"><Ikon n="umkm" s={20} /></span><b>UMKM</b><span>Lapak jualan anggota</span></Link>
             </section>
             {berita.length > 0 && (
               <section className="card reveal" style={{ gap: 0 }}>

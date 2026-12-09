@@ -10,7 +10,9 @@ export type Berita = {
   utama: boolean; terbit: boolean; terbit_at: string | null; dibaca: number; created_at: string; updated_at: string;
 };
 
-export const KAT_BERITA = ["Kegiatan", "Advokasi", "Pengumuman", "Upah"];
+export const KAT_BERITA = ["Kegiatan", "Pengumuman"];
+// Kategori lama yang dihapus — disembunyikan dari chip filter (postingan lama tetap tampil di "Semua").
+export const KAT_DIHAPUS = ["Advokasi", "Upah"];
 
 export const slugify = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "berita";

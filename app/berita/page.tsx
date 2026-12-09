@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Band, NavPublik } from "@/components/Publik";
 import { Headline, BarisBerita, Terpopuler } from "@/components/KartuBerita";
 import { sbPublik } from "@/lib/supabase/publik";
-import { KAT_BERITA, type Berita } from "@/lib/berita";
+import { KAT_BERITA, KAT_DIHAPUS, type Berita } from "@/lib/berita";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Berita SBTP-FSBI", description: "Kabar kegiatan, advokasi, dan pengumuman SBTP-FSBI PT. Global Way Indonesia." };
@@ -22,7 +22,7 @@ export default async function HalBerita({ searchParams }: { searchParams: Promis
     s.from("berita").select("kategori").eq("terbit", true).limit(500),
   ]);
   const L = (data || []) as unknown as Berita[];
-  const semuaKat = [...new Set([...KAT_BERITA, ...((kats || []) as { kategori: string }[]).map((x) => x.kategori)])];
+  const semuaKat = [...new Set([...KAT_BERITA, ...((kats || []) as { kategori: string }[]).map((x) => x.kategori)])].filter((c) => !KAT_DIHAPUS.includes(c));
   const utama = !k && !q ? L.find((b) => b.utama) || L[0] : null;
   const sisa = L.filter((b) => b !== utama);
 
