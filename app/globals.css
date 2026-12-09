@@ -828,3 +828,5 @@ html.anim .reveal.d3{transition-delay:.21s}
 .lightbox{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.93);display:grid;place-items:center;padding:16px;cursor:zoom-out;animation:pudar .18s ease-out both}
 .lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
 .lb-x{position:fixed;top:14px;right:16px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:19px;cursor:pointer;display:grid;place-items:center}
+.htile{position:relative}
+.tile-badge{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3);animation:lonceng-pop .3s ease-out}

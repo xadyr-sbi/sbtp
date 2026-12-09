@@ -608,4 +608,17 @@ drop policy if exists "umkm foto hapus" on storage.objects;
 create policy "umkm foto hapus" on storage.objects for delete to authenticated using (bucket_id = 'umkm');
 `,
   },
+  {
+    nama: "016_umkm_dilihat",
+    ket: "Hitungan 'dilihat' untuk tiap jualan UMKM (bertambah saat foto diklik)",
+    sql: `
+alter table public.umkm add column if not exists dilihat integer not null default 0;
+create or replace function public.umkm_dilihat(p_id uuid) returns void
+language sql security definer set search_path = public as $$
+  update public.umkm set dilihat = dilihat + 1 where id = p_id;
+$$;
+revoke execute on function public.umkm_dilihat(uuid) from public, anon;
+grant execute on function public.umkm_dilihat(uuid) to authenticated;
+`,
+  },
 ];

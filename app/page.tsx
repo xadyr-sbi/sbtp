@@ -13,6 +13,7 @@ import { KerangkaAngka } from "@/components/Loading";
 import { BarisBerita } from "@/components/KartuBerita";
 import type { Berita } from "@/lib/berita";
 import { sb } from "@/lib/supabase/client";
+import { seenSet } from "@/lib/umkmSeen";
 import { useOrg } from "@/lib/data";
 import { lengkapiProfil, type Profil } from "@/lib/profil";
 import type { Bacaan } from "@/lib/types";
@@ -26,7 +27,19 @@ export default function Beranda() {
   const [profil, setProfil] = useState<Profil>(lengkapiProfil());
   const [hal, setHal] = useState(0);
   const [berita, setBerita] = useState<Berita[]>([]);
+  const [umkmBaru, setUmkmBaru] = useState(0);
   const geser = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await sb().auth.getUser();
+      if (!user) return;
+      const { data } = await sb().from("umkm").select("id,user_id");
+      if (!data) return;
+      const seen = seenSet();
+      setUmkmBaru((data as { id: string; user_id: string }[]).filter((x) => x.user_id !== user.id && !seen.includes(x.id)).length);
+    })();
+  }, []);
 
   useEffect(() => {
     sb().from("pengaturan").select("v").eq("k", "profil").maybeSingle().then(({ data }) => data?.v && setProfil(lengkapiProfil(data.v as Partial<Profil>)));
@@ -89,7 +102,7 @@ export default function Beranda() {
               <Link href="/keluhan" className="htile reveal"><span className="ic"><Ikon n="chat" s={20} /></span><b>Keluhan</b><span>Lapor &amp; pantau status</span></Link>
               <Link href="/tools" className="htile reveal d1"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
               <Link href="/tools/hukum" className="htile reveal d2"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
-              <Link href="/umkm" className="htile reveal d3"><span className="ic"><Ikon n="umkm" s={20} /></span><b>UMKM</b><span>Lapak jualan anggota</span></Link>
+              <Link href="/umkm" className="htile reveal d3">{umkmBaru > 0 && <span className="tile-badge">{umkmBaru > 99 ? "99+" : umkmBaru}</span>}<span className="ic"><Ikon n="umkm" s={20} /></span><b>UMKM</b><span>Lapak jualan anggota</span></Link>
             </section>
             {berita.length > 0 && (
               <section className="card reveal" style={{ gap: 0 }}>

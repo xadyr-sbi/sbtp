@@ -7,12 +7,13 @@ import { Ikon, toast, Sheet } from "@/components/ui";
 import { sb } from "@/lib/supabase/client";
 import { num, waLink } from "@/lib/fmt";
 import { kompresFoto } from "@/lib/foto";
+import { seenSet, tandaiSeen } from "@/lib/umkmSeen";
 import type { Karyawan } from "@/lib/types";
 
 type Jual = {
   id: string; user_id: string; penjual: string | null; dept: string | null;
   judul: string; deskripsi: string | null; harga: number | null; wa: string | null;
-  foto1: string | null; foto2: string | null; created_at: string;
+  foto1: string | null; foto2: string | null; dilihat: number | null; created_at: string;
   umkm_komentar?: { count: number }[];
 };
 type Kom = { id: string; user_id: string; nama: string | null; teks: string; created_at: string };
@@ -135,6 +136,17 @@ export default function UMKM() {
     muat();
   }
 
+  // klik foto: buka layar penuh + (sekali per orang, bukan penjual) tandai terlihat & tambah hitungan
+  function bukaFoto(j: Jual, url: string) {
+    setLihat(url);
+    if (j.user_id === uid) return;
+    if (tandaiSeen(j.id)) {
+      sb().rpc("umkm_dilihat", { p_id: j.id }).then(() => {}, () => {});
+      setList((L) => L.map((k) => (k.id === j.id ? { ...k, dilihat: (k.dilihat || 0) + 1 } : k)));
+      setDetail((d) => (d && d.id === j.id ? { ...d, dilihat: (d.dilihat || 0) + 1 } : d));
+    }
+  }
+
   const jumlahKom = (x: Jual) => x.umkm_komentar?.[0]?.count ?? 0;
 
   return (
@@ -153,8 +165,8 @@ export default function UMKM() {
             <section className="card umkm-c" key={x.id}>
               {(x.foto1 || x.foto2) && (
                 <div className="umkm-ph">
-                  {x.foto1 && <img src={fotoUrl(x.foto1)} alt="" loading="lazy" onClick={() => setLihat(fotoUrl(x.foto1))} />}
-                  {x.foto2 && <img src={fotoUrl(x.foto2)} alt="" loading="lazy" onClick={() => setLihat(fotoUrl(x.foto2))} />}
+                  {x.foto1 && <img src={fotoUrl(x.foto1)} alt="" loading="lazy" onClick={() => bukaFoto(x, fotoUrl(x.foto1))} />}
+                  {x.foto2 && <img src={fotoUrl(x.foto2)} alt="" loading="lazy" onClick={() => bukaFoto(x, fotoUrl(x.foto2))} />}
                 </div>
               )}
               <div className="umkm-jt" onClick={() => bukaDetail(x)} role="button">{x.judul}</div>
@@ -162,7 +174,10 @@ export default function UMKM() {
               <div className="small mut">{x.penjual}{x.dept ? ` · ${x.dept}` : ""}</div>
               {x.deskripsi && <p className="small" style={{ margin: 0 }}>{x.deskripsi}</p>}
               <div className="row-h" style={{ marginTop: 2 }}>
-                <button className="btn s" onClick={() => bukaDetail(x)}><Ikon n="chat" s={15} />{jumlahKom(x)} komentar</button>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <button className="btn s" onClick={() => bukaDetail(x)}><Ikon n="chat" s={15} />{jumlahKom(x)} komentar</button>
+                  <span className="small mut">{x.dilihat || 0} dilihat</span>
+                </div>
                 <div style={{ display: "flex", gap: 8 }}>
                   {x.user_id === uid && <button className="btn s x" onClick={() => hapus(x)}>Hapus</button>}
                   {waLink(x.wa) && <a className="btn wa s" href={waLink(x.wa)} target="_blank" rel="noopener">Hubungi penjual</a>}
@@ -198,12 +213,13 @@ export default function UMKM() {
           <>
             {(detail.foto1 || detail.foto2) && (
               <div className="umkm-ph" style={{ marginBottom: 12 }}>
-                {detail.foto1 && <img src={fotoUrl(detail.foto1)} alt="" style={{ height: 170 }} onClick={() => setLihat(fotoUrl(detail.foto1))} />}
-                {detail.foto2 && <img src={fotoUrl(detail.foto2)} alt="" style={{ height: 170 }} onClick={() => setLihat(fotoUrl(detail.foto2))} />}
+                {detail.foto1 && <img src={fotoUrl(detail.foto1)} alt="" style={{ height: 170 }} onClick={() => bukaFoto(detail, fotoUrl(detail.foto1))} />}
+                {detail.foto2 && <img src={fotoUrl(detail.foto2)} alt="" style={{ height: 170 }} onClick={() => bukaFoto(detail, fotoUrl(detail.foto2))} />}
               </div>
             )}
             <div className="hrg" style={{ fontSize: 20 }}>Rp {num(detail.harga || 0)}</div>
-            <div className="small mut" style={{ marginBottom: 10 }}>Penjual: <b style={{ color: "var(--ink)" }}>{detail.penjual}</b>{detail.dept ? ` · ${detail.dept}` : ""}</div>
+            <div className="small mut">Penjual: <b style={{ color: "var(--ink)" }}>{detail.penjual}</b>{detail.dept ? ` · ${detail.dept}` : ""}</div>
+            <div className="small mut" style={{ marginBottom: 10 }}>{detail.dilihat || 0} orang melihat</div>
             {waLink(detail.wa) && <a className="btn wa" href={waLink(detail.wa)} target="_blank" rel="noopener"><Ikon n="chat" s={16} />Hubungi penjual (WhatsApp)</a>}
             {detail.deskripsi && <p className="small" style={{ whiteSpace: "pre-wrap", marginTop: 12 }}>{detail.deskripsi}</p>}
             {detail.user_id === uid && <button className="btn s x" style={{ marginTop: 10 }} onClick={() => hapus(detail)}>Hapus jualan ini</button>}
