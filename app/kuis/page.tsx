@@ -7,7 +7,7 @@ import { Band, NavPublik } from "@/components/Publik";
 import { Ikon } from "@/components/ui";
 
 type Kuis = { id: string; judul: string; waktu_soal: number; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null };
-type Soal = { id: string; urutan: number; pertanyaan: string; opsi: string[] };
+type Soal = { id: string; urutan: number; pertanyaan: string; opsi: { t: string; i: number }[] };
 type Skor = { user_id: string; nama: string; poin: number; benar: number };
 type Jwb = { soal_id: string; pilih: number; ms: number };
 const KEY = ["A", "B", "C", "D"];
@@ -69,10 +69,10 @@ export default function KuisPage() {
     else selesai();
   }
 
-  function jawab(p: number) {
+  function jawab(pos: number, asli: number) {
     if (pilih !== -1) return;
-    setPilih(p);
-    setTimeout(() => lewat(p), 220);
+    setPilih(pos);
+    setTimeout(() => lewat(asli), 220);
   }
 
   async function selesai() {
@@ -141,9 +141,9 @@ export default function KuisPage() {
               <div className="kz-num">{det}</div>
             </div>
             <div className="kz-soal">{soal[idx].pertanyaan}</div>
-            {soal[idx].opsi.map((o, i) => (
-              <button key={i} className={"kz-opt" + (pilih === i ? " pick" : "")} onClick={() => jawab(i)} disabled={pilih !== -1}>
-                <span className="k">{KEY[i]}</span> {o}
+            {soal[idx].opsi.map((o, pos) => (
+              <button key={pos} className={"kz-opt" + (pilih === pos ? " pick" : "")} onClick={() => jawab(pos, o.i)} disabled={pilih !== -1}>
+                <span className="k">{KEY[pos]}</span> {o.t}
               </button>
             ))}
           </div>

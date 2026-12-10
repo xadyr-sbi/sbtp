@@ -37,10 +37,14 @@ export async function POST(req: Request) {
       if (skor || habis) return NextResponse.json({ kuis: k, sudah: true, skor: skor || null, habis, papan: pp, uid: user.id });
       const { data: soal } = await a.from("kuis_soal").select("id,urutan,pertanyaan,opsi").eq("kuis_id", k.id).order("urutan");
       if (!soal || !soal.length) return NextResponse.json({ kuis: k, belumAdaSoal: true, papan: pp, uid: user.id });
-      // acak urutan soal: tiap anggota dapat urutan berbeda
-      const acak = [...soal];
-      for (let i = acak.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [acak[i], acak[j]] = [acak[j], acak[i]]; }
-      return NextResponse.json({ kuis: k, soal: acak, papan: pp, uid: user.id });
+      // acak urutan soal (tiap anggota beda) + acak pilihan jawaban (huruf tak tetap).
+      // tiap opsi membawa indeks aslinya (i) untuk penilaian, tanpa membocorkan kunci.
+      const kocok = <T,>(arr: T[]) => { const x = [...arr]; for (let n = x.length - 1; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [x[n], x[j]] = [x[j], x[n]]; } return x; };
+      const out = kocok(soal).map((s) => ({
+        id: s.id, urutan: s.urutan, pertanyaan: s.pertanyaan,
+        opsi: kocok((s.opsi as string[]).map((t, i) => ({ t, i }))),
+      }));
+      return NextResponse.json({ kuis: k, soal: out, papan: pp, uid: user.id });
     }
 
     // ---------- kirim: hitung skor di server ----------
