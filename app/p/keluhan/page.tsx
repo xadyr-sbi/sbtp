@@ -8,7 +8,8 @@ import { Kerangka } from "@/components/Loading";
 import { ChatKeluhan } from "@/components/ChatKeluhan";
 import { sb } from "@/lib/supabase/client";
 import { ambilKaryawan, useOrg } from "@/lib/data";
-import { cetak, daftarKeluhan, laporanKeluhan, nomorKeluhan, rekapKeluhan } from "@/lib/cetak";
+import { cetak, laporanKeluhan, nomorKeluhan, rekapKeluhan } from "@/lib/cetak";
+import { siapkanPdf, pdfDaftarKeluhan, unduhPdf } from "@/lib/pdf";
 import { lokal, tglID, tglS, today, waLink } from "@/lib/fmt";
 import { KAT, STS, type Aduan, type Karyawan, type Keluhan } from "@/lib/types";
 
@@ -118,10 +119,16 @@ function Isi() {
   }, [L, q, fSt]);
   const R = useMemo(() => (L || []).filter((k) => k.tgl.slice(0, 7) === bln), [L, bln]);
   const rentang = useMemo(() => (L || []).filter((k) => k.tgl >= dari && k.tgl <= sampai), [L, dari, sampai]);
-  function cetakRentang() {
+  const [unduh, setUnduh] = useState(false);
+  async function unduhRentang() {
     if (dari > sampai) { toast("Tanggal \"Dari\" harus sebelum \"Sampai\"."); return; }
     if (!rentang.length) { toast("Tidak ada keluhan pada rentang itu."); return; }
-    cetak(daftarKeluhan(org, dari, sampai, rentang));
+    setUnduh(true);
+    try {
+      await siapkanPdf();
+      unduhPdf(pdfDaftarKeluhan(org, dari, sampai, rentang), `Daftar keluhan ${dari} sd ${sampai}.pdf`);
+    } catch { toast("Gagal membuat PDF."); }
+    setUnduh(false);
   }
   const cnt = (fn: (k: Keluhan) => string) => {
     const o: Record<string, number> = {};
@@ -192,13 +199,13 @@ function Isi() {
       </div>
 
       <section className="card">
-        <h2>Cetak daftar keluhan (PDF)</h2>
-        <p className="hint">Pilih rentang tanggal lalu cetak. Di jendela cetak, pilih tujuan <b>&quot;Simpan sebagai PDF&quot;</b>. Mencakup semua status.</p>
+        <h2>Unduh daftar keluhan (PDF)</h2>
+        <p className="hint">Pilih rentang tanggal, lalu unduh berkas PDF <b>ringkas 2 kolom</b> (hemat kertas) yang siap dicetak atau dibagikan. Mencakup semua status. Khusus pengurus.</p>
         <div className="tools">
           <div className="fld" style={{ flex: "1 1 150px" }}><label className="f" htmlFor="dari">Dari tanggal</label><input id="dari" type="date" value={dari} max={sampai} onChange={(e) => setDari(e.target.value)} /></div>
           <div className="fld" style={{ flex: "1 1 150px" }}><label className="f" htmlFor="sampai">Sampai tanggal</label><input id="sampai" type="date" value={sampai} min={dari} onChange={(e) => setSampai(e.target.value)} /></div>
         </div>
-        <div className="btns"><button className="btn p" onClick={cetakRentang}><Ikon n="print" s={18} />Cetak PDF ({rentang.length} keluhan)</button></div>
+        <div className="btns"><button className="btn p" onClick={unduhRentang} disabled={unduh}>{unduh ? <span className="spin" /> : <><Ikon n="down" s={18} />Unduh PDF ({rentang.length} keluhan)</>}</button></div>
       </section>
 
       <Sheet open={!!f} onClose={() => setF(null)} title={f?.id ? "Keluhan " + (f.nomor || "") : "Keluhan baru"}>

@@ -1,7 +1,7 @@
 "use client";
 // Pembuat PDF untuk Tools (rekap lembur & perkiraan pesangon) + kirim ke WhatsApp.
 import type { jsPDF as JsPDF } from "jspdf";
-import type { Org } from "./types";
+import type { Org, Keluhan } from "./types";
 
 type Mod = { jsPDF: typeof JsPDF; autoTable: (d: JsPDF, o: Record<string, unknown>) => void };
 let mod: Mod | null = null;
@@ -28,6 +28,7 @@ const MERAH: [number, number, number] = [200, 16, 46];
 const rp = (n: number) => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
 const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 const hariIni = () => { const d = new Date(); return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`; };
+const tglP = (s?: string) => { if (!s) return "-"; const [y, m, d] = s.split("-"); return `${+d} ${BULAN[+m - 1]} ${y}`; };
 
 function dokumen(org: Org, judul: string, sub?: string) {
   const { jsPDF } = mod as Mod;
@@ -148,6 +149,62 @@ export function pdfPesangon(o: {
     "Alat bantu ini bukan nasihat hukum. Untuk kasus nyata, hubungi pengurus SBTP-FSBI.",
   ]);
   kaki(doc, "sbtp.vercel.app/tools/pesangon");
+  return doc;
+}
+
+// ---------------- daftar keluhan (ringkas, 2 kolom) ----------------
+export function pdfDaftarKeluhan(org: Org, dari: string, sampai: string, L: Keluhan[]) {
+  type Baris = { t: string; b?: boolean; red?: boolean; sz: number };
+  const sorted = [...L].sort((a, b) => a.tgl.localeCompare(b.tgl));
+  const open = sorted.filter((k) => k.status !== "Selesai").length;
+  const { doc, y } = dokumen(org, "DAFTAR KELUHAN ANGGOTA", `Periode: ${tglP(dari)} – ${tglP(sampai)}`);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(20, 20, 20);
+  doc.text(`Keluhan masuk: ${sorted.length}      Selesai: ${sorted.length - open}      Belum selesai: ${open}`, 105, y, { align: "center" });
+
+  const yStart = y + 5, colW = 86, cols = [16, 108], yBot = 284, lh = 3.0;
+  let col = 0, yy = yStart;
+
+  const rowsOf = (k: Keluhan): Baris[] => {
+    const r: Baris[] = [];
+    r.push({ t: `${k.nomor || "-"} · ${tglP(k.tgl)} · ${k.status}${k.selesai ? ` (selesai ${tglP(k.selesai)})` : ""}`, b: true, red: true, sz: 7 });
+    const a = (l: string, v: string, b?: boolean) => r.push({ t: `${l}: ${v || "-"}`, b: !!b, sz: 6.8 });
+    a("Pelapor", k.nama + (k.no_staff ? ` · ${k.no_staff}` : ""));
+    a("Dept", (k.dept || "-") + (k.posisi ? ` / ${k.posisi}` : ""));
+    a("Kategori", k.kat);
+    a("Judul", k.judul, true);
+    a("Kronologi", k.kro || "-");
+    a("Tuntutan", k.tun || "-");
+    a("Tindak lanjut", k.tl || "-");
+    a("PIC", k.pic || "-");
+    return r;
+  };
+
+  if (!sorted.length) {
+    doc.setFontSize(10); doc.text("Tidak ada keluhan pada periode ini.", 105, yStart + 6, { align: "center" });
+  }
+  for (const k of sorted) {
+    const rows = rowsOf(k);
+    const parts = rows.map((r) => { doc.setFontSize(r.sz); return { r, lines: doc.splitTextToSize(r.t, colW) as string[] }; });
+    const h = 2.4 + parts.reduce((s, p) => s + p.lines.length * lh, 0) + 2.6;
+    if (yy + h > yBot) {
+      col++;
+      if (col > 1) {
+        doc.addPage(); col = 0;
+        doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(...MERAH);
+        doc.text("DAFTAR KELUHAN ANGGOTA (lanjutan)", 105, 14, { align: "center" });
+        yy = 20;
+      } else yy = yStart;
+    }
+    const x = cols[col];
+    doc.setDrawColor(...MERAH); doc.setLineWidth(0.4); doc.line(x, yy, x + colW, yy); yy += 2.6;
+    for (const p of parts) {
+      doc.setFontSize(p.r.sz); doc.setFont("helvetica", p.r.b ? "bold" : "normal");
+      if (p.r.red) doc.setTextColor(...MERAH); else doc.setTextColor(45, 45, 45);
+      for (const ln of p.lines) { doc.text(ln, x, yy); yy += lh; }
+    }
+    yy += 2.6;
+  }
+  kaki(doc, "sbtp.vercel.app");
   return doc;
 }
 
