@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { tglID, num, waLink } from "@/lib/fmt";
 import type { Profil } from "@/lib/profil";
 import type { Org } from "@/lib/types";
@@ -12,6 +13,7 @@ export default function ProfilSerikat({ p, org, anggota }: { p: Profil; org: Org
   lain.forEach((x) => { const g = grup.find((y) => y[0] === x.jabatan); if (g) g[1].push(x); else grup.push([x.jabatan, [x]]); });
   const misi = p.misi.split("\n").map((x) => x.trim()).filter(Boolean);
   const th = Number(p.umsk.at(-1)?.nilai.replace(/\D/g, "")) || 1;
+  const [lihat, setLihat] = useState("");
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -42,7 +44,7 @@ export default function ProfilSerikat({ p, org, anggota }: { p: Profil; org: Org
         <div className="grid2 pg-inti">
           {inti.map((x) => (
             <figure key={x.nama} style={{ margin: 0, background: "var(--red)", color: "#fff", borderRadius: 16, overflow: "hidden" }}>
-              {x.foto && <img src={x.foto} alt={x.nama} style={{ width: "100%", aspectRatio: "3/4", objectFit: "cover", display: "block" }} />}
+              {x.foto && <img src={x.foto} alt={x.nama} onClick={() => setLihat(x.foto || "")} style={{ width: "100%", aspectRatio: "3/4", objectFit: "cover", display: "block", cursor: "zoom-in" }} />}
               <figcaption style={{ padding: "8px 10px 10px" }}><span style={{ display: "block", fontSize: 12, color: "#ffd400", fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em" }}>{x.jabatan}</span><b style={{ fontSize: 15 }}>{x.nama}</b></figcaption>
             </figure>
           ))}
@@ -54,7 +56,7 @@ export default function ProfilSerikat({ p, org, anggota }: { p: Profil; org: Org
             <div className="grid2 pg-grup">
               {L.map((x) => (
                 <figure key={x.nama} style={{ margin: 0, display: "flex", gap: 10, alignItems: "center", background: "var(--sand)", borderRadius: 14, padding: 8 }}>
-                  {x.foto ? <img src={x.foto} alt={x.nama} style={{ width: 52, height: 68, objectFit: "cover", borderRadius: 10, flex: "none" }} /> : <span style={{ width: 52, height: 68, borderRadius: 10, background: "var(--line)", flex: "none" }} />}
+                  {x.foto ? <img src={x.foto} alt={x.nama} onClick={() => setLihat(x.foto || "")} style={{ width: 52, height: 68, objectFit: "cover", borderRadius: 10, flex: "none", cursor: "zoom-in" }} /> : <span style={{ width: 52, height: 68, borderRadius: 10, background: "var(--line)", flex: "none" }} />}
                   <figcaption className="small" style={{ fontWeight: 700, lineHeight: 1.25 }}>{x.nama}</figcaption>
                 </figure>
               ))}
@@ -110,6 +112,13 @@ export default function ProfilSerikat({ p, org, anggota }: { p: Profil; org: Org
           {p.tiktok && <a className="btn" href={`https://www.tiktok.com/@${p.tiktok.replace(/^@/, "")}`} target="_blank" rel="noopener" style={{ background: "transparent", color: "#fff", borderColor: "#4a3f40" }}>TikTok @{p.tiktok.replace(/^@/, "")}</a>}
         </div>
       </section>
+
+      {lihat && (
+        <div className="lightbox" onClick={() => setLihat("")} role="dialog" aria-label="Foto layar penuh">
+          <img src={lihat} alt="" />
+          <button className="lb-x" onClick={() => setLihat("")} aria-label="Tutup">✕</button>
+        </div>
+      )}
     </div>
   );
 }
