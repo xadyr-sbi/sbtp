@@ -621,4 +621,20 @@ revoke execute on function public.umkm_dilihat(uuid) from public, anon;
 grant execute on function public.umkm_dilihat(uuid) to authenticated;
 `,
   },
+  {
+    nama: "017_reset_kode",
+    ket: "Reset kata sandi mandiri anggota: tabel kode verifikasi (kirim ke email), hanya server yang bisa mengaksesnya",
+    sql: `
+create table if not exists public.reset_kode (
+  no_staff text primary key,
+  email text not null,
+  kode_hash text not null,
+  kadaluarsa timestamptz not null,
+  salah int not null default 0,
+  dibuat timestamptz not null default now()
+);
+alter table public.reset_kode enable row level security;
+revoke all on public.reset_kode from anon, authenticated;
+`,
+  },
 ];
