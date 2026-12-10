@@ -99,7 +99,7 @@ export default function Beranda() {
             {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
             {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
             <section className="tiles" aria-label="Pintasan">
-              <Link href="/keluhan" className="htile reveal"><span className="ic"><Ikon n="chat" s={20} /></span><b>Keluhan</b><span>Lapor &amp; pantau status</span></Link>
+              <Link href="/kuis" className="htile reveal"><span className="ic"><Ikon n="kuis" s={20} /></span><b>Kuis Lomba</b><span>Adu cepat, kumpul poin</span></Link>
               <Link href="/tools" className="htile reveal d1"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
               <Link href="/tools/hukum" className="htile reveal d2"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
               <Link href="/umkm" className="htile reveal d3">{umkmBaru > 0 && <span className="tile-badge">{umkmBaru > 99 ? "99+" : umkmBaru}</span>}<span className="ic"><Ikon n="umkm" s={20} /></span><b>UMKM</b><span>Lapak jualan anggota</span></Link>

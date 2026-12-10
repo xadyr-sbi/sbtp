@@ -637,4 +637,60 @@ alter table public.reset_kode enable row level security;
 revoke all on public.reset_kode from anon, authenticated;
 `,
   },
+  {
+    nama: "018_kuis",
+    ket: "Kuis Lomba: tabel kuis, soal (jawaban tersembunyi dari anggota), dan skor/papan peringkat",
+    sql: `
+create table if not exists public.kuis (
+  id uuid primary key default gen_random_uuid(),
+  judul text not null,
+  waktu_soal int not null default 20,
+  aktif_sampai timestamptz,
+  hadiah1 text, hadiah2 text, hadiah3 text,
+  aktif boolean not null default true,
+  dibuat timestamptz not null default now()
+);
+alter table public.kuis enable row level security;
+drop policy if exists "kuis lihat" on public.kuis;
+create policy "kuis lihat" on public.kuis for select to authenticated using (true);
+drop policy if exists "kuis kelola" on public.kuis;
+create policy "kuis kelola" on public.kuis for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+grant select, insert, update, delete on public.kuis to authenticated;
+
+create table if not exists public.kuis_soal (
+  id uuid primary key default gen_random_uuid(),
+  kuis_id uuid not null references public.kuis(id) on delete cascade,
+  urutan int not null default 0,
+  pertanyaan text not null,
+  opsi jsonb not null,
+  jawaban int not null
+);
+create index if not exists kuis_soal_idx on public.kuis_soal(kuis_id, urutan);
+alter table public.kuis_soal enable row level security;
+-- berisi kunci jawaban: hanya pengurus boleh akses langsung; anggota dilayani lewat server (API)
+drop policy if exists "soal pengurus" on public.kuis_soal;
+create policy "soal pengurus" on public.kuis_soal for all to authenticated using (public.is_pengurus()) with check (public.is_pengurus());
+grant select, insert, update, delete on public.kuis_soal to authenticated;
+
+create table if not exists public.kuis_skor (
+  id uuid primary key default gen_random_uuid(),
+  kuis_id uuid not null references public.kuis(id) on delete cascade,
+  user_id uuid not null,
+  no_staff text,
+  nama text,
+  poin int not null default 0,
+  benar int not null default 0,
+  selesai_at timestamptz not null default now(),
+  unique (kuis_id, user_id)
+);
+create index if not exists kuis_skor_idx on public.kuis_skor(kuis_id, poin desc);
+alter table public.kuis_skor enable row level security;
+-- papan peringkat: semua yang login bisa lihat; penulisan hanya lewat server
+drop policy if exists "skor lihat" on public.kuis_skor;
+create policy "skor lihat" on public.kuis_skor for select to authenticated using (true);
+drop policy if exists "skor pengurus" on public.kuis_skor;
+create policy "skor pengurus" on public.kuis_skor for delete to authenticated using (public.is_pengurus());
+grant select, delete on public.kuis_skor to authenticated;
+`,
+  },
 ];

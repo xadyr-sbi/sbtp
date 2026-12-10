@@ -1,0 +1,86 @@
+import { NextResponse } from "next/server";
+import { sbServer, sbAdmin } from "@/lib/supabase/server";
+
+export const runtime = "nodejs";
+
+type Admin = ReturnType<typeof sbAdmin>;
+
+async function papan(a: Admin, kuisId: string, limit = 20) {
+  const { data } = await a.from("kuis_skor").select("user_id,nama,poin,benar")
+    .eq("kuis_id", kuisId).order("poin", { ascending: false }).order("selesai_at", { ascending: true }).limit(limit);
+  return data || [];
+}
+
+export async function POST(req: Request) {
+  try {
+    const s = await sbServer();
+    const { data: { user } } = await s.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Harus masuk dulu." }, { status: 401 });
+
+    const a = sbAdmin();
+    const body = (await req.json()) as { tahap?: string; kuis_id?: string; jawaban?: { soal_id: string; pilih: number; ms: number }[] };
+
+    async function kuisAktif(id?: string) {
+      let q = a.from("kuis").select("id,judul,waktu_soal,aktif_sampai,hadiah1,hadiah2,hadiah3,aktif");
+      q = id ? q.eq("id", id) : q.eq("aktif", true).order("dibuat", { ascending: false }).limit(1);
+      const { data } = await q;
+      return data?.[0] as { id: string; judul: string; waktu_soal: number; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null; aktif: boolean } | undefined;
+    }
+
+    // ---------- main: ambil kuis + soal (tanpa jawaban) ----------
+    if (body.tahap === "main") {
+      const k = await kuisAktif(body.kuis_id);
+      if (!k || !k.aktif) return NextResponse.json({ kosong: true });
+      const habis = !!(k.aktif_sampai && new Date(k.aktif_sampai).getTime() < Date.now());
+      const { data: skor } = await a.from("kuis_skor").select("poin,benar").eq("kuis_id", k.id).eq("user_id", user.id).maybeSingle();
+      const pp = await papan(a, k.id);
+      if (skor || habis) return NextResponse.json({ kuis: k, sudah: true, skor: skor || null, habis, papan: pp, uid: user.id });
+      const { data: soal } = await a.from("kuis_soal").select("id,urutan,pertanyaan,opsi").eq("kuis_id", k.id).order("urutan");
+      if (!soal || !soal.length) return NextResponse.json({ kuis: k, belumAdaSoal: true, papan: pp, uid: user.id });
+      return NextResponse.json({ kuis: k, soal, papan: pp, uid: user.id });
+    }
+
+    // ---------- kirim: hitung skor di server ----------
+    if (body.tahap === "kirim") {
+      const k = await kuisAktif(body.kuis_id);
+      if (!k) return NextResponse.json({ error: "Kuis tidak ditemukan." }, { status: 400 });
+      const { data: ada } = await a.from("kuis_skor").select("id").eq("kuis_id", k.id).eq("user_id", user.id).maybeSingle();
+      if (ada) return NextResponse.json({ error: "Anda sudah mengikuti kuis ini." }, { status: 400 });
+
+      const { data: soal } = await a.from("kuis_soal").select("id,jawaban").eq("kuis_id", k.id);
+      const kunci = new Map((soal || []).map((x) => [x.id as string, x.jawaban as number]));
+      const total = (k.waktu_soal || 20) * 1000;
+      const jwb = Array.isArray(body.jawaban) ? body.jawaban : [];
+      const dipakai = new Set<string>();
+      let poin = 0, benar = 0;
+      for (const j of jwb) {
+        if (!j || dipakai.has(j.soal_id) || !kunci.has(j.soal_id)) continue;
+        dipakai.add(j.soal_id);
+        if (kunci.get(j.soal_id) === j.pilih) {
+          benar++;
+          const ms = Math.min(Math.max(Number(j.ms) || total, 0), total);
+          poin += 100 + Math.round((100 * (total - ms)) / total);
+        }
+      }
+
+      const { data: p } = await a.from("pengguna").select("nama,no_staff").eq("user_id", user.id).maybeSingle();
+      let nama = p?.nama || "Anggota";
+      const no_staff = p?.no_staff || null;
+      if (no_staff) { const { data: kar } = await a.from("karyawan").select("nama").eq("no_staff", no_staff).maybeSingle(); if (kar?.nama) nama = kar.nama; }
+
+      const { error } = await a.from("kuis_skor").insert({ kuis_id: k.id, user_id: user.id, no_staff, nama, poin, benar });
+      if (error) {
+        if (String(error.code) === "23505") return NextResponse.json({ error: "Anda sudah mengikuti kuis ini." }, { status: 400 });
+        throw error;
+      }
+      const pp = await papan(a, k.id, 50);
+      const rank = pp.findIndex((x) => x.user_id === user.id) + 1;
+      return NextResponse.json({ ok: true, poin, benar, rank: rank || null, papan: pp.slice(0, 20), uid: user.id });
+    }
+
+    return NextResponse.json({ error: "Permintaan tidak dikenal." }, { status: 400 });
+  } catch (e) {
+    console.error("kuis", e);
+    return NextResponse.json({ error: "Gagal memproses kuis. Coba lagi." }, { status: 500 });
+  }
+}
