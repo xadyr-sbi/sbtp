@@ -37,7 +37,10 @@ export async function POST(req: Request) {
       if (skor || habis) return NextResponse.json({ kuis: k, sudah: true, skor: skor || null, habis, papan: pp, uid: user.id });
       const { data: soal } = await a.from("kuis_soal").select("id,urutan,pertanyaan,opsi").eq("kuis_id", k.id).order("urutan");
       if (!soal || !soal.length) return NextResponse.json({ kuis: k, belumAdaSoal: true, papan: pp, uid: user.id });
-      return NextResponse.json({ kuis: k, soal, papan: pp, uid: user.id });
+      // acak urutan soal: tiap anggota dapat urutan berbeda
+      const acak = [...soal];
+      for (let i = acak.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [acak[i], acak[j]] = [acak[j], acak[i]]; }
+      return NextResponse.json({ kuis: k, soal: acak, papan: pp, uid: user.id });
     }
 
     // ---------- kirim: hitung skor di server ----------
