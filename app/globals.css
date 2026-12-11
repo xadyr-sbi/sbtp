@@ -916,7 +916,14 @@ html.anim .reveal.d3{transition-delay:.21s}
 .kuis-note .i{font-size:20px;flex:none}
 .kuis-note .t{font-size:12.5px;line-height:1.45}
 .kuis-note .t b{color:#e01230}
-.kuis-note .go{margin-left:auto;flex:none;color:#f5c400;font-weight:800;font-size:12px}
+.kuis-note .go{flex:none;color:#f5c400;font-weight:900;font-size:12px;letter-spacing:.04em}
+/* teks berjalan (marquee) */
+.kuis-note .mrq{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+.kuis-note .mrq .trk{display:inline-flex;white-space:nowrap;animation:mrqgo 15s linear infinite;will-change:transform}
+.kuis-note .mrq .trk>span{padding-right:56px;font-size:14px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.kuis-note .mrq b{color:#ffd54a}
+@keyframes mrqgo{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.kuis-note .mrq{-webkit-mask:none;mask:none}.kuis-note .mrq .trk{animation:none;white-space:normal}.kuis-note .mrq .trk>span.dup{display:none}}
 .tile-badge.txt{min-width:0;height:auto;padding:3px 8px;font-size:9px;letter-spacing:.06em;gap:4px}
 .tile-badge.soon{background:#f5c400;color:#201900}
 .tile-badge.selesai{background:var(--grey);color:var(--ink)}

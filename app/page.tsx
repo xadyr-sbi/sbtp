@@ -79,6 +79,11 @@ export default function Beranda() {
 
   const keu = baca.filter((b) => b.kategori === "keuangan").slice(0, 2);
   const umum = baca.filter((b) => b.kategori !== "keuangan").slice(0, 4);
+  const pesanKuis = kuisN && kuisN.st !== "selesai"
+    ? (kuisN.st === "live"
+      ? <><b>{kuisN.judul}</b> sedang berlangsung!{kuisN.sampai ? ` Berakhir ${fmtK(kuisN.sampai)}.` : ""} Ayo ikut &amp; rebut hadiahnya!</>
+      : <><b>{kuisN.judul}</b> akan dimulai {fmtK(kuisN.mulai)}. Siapkan dirimu!</>)
+    : null;
 
   return (
     <>
@@ -112,14 +117,10 @@ export default function Beranda() {
           <main className="page" style={{ marginTop: 0 }}>
             {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
             {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
-            {kuisN && kuisN.st !== "selesai" && (
+            {pesanKuis && (
               <Link href="/kuis" className="kuis-note reveal">
                 <span className="i">📣</span>
-                <span className="t">
-                  {kuisN.st === "live"
-                    ? <><b>{kuisN.judul}</b> sedang berlangsung!{kuisN.sampai ? ` Berakhir ${fmtK(kuisN.sampai)}.` : ""} Ayo ikut &amp; rebut hadiahnya.</>
-                    : <><b>{kuisN.judul}</b> akan dimulai {fmtK(kuisN.mulai)}. Siapkan dirimu!</>}
-                </span>
+                <span className="mrq"><span className="trk"><span>{pesanKuis}</span><span className="dup" aria-hidden="true">{pesanKuis}</span></span></span>
                 <span className="go">Ikut ›</span>
               </Link>
             )}
