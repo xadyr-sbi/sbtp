@@ -780,9 +780,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .kel3 .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .kel3 .k3 span{display:flex;flex-direction:column;align-items:center;gap:0;font-size:11px;line-height:1.15;color:var(--mut);text-align:center}
 .kel3 .k3 span b{display:block;font-size:21px;font-weight:800;line-height:1.1;color:var(--ink)}
-.kel3 .k3 span.baru b{color:var(--red2)}
-.kel3 .k3 span.proses b{color:light-dark(#b07d00,#ffce3a)}
-.kel3 .k3 span.sel b{color:var(--ok)}
+.kel3 .k3 span.baru b{color:#c8102e}
+.kel3 .k3 span.proses b{color:#a8780a}
+.kel3 .k3 span.sel b{color:#17803d}
+html[data-tema="gelap"] .kel3 .k3 span.baru b{color:#ff5d74}
+html[data-tema="gelap"] .kel3 .k3 span.proses b{color:#ffce3a}
+html[data-tema="gelap"] .kel3 .k3 span.sel b{color:#5fd38b}
 .kel3 .cap{font-size:10.5px;color:var(--mut);text-align:center}
 
 /* ---------- animasi "lebih hidup" ---------- */
