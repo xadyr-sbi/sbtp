@@ -693,4 +693,11 @@ create policy "skor pengurus" on public.kuis_skor for delete to authenticated us
 grant select, delete on public.kuis_skor to authenticated;
 `,
   },
+  {
+    nama: "019_kuis_mulai",
+    ket: "Kuis Lomba: jadwal mulai (kolom mulai) untuk hitung mundur & notifikasi di beranda",
+    sql: `
+alter table public.kuis add column if not exists mulai timestamptz;
+`,
+  },
 ];

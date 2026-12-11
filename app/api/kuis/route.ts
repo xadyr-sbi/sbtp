@@ -21,20 +21,27 @@ export async function POST(req: Request) {
     const body = (await req.json()) as { tahap?: string; kuis_id?: string; jawaban?: { soal_id: string; pilih: number; ms: number }[] };
 
     async function kuisAktif(id?: string) {
-      let q = a.from("kuis").select("id,judul,waktu_soal,aktif_sampai,hadiah1,hadiah2,hadiah3,aktif");
+      let q = a.from("kuis").select("id,judul,waktu_soal,mulai,aktif_sampai,hadiah1,hadiah2,hadiah3,aktif");
       q = id ? q.eq("id", id) : q.eq("aktif", true).order("dibuat", { ascending: false }).limit(1);
       const { data } = await q;
-      return data?.[0] as { id: string; judul: string; waktu_soal: number; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null; aktif: boolean } | undefined;
+      return data?.[0] as { id: string; judul: string; waktu_soal: number; mulai: string | null; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null; aktif: boolean } | undefined;
     }
 
     // ---------- main: ambil kuis + soal (tanpa jawaban) ----------
     if (body.tahap === "main") {
       const k = await kuisAktif(body.kuis_id);
       if (!k || !k.aktif) return NextResponse.json({ kosong: true });
-      const habis = !!(k.aktif_sampai && new Date(k.aktif_sampai).getTime() < Date.now());
-      const { data: skor } = await a.from("kuis_skor").select("poin,benar").eq("kuis_id", k.id).eq("user_id", user.id).maybeSingle();
+      const now = Date.now();
+      const belumMulai = !!(k.mulai && new Date(k.mulai).getTime() > now);
+      const habis = !!(k.aktif_sampai && new Date(k.aktif_sampai).getTime() < now);
       const pp = await papan(a, k.id);
-      if (skor || habis) return NextResponse.json({ kuis: k, sudah: true, skor: skor || null, habis, papan: pp, uid: user.id });
+      // belum waktunya: kirim jadwal + jumlah soal (tanpa isi soal) untuk hitung mundur
+      if (belumMulai) {
+        const { count } = await a.from("kuis_soal").select("id", { count: "exact", head: true }).eq("kuis_id", k.id);
+        return NextResponse.json({ kuis: k, belumMulai: true, jumlah: count || 0, papan: pp, uid: user.id });
+      }
+      const { data: skor } = await a.from("kuis_skor").select("poin,benar").eq("kuis_id", k.id).eq("user_id", user.id).maybeSingle();
+      if (skor || habis) return NextResponse.json({ kuis: k, sudah: !!skor, skor: skor || null, habis, papan: pp, uid: user.id });
       const { data: soal } = await a.from("kuis_soal").select("id,urutan,pertanyaan,opsi").eq("kuis_id", k.id).order("urutan");
       if (!soal || !soal.length) return NextResponse.json({ kuis: k, belumAdaSoal: true, papan: pp, uid: user.id });
       // acak urutan soal (tiap anggota beda) + acak pilihan jawaban (huruf tak tetap).
@@ -51,6 +58,9 @@ export async function POST(req: Request) {
     if (body.tahap === "kirim") {
       const k = await kuisAktif(body.kuis_id);
       if (!k) return NextResponse.json({ error: "Kuis tidak ditemukan." }, { status: 400 });
+      const now = Date.now();
+      if (k.mulai && new Date(k.mulai).getTime() > now) return NextResponse.json({ error: "Kuis belum dimulai." }, { status: 400 });
+      if (k.aktif_sampai && new Date(k.aktif_sampai).getTime() < now) return NextResponse.json({ error: "Kuis sudah berakhir." }, { status: 400 });
       const { data: ada } = await a.from("kuis_skor").select("id").eq("kuis_id", k.id).eq("user_id", user.id).maybeSingle();
       if (ada) return NextResponse.json({ error: "Anda sudah mengikuti kuis ini." }, { status: 400 });
 

@@ -1,21 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
-import { Ikon } from "@/components/ui";
+import { pad } from "@/lib/fmt";
 
-type Kuis = { id: string; judul: string; waktu_soal: number; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null };
+type Kuis = { id: string; judul: string; waktu_soal: number; mulai: string | null; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null };
 type Soal = { id: string; urutan: number; pertanyaan: string; opsi: { t: string; i: number }[] };
 type Skor = { user_id: string; nama: string; poin: number; benar: number };
 type Jwb = { soal_id: string; pilih: number; ms: number };
+type Fase = "muat" | "kosong" | "belum" | "belumMulai" | "intro" | "main" | "hitung" | "hasil" | "berakhir";
 const KEY = ["A", "B", "C", "D"];
+const HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const fmtDT = (s?: string | null) => { if (!s) return "—"; const d = new Date(s); return `${HARI[d.getDay()]}, ${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtDTS = (s?: string | null) => { if (!s) return "—"; const d = new Date(s); return `${d.getDate()} ${BLN[d.getMonth()]} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
 export default function KuisPage() {
   const router = useRouter();
-  const [fase, setFase] = useState<"muat" | "kosong" | "belum" | "intro" | "main" | "hitung" | "hasil">("muat");
+  const [fase, setFase] = useState<Fase>("muat");
   const [kuis, setKuis] = useState<Kuis | null>(null);
+  const [jumlah, setJumlah] = useState(0);
   const [soal, setSoal] = useState<Soal[]>([]);
   const [papan, setPapan] = useState<Skor[]>([]);
   const [uid, setUid] = useState("");
@@ -28,23 +34,26 @@ export default function KuisPage() {
   const lock = useRef(-1);
   const total = (kuis?.waktu_soal || 20) * 1000;
 
-  useEffect(() => {
-    (async () => {
-      const r = await fetch("/api/kuis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tahap: "main" }) });
-      if (r.status === 401) { router.replace("/masuk?ke=/kuis"); return; }
-      const d = await r.json();
-      setUid(d.uid || "");
-      setPapan(d.papan || []);
-      if (d.kosong) { setFase("kosong"); return; }
-      setKuis(d.kuis);
-      if (d.sudah) {
-        const rank = (d.papan || []).findIndex((x: Skor) => x.user_id === d.uid) + 1;
-        setHasil({ poin: d.skor?.poin ?? 0, benar: d.skor?.benar ?? 0, rank: rank || null });
-        setFase("hasil");
-      } else if (d.belumAdaSoal) { setFase("belum"); }
-      else { setSoal(d.soal || []); setFase("intro"); }
-    })();
+  const muat = useCallback(async () => {
+    const r = await fetch("/api/kuis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tahap: "main" }) });
+    if (r.status === 401) { router.replace("/masuk?ke=/kuis"); return; }
+    const d = await r.json();
+    setUid(d.uid || "");
+    setPapan(d.papan || []);
+    if (d.kosong) { setFase("kosong"); return; }
+    setKuis(d.kuis);
+    setJumlah(d.jumlah ?? (d.soal?.length || 0));
+    if (d.belumMulai) { setFase("belumMulai"); return; }
+    if (d.habis) { setFase("berakhir"); return; }
+    if (d.sudah) {
+      const rank = (d.papan || []).findIndex((x: Skor) => x.user_id === d.uid) + 1;
+      setHasil({ poin: d.skor?.poin ?? 0, benar: d.skor?.benar ?? 0, rank: rank || null });
+      setFase("hasil");
+    } else if (d.belumAdaSoal) { setFase("belum"); }
+    else { setSoal(d.soal || []); setFase("intro"); }
   }, [router]);
+
+  useEffect(() => { muat(); }, [muat]);
 
   // timer per soal
   useEffect(() => {
@@ -94,6 +103,7 @@ export default function KuisPage() {
 
   const det = Math.max(0, Math.ceil(sisaMs / 1000));
   const C = 301.6, off = C * (1 - Math.max(0, Math.min(1, sisaMs / total)));
+  const adaHadiah = !!(kuis && (kuis.hadiah1 || kuis.hadiah2 || kuis.hadiah3));
 
   return (
     <div className="kz">
@@ -106,32 +116,37 @@ export default function KuisPage() {
 
         {fase === "kosong" && <div className="kz-term"><div className="kz-bar"><i /><i /><i /><span>root@sbtp:~/kuis</span></div><div className="kz-body" style={{ textAlign: "center" }}><p className="kz-dim">// belum ada kuis aktif saat ini.</p><p className="kz-dim" style={{ marginTop: 8 }}>Pantau terus — kuis berikutnya segera hadir!</p></div></div>}
 
-        {fase === "belum" && kuis && <div className="kz-term"><div className="kz-body" style={{ textAlign: "center" }}><b style={{ color: "var(--yel)" }}>{kuis.judul}</b><p className="kz-dim" style={{ marginTop: 8 }}>Soal belum disiapkan pengurus. Coba lagi nanti.</p></div></div>}
+        {fase === "belum" && kuis && <><Kepala kuis={kuis} badge={<span className="kz-badge soon">⏳ BELUM DIBUKA</span>} /><p className="kz-sub" style={{ marginTop: 14 }}>Soal belum disiapkan pengurus. Coba lagi nanti.</p></>}
 
+        {/* BELUM MULAI — hitung mundur ke jam mulai */}
+        {fase === "belumMulai" && kuis && (
+          <>
+            <Kepala kuis={kuis} badge={<span className="kz-badge soon">⏳ BELUM DIBUKA</span>} />
+            {kuis.mulai && <HitungMundur ke={kuis.mulai} warna="y" label="MULAI DALAM" onHabis={muat} />}
+            <Jadwal kuis={kuis} jumlah={jumlah} />
+            <Hadiah kuis={kuis} />
+            <div className="kz-off">🔒 BELUM DIBUKA</div>
+            <Papan papan={papan} uid={uid} />
+          </>
+        )}
+
+        {/* SEDANG BERLANGSUNG */}
         {fase === "intro" && kuis && (
           <>
-            <div className="kz-term">
-              <div className="kz-bar"><i /><i /><i /><span>root@sbtp:~/kuis-lomba</span></div>
-              <div className="kz-body">
-                <div className="kz-prompt">&gt; ./mulai</div>
-                <div className="kz-judul">{kuis.judul}</div>
-                <div className="kz-meta">{soal.length} SOAL · {kuis.waktu_soal}s/SOAL · MAIN SEKALI</div>
-                <div className="kz-prizes">
-                  {kuis.hadiah1 && <div>&gt; <b className="g1">[JUARA 1]</b> {kuis.hadiah1}</div>}
-                  {kuis.hadiah2 && <div>&gt; <b className="g2">[JUARA 2]</b> {kuis.hadiah2}</div>}
-                  {kuis.hadiah3 && <div>&gt; <b className="g3">[JUARA 3]</b> {kuis.hadiah3}</div>}
-                </div>
-              </div>
-            </div>
-            <button className="kz-btn" onClick={mulai}>&gt; MULAI_KUIS</button>
+            <Kepala kuis={kuis} badge={<span className="kz-badge live"><span className="kz-dot" />LIVE · SEDANG BERLANGSUNG</span>} />
+            {kuis.aktif_sampai && <HitungMundur ke={kuis.aktif_sampai} warna="r" label="BERAKHIR DALAM" onHabis={muat} />}
+            <div className="kz-meta" style={{ textAlign: "center", margin: kuis.aktif_sampai ? "0 0 4px" : "14px 0 4px" }}>{soal.length} SOAL · {kuis.waktu_soal}s/SOAL · MAIN SEKALI</div>
+            <button className="kz-btn" onClick={mulai}>⚡ MULAI KUIS →</button>
             <p className="kz-sub">Setelah dimulai tidak bisa diulang. Makin cepat &amp; benar = makin besar poin.</p>
+            <Jadwal kuis={kuis} ringkas />
+            <Hadiah kuis={kuis} />
             <Papan papan={papan} uid={uid} />
           </>
         )}
 
         {fase === "main" && soal[idx] && (
           <div className="kz-play">
-            <div className="kz-prog"><span className="kz-dim">SOAL {idx + 1}/{soal.length}</span><span style={{ color: "var(--yel)" }}>★ {jwbRef.current.length} dijawab</span></div>
+            <div className="kz-prog"><span className="kz-dim">SOAL {idx + 1}/{soal.length}</span><span style={{ color: "var(--kzyel)" }}>★ {jwbRef.current.length} dijawab</span></div>
             <div className="kz-ring">
               <svg width="112" height="112" viewBox="0 0 112 112">
                 <circle cx="56" cy="56" r="48" fill="none" stroke="#3a1418" strokeWidth="10" />
@@ -159,11 +174,27 @@ export default function KuisPage() {
               <div className="kz-w">{hasil?.benar ?? 0} benar{hasil?.rank ? ` · Peringkat #${hasil.rank}` : ""}</div>
             </div>
             <Papan papan={papan} uid={uid} />
-            {kuis && (kuis.hadiah1 || kuis.hadiah2 || kuis.hadiah3) && (
-              <p className="kz-sub">🏆 {[kuis.hadiah1 && `1: ${kuis.hadiah1}`, kuis.hadiah2 && `2: ${kuis.hadiah2}`, kuis.hadiah3 && `3: ${kuis.hadiah3}`].filter(Boolean).join(" · ")}</p>
-            )}
+            {adaHadiah && kuis && <p className="kz-sub">🏆 {[kuis.hadiah1 && `1: ${kuis.hadiah1}`, kuis.hadiah2 && `2: ${kuis.hadiah2}`, kuis.hadiah3 && `3: ${kuis.hadiah3}`].filter(Boolean).join(" · ")}</p>}
             <p className="kz-sub">Kamu sudah mengikuti kuis ini. Nantikan kuis berikutnya!</p>
-            <p className="kz-sub"><Link href="/"><b style={{ color: "var(--yel)" }}>← Kembali ke beranda</b></Link></p>
+            <p className="kz-sub"><Link href="/"><b style={{ color: "var(--kzyel)" }}>← Kembali ke beranda</b></Link></p>
+          </>
+        )}
+
+        {/* BERAKHIR — podium juara */}
+        {fase === "berakhir" && kuis && (
+          <>
+            <Kepala kuis={kuis} badge={<span className="kz-badge end">🏁 TELAH BERAKHIR</span>} />
+            {papan.length > 0 ? (
+              <>
+                <div className="kz-hd" style={{ textAlign: "center", border: 0, padding: 0, marginTop: 18 }}>🏆 JUARA</div>
+                <Podium papan={papan} />
+                <Hadiah kuis={kuis} />
+                {papan.length > 3 && <Papan papan={papan.slice(3)} uid={uid} base={3} judul="// peringkat_lengkap.log" />}
+              </>
+            ) : (
+              <p className="kz-sub" style={{ marginTop: 14 }}>Kuis telah berakhir. Tidak ada peserta.</p>
+            )}
+            <p className="kz-sub"><Link href="/"><b style={{ color: "var(--kzyel)" }}>← Kembali ke beranda</b></Link></p>
           </>
         )}
       </main>
@@ -172,19 +203,103 @@ export default function KuisPage() {
   );
 }
 
-function Papan({ papan, uid }: { papan: Skor[]; uid: string }) {
+function Kepala({ kuis, badge }: { kuis: Kuis; badge: React.ReactNode }) {
+  return (
+    <div className="kz-head">
+      <div className="kz-hrow">
+        <div className="kz-logo">F</div>
+        <div><div className="kz-tag">SBTP-FSBI · KUIS LOMBA</div><div className="kz-jd">{kuis.judul}</div></div>
+      </div>
+      {badge}
+    </div>
+  );
+}
+
+function HitungMundur({ ke, warna, label, onHabis }: { ke: string; warna: "y" | "r"; label: string; onHabis?: () => void }) {
+  const [sisa, setSisa] = useState(() => Math.max(0, new Date(ke).getTime() - Date.now()));
+  const cb = useRef(onHabis); cb.current = onHabis;
+  useEffect(() => {
+    const iv = setInterval(() => {
+      const s = Math.max(0, new Date(ke).getTime() - Date.now());
+      setSisa(s);
+      if (s <= 0) { clearInterval(iv); cb.current?.(); }
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [ke]);
+  const d = Math.floor(sisa / 86400000), h = Math.floor(sisa / 3600000) % 24, m = Math.floor(sisa / 60000) % 60, s = Math.floor(sisa / 1000) % 60;
+  return (
+    <div className="kz-cd">
+      <div className="kz-cdl">{label}</div>
+      <div className="kz-cdt">
+        {d > 0 && <><span className={warna}>{pad(d)}</span><span className="u">h</span></>}
+        <span className={warna}>{pad(h)}</span><span className="u">j</span>
+        <span className={warna}>{pad(m)}</span><span className="u">m</span>
+        <span className={warna}>{pad(s)}</span><span className="u">d</span>
+      </div>
+    </div>
+  );
+}
+
+function Jadwal({ kuis, jumlah, ringkas }: { kuis: Kuis; jumlah?: number; ringkas?: boolean }) {
+  return (
+    <>
+      <div className="kz-hd">JADWAL</div>
+      <div className="kz-jad">
+        <div className="kz-jr"><span className="kz-jk">🟢 Mulai</span><span className="kz-jv">{ringkas ? fmtDTS(kuis.mulai) : fmtDT(kuis.mulai)}</span></div>
+        <div className="kz-jr"><span className="kz-jk">🔴 Berakhir</span><span className="kz-jv r">{ringkas ? fmtDTS(kuis.aktif_sampai) : fmtDT(kuis.aktif_sampai)}</span></div>
+        {!ringkas && <div className="kz-jr"><span className="kz-jk">⏱️ Waktu / soal</span><span className="kz-jv">{kuis.waktu_soal} detik</span></div>}
+        {!ringkas && jumlah != null && jumlah > 0 && <div className="kz-jr"><span className="kz-jk">❓ Jumlah soal</span><span className="kz-jv">{jumlah} soal</span></div>}
+      </div>
+    </>
+  );
+}
+
+function Hadiah({ kuis }: { kuis: Kuis }) {
+  if (!kuis.hadiah1 && !kuis.hadiah2 && !kuis.hadiah3) return null;
+  return (
+    <>
+      <div className="kz-hd">HADIAH</div>
+      <div className="kz-pr">
+        <div className="kz-pc g1"><div className="m">🥇</div><div className="n">JUARA 1</div>{kuis.hadiah1 && <div className="h">{kuis.hadiah1}</div>}</div>
+        <div className="kz-pc"><div className="m">🥈</div><div className="n">JUARA 2</div>{kuis.hadiah2 && <div className="h">{kuis.hadiah2}</div>}</div>
+        <div className="kz-pc"><div className="m">🥉</div><div className="n">JUARA 3</div>{kuis.hadiah3 && <div className="h">{kuis.hadiah3}</div>}</div>
+      </div>
+    </>
+  );
+}
+
+function Podium({ papan }: { papan: Skor[] }) {
+  const urut = [papan[1], papan[0], papan[2]];
+  const bar = ["b2", "b1", "b3"], rk = ["2", "1", "3"];
+  return (
+    <div className="kz-pod">
+      {urut.map((x, i) => (
+        <div className="kz-col" key={i} style={x ? undefined : { opacity: .35 }}>
+          <div className="nm">{x ? x.nama : "—"}</div>
+          {x && <div className="ps">{x.poin}</div>}
+          <div className={"kz-pbar " + bar[i]}>{rk[i]}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Papan({ papan, uid, base = 0, judul }: { papan: Skor[]; uid: string; base?: number; judul?: string }) {
   if (!papan.length) return null;
   const medal = ["🥇", "🥈", "🥉"];
   return (
     <div className="kz-lead">
-      <div className="kz-lh">// papan_peringkat.log</div>
-      {papan.map((x, i) => (
-        <div key={x.user_id} className={"kz-lr" + (x.user_id === uid ? " me" : "")}>
-          <span className="rk">{medal[i] || String(i + 1).padStart(2, "0")}</span>
-          <span className="nm">{x.user_id === uid ? "KAMU" : x.nama}</span>
-          <span className="pt">{x.poin}</span>
-        </div>
-      ))}
+      <div className="kz-lh">{judul || "// papan_peringkat.log"}</div>
+      {papan.map((x, i) => {
+        const r = base + i;
+        return (
+          <div key={x.user_id} className={"kz-lr" + (x.user_id === uid ? " me" : "")}>
+            <span className="rk">{r < 3 ? medal[r] : String(r + 1).padStart(2, "0")}</span>
+            <span className="nm">{x.user_id === uid ? "KAMU" : x.nama}</span>
+            <span className="pt">{x.poin}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }

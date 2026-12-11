@@ -6,9 +6,15 @@ import { PBand } from "@/components/ShellPengurus";
 import { Ikon, toast } from "@/components/ui";
 import { sb } from "@/lib/supabase/client";
 import { bacaSoalKuis } from "@/lib/excel";
-import { tglID } from "@/lib/fmt";
 
-type Kuis = { id: string; judul: string; waktu_soal: number; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null; aktif: boolean; dibuat: string; kuis_soal?: { count: number }[]; kuis_skor?: { count: number }[] };
+const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const dtID = (s?: string | null) => {
+  if (!s) return "—";
+  const d = new Date(s);
+  return `${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
+type Kuis = { id: string; judul: string; waktu_soal: number; mulai: string | null; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null; aktif: boolean; dibuat: string; kuis_soal?: { count: number }[]; kuis_skor?: { count: number }[] };
 type Soal = { id: string; urutan: number; pertanyaan: string; opsi: string[]; jawaban: number };
 type Skor = { nama: string; poin: number; benar: number };
 const KEY = ["A", "B", "C", "D"];
@@ -22,6 +28,7 @@ export default function HalKuis() {
   // form kuis baru
   const [judul, setJudul] = useState("");
   const [waktu, setWaktu] = useState("20");
+  const [mulai, setMulai] = useState("");
   const [sampai, setSampai] = useState("");
   const [h1, setH1] = useState(""); const [h2, setH2] = useState(""); const [h3, setH3] = useState("");
   // form soal
@@ -47,14 +54,16 @@ export default function HalKuis() {
   async function buatKuis() {
     if (!judul.trim()) { toast("Isi judul kuis."); return; }
     setSibuk(true);
+    if (mulai && sampai && new Date(sampai) <= new Date(mulai)) { setSibuk(false); toast("Jam berakhir harus setelah jam mulai."); return; }
     const { data, error } = await sb().from("kuis").insert({
       judul: judul.trim(), waktu_soal: parseInt(waktu, 10) || 20,
-      aktif_sampai: sampai ? new Date(sampai + "T23:59:59").toISOString() : null,
+      mulai: mulai ? new Date(mulai).toISOString() : null,
+      aktif_sampai: sampai ? new Date(sampai).toISOString() : null,
       hadiah1: h1.trim() || null, hadiah2: h2.trim() || null, hadiah3: h3.trim() || null, aktif: true,
     }).select().single();
     setSibuk(false);
     if (error) { toast("Gagal membuat kuis."); return; }
-    setJudul(""); setSampai(""); setH1(""); setH2(""); setH3("");
+    setJudul(""); setMulai(""); setSampai(""); setH1(""); setH2(""); setH3("");
     toast("Kuis dibuat. Tambahkan soal.");
     await muat();
     buka(data as Kuis);
@@ -126,7 +135,8 @@ export default function HalKuis() {
           <button className="btn s" onClick={() => setSel(null)}><Ikon n="left" s={16} />Semua kuis</button>
           <section className="card" style={{ marginTop: 12 }}>
             <div className="row-h"><h2>{sel.judul}</h2><span className={"chip " + (sel.aktif ? "ok" : "")}>{sel.aktif ? "AKTIF" : "nonaktif"}</span></div>
-            <p className="hint">{sel.waktu_soal}s/soal · {soal.length} soal · {skor.length} peserta{sel.aktif_sampai ? ` · aktif s/d ${tglID(sel.aktif_sampai)}` : ""}</p>
+            <p className="hint">{sel.waktu_soal}s/soal · {soal.length} soal · {skor.length} peserta</p>
+            <p className="hint">🟢 Mulai: {dtID(sel.mulai)} &nbsp;·&nbsp; 🔴 Berakhir: {dtID(sel.aktif_sampai)}</p>
             <div className="btns"><button className="btn" onClick={toggleAktif}>{sel.aktif ? "Nonaktifkan" : "Aktifkan"}</button><button className="btn x" onClick={hapusKuis}>Hapus kuis</button></div>
           </section>
 
@@ -182,10 +192,12 @@ export default function HalKuis() {
         <section className="card">
           <h2>Buat kuis baru</h2>
           <div className="fld"><label className="f">Judul kuis</label><input className="inp" value={judul} onChange={(e) => setJudul(e.target.value)} placeholder="cth. Hak Buruh & PKB" /></div>
+          <div className="fld"><label className="f">Waktu/soal (detik)</label><input className="inp" inputMode="numeric" value={waktu} onChange={(e) => setWaktu(e.target.value)} /></div>
           <div className="grid2">
-            <div className="fld"><label className="f">Waktu/soal (detik)</label><input className="inp" inputMode="numeric" value={waktu} onChange={(e) => setWaktu(e.target.value)} /></div>
-            <div className="fld"><label className="f">Aktif sampai</label><input className="inp" type="date" value={sampai} onChange={(e) => setSampai(e.target.value)} /></div>
+            <div className="fld"><label className="f">Mulai (tgl &amp; jam)</label><input className="inp" type="datetime-local" value={mulai} onChange={(e) => setMulai(e.target.value)} /></div>
+            <div className="fld"><label className="f">Berakhir (tgl &amp; jam)</label><input className="inp" type="datetime-local" value={sampai} onChange={(e) => setSampai(e.target.value)} /></div>
           </div>
+          <p className="hint" style={{ margin: "-4px 0 4px" }}>Kosongkan jadwal bila ingin kuis langsung aktif tanpa batas waktu.</p>
           <div className="fld"><label className="f">Hadiah Juara 1</label><input className="inp" value={h1} onChange={(e) => setH1(e.target.value)} placeholder="cth. Pulsa Rp50.000 + lencana" /></div>
           <div className="fld"><label className="f">Hadiah Juara 2</label><input className="inp" value={h2} onChange={(e) => setH2(e.target.value)} placeholder="cth. Pulsa Rp25.000" /></div>
           <div className="fld"><label className="f">Hadiah Juara 3</label><input className="inp" value={h3} onChange={(e) => setH3(e.target.value)} placeholder="cth. Pulsa Rp15.000" /></div>

@@ -18,6 +18,10 @@ import { useOrg } from "@/lib/data";
 import { lengkapiProfil, type Profil } from "@/lib/profil";
 import type { Bacaan } from "@/lib/types";
 
+const BLNK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const fmtK = (s?: string | null) => { if (!s) return ""; const d = new Date(s); return `${d.getDate()} ${BLNK[d.getMonth()]}, ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`; };
+const hariLagi = (s: string) => Math.ceil((new Date(s).getTime() - Date.now()) / 86400000);
+
 export default function Beranda() {
   const { d, err } = useRingkasan();
   const { org } = useOrg();
@@ -28,12 +32,22 @@ export default function Beranda() {
   const [hal, setHal] = useState(0);
   const [berita, setBerita] = useState<Berita[]>([]);
   const [umkmBaru, setUmkmBaru] = useState(0);
+  const [kuisN, setKuisN] = useState<{ judul: string; st: "live" | "soon" | "selesai"; mulai: string | null; sampai: string | null } | null>(null);
   const geser = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     (async () => {
       const { data: { user } } = await sb().auth.getUser();
       if (!user) return;
+      // notifikasi kuis: ambil kuis aktif terbaru, tentukan keadaannya
+      const { data: k } = await sb().from("kuis").select("judul,mulai,aktif_sampai").eq("aktif", true).order("dibuat", { ascending: false }).limit(1).maybeSingle();
+      if (k) {
+        const now = Date.now();
+        const mMs = k.mulai ? new Date(k.mulai).getTime() : null;
+        const sMs = k.aktif_sampai ? new Date(k.aktif_sampai).getTime() : null;
+        const st = mMs !== null && now < mMs ? "soon" : sMs !== null && now > sMs ? "selesai" : "live";
+        setKuisN({ judul: k.judul, st, mulai: k.mulai, sampai: k.aktif_sampai });
+      }
       const { data } = await sb().from("umkm").select("id,user_id");
       if (!data) return;
       const seen = seenSet();
@@ -98,8 +112,26 @@ export default function Beranda() {
           <main className="page" style={{ marginTop: 0 }}>
             {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
             {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
+            {kuisN && kuisN.st !== "selesai" && (
+              <Link href="/kuis" className="kuis-note reveal">
+                <span className="i">📣</span>
+                <span className="t">
+                  {kuisN.st === "live"
+                    ? <><b>{kuisN.judul}</b> sedang berlangsung!{kuisN.sampai ? ` Berakhir ${fmtK(kuisN.sampai)}.` : ""} Ayo ikut &amp; rebut hadiahnya.</>
+                    : <><b>{kuisN.judul}</b> akan dimulai {fmtK(kuisN.mulai)}. Siapkan dirimu!</>}
+                </span>
+                <span className="go">Ikut ›</span>
+              </Link>
+            )}
             <section className="tiles" aria-label="Pintasan">
-              <Link href="/kuis" className="htile reveal"><span className="ic"><Ikon n="kuis" s={20} /></span><b>Kuis Lomba</b><span>Adu cepat, kumpul poin</span></Link>
+              <Link href="/kuis" className="htile reveal">
+                {kuisN && (kuisN.st === "live"
+                  ? <span className="tile-badge txt live"><span className="d" />LIVE</span>
+                  : kuisN.st === "soon"
+                    ? <span className="tile-badge txt soon">⏳ {kuisN.mulai && hariLagi(kuisN.mulai) >= 2 ? `${hariLagi(kuisN.mulai)} HARI` : "SEGERA"}</span>
+                    : <span className="tile-badge txt selesai">SELESAI</span>)}
+                <span className="ic"><Ikon n="kuis" s={20} /></span><b>Kuis Lomba</b><span>Adu cepat, kumpul poin</span>
+              </Link>
               <Link href="/tools" className="htile reveal d1"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
               <Link href="/tools/hukum" className="htile reveal d2"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
               <Link href="/umkm" className="htile reveal d3">{umkmBaru > 0 && <span className="tile-badge">{umkmBaru > 99 ? "99+" : umkmBaru}</span>}<span className="ic"><Ikon n="umkm" s={20} /></span><b>UMKM</b><span>Lapak jualan anggota</span></Link>
