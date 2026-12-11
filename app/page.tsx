@@ -37,9 +37,7 @@ export default function Beranda() {
 
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await sb().auth.getUser();
-      if (!user) return;
-      // notifikasi kuis: ambil kuis aktif terbaru, tentukan keadaannya
+      // notifikasi kuis: tampil untuk semua, termasuk yang belum login
       const { data: k } = await sb().from("kuis").select("judul,mulai,aktif_sampai").eq("aktif", true).order("dibuat", { ascending: false }).limit(1).maybeSingle();
       if (k) {
         const now = Date.now();
@@ -48,6 +46,9 @@ export default function Beranda() {
         const st = mMs !== null && now < mMs ? "soon" : sMs !== null && now > sMs ? "selesai" : "live";
         setKuisN({ judul: k.judul, st, mulai: k.mulai, sampai: k.aktif_sampai });
       }
+      // umkm baru: hanya untuk yang sudah login
+      const { data: { user } } = await sb().auth.getUser();
+      if (!user) return;
       const { data } = await sb().from("umkm").select("id,user_id");
       if (!data) return;
       const seen = seenSet();

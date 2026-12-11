@@ -700,4 +700,13 @@ grant select, delete on public.kuis_skor to authenticated;
 alter table public.kuis add column if not exists mulai timestamptz;
 `,
   },
+  {
+    nama: "020_kuis_publik",
+    ket: "Kuis Lomba: izinkan tamu (belum login) membaca info kuis (judul & jadwal) untuk notifikasi beranda — soal & jawaban tetap tertutup",
+    sql: `
+drop policy if exists "kuis lihat" on public.kuis;
+create policy "kuis lihat" on public.kuis for select to anon, authenticated using (true);
+grant select on public.kuis to anon;
+`,
+  },
 ];
