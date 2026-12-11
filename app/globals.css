@@ -871,8 +871,9 @@ html.anim .reveal.d3{transition-delay:.21s}
 /* ---- Kuis: jadwal, hitung mundur, podium (samakan mockup) ---- */
 .kz-head{border:1px solid var(--kzredd);border-radius:12px;background:linear-gradient(180deg,rgba(224,18,48,.08),transparent);padding:14px;position:relative;overflow:hidden}
 .kz-hrow{display:flex;align-items:center;gap:10px}
-.kz-logo{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff2e45,var(--kzredd));display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;border:2px solid var(--kzyel);flex:none}
-.kz-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.kz-logo{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff2e45,var(--kzredd));display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;border:2px solid var(--kzyel);flex:none;overflow:hidden}
+.kz-logo.lg{background:#fff;padding:3px}
+.kz-logo img{width:100%;height:100%;object-fit:contain}
 .kz-tag{color:var(--kzdim);font-size:10px;letter-spacing:.14em}
 .kz-jd{color:var(--ink);font-size:18px;font-weight:800;letter-spacing:.3px;line-height:1.15}
 .kz-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;letter-spacing:.08em;margin-top:10px}

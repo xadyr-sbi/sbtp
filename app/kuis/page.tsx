@@ -207,7 +207,7 @@ function Kepala({ kuis, badge }: { kuis: Kuis; badge: React.ReactNode }) {
   return (
     <div className="kz-head">
       <div className="kz-hrow">
-        <div className="kz-logo">F</div>
+        <div className="kz-logo lg"><img src="/logo.png" alt="FSBI" /></div>
         <div><div className="kz-tag">SBTP-FSBI · KUIS LOMBA</div><div className="kz-jd">{kuis.judul}</div></div>
       </div>
       {badge}
