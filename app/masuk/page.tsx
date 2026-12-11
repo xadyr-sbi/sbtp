@@ -60,7 +60,7 @@ export default function Masuk() {
           <div className="fld"><label className="f" htmlFor="pw">Kata sandi</label><input id="pw" name="pw" type="password" required autoComplete="current-password" /></div>
           <button className="btn p full" disabled={proses}>{proses ? <><span className="spin" />Masuk…</> : "Masuk"}</button>
           {mode === "anggota" && (
-            <p className="hint">Belum punya akun? <Link href="/aktivasi"><b>Aktivasi dengan No. Staff + NIK KTP</b></Link>. Lupa kata sandi? <Link href="/lupa"><b>Reset lewat email</b></Link>.</p>
+            <p className="hint"><b>Belum punya akun?</b> <Link href="/aktivasi"><b>Aktivasi dengan No. Staff + NIK KTP</b></Link>. Lupa kata sandi? <Link href="/lupa"><b>Reset lewat email</b></Link>.</p>
           )}
         </form>
       </main>
