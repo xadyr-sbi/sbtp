@@ -33,6 +33,7 @@ export default function Beranda() {
   const [berita, setBerita] = useState<Berita[]>([]);
   const [umkmBaru, setUmkmBaru] = useState(0);
   const [kuisN, setKuisN] = useState<{ judul: string; st: "live" | "soon" | "selesai"; mulai: string | null; sampai: string | null } | null>(null);
+  const [login, setLogin] = useState(false);
   const geser = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,6 +49,7 @@ export default function Beranda() {
       }
       // umkm baru: hanya untuk yang sudah login
       const { data: { user } } = await sb().auth.getUser();
+      setLogin(!!user);
       if (!user) return;
       const { data } = await sb().from("umkm").select("id,user_id");
       if (!data) return;
@@ -95,10 +97,12 @@ export default function Beranda() {
             <>
               <h1>Bersatu, Berjuang, <b>Menang.</b></h1>
               <p>Wadah resmi perjuangan hak pekerja — transparan, terorganisir, dan berpihak pada anggota.</p>
-              <div className="cta">
-                <Link href="/masuk" className="hbtn p">Masuk anggota</Link>
-                <Link href="/keluhan" className="hbtn o">Lapor keluhan</Link>
-              </div>
+              {!login && (
+                <div className="cta">
+                  <Link href="/masuk" className="hbtn p">Masuk anggota</Link>
+                  <Link href="/keluhan" className="hbtn o">Lapor keluhan</Link>
+                </div>
+              )}
             </>
           ) : (
             <>
