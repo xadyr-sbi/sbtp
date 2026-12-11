@@ -773,6 +773,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .kartu-ang .stat{padding:9px 10px}
 .kartu-ang .stat b{font-size:25px}
 .kartu-ang .stat span{font-size:12.5px;line-height:1.25}
+.kartu-ang .stat b span{font-size:inherit;color:inherit;line-height:inherit}
 .kartu-ang .prog{height:9px}
 .kartu-ang .grid2{gap:8px}
 .kartu-ang>.small.mut{font-size:12px}
