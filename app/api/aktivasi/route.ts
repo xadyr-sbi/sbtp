@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     const [gNo, gIp] = await Promise.all([jumlahGagal(a, kNo), jumlahGagal(a, kIp)]);
     if (gNo >= BATAS_NO || gIp >= BATAS_IP)
       return NextResponse.json({ error: "Terlalu banyak percobaan yang salah. Demi keamanan, tunggu 1 jam lalu coba lagi, atau minta bantuan pengurus." }, { status: 429 });
-    const { data: kar } = await a.from("karyawan").select("nama,nik,serikat,lahir").eq("no_staff", n).maybeSingle();
+    const { data: kar } = await a.from("karyawan").select("nama,nik,serikat,lahir,status").eq("no_staff", n).maybeSingle();
     const { data: ada } = await a.from("pengguna").select("user_id").eq("peran", "anggota").eq("no_staff", n).maybeSingle();
 
     if (kode) {
@@ -59,6 +59,7 @@ export async function POST(req: Request) {
       if (ada) return NextResponse.json({ error: "Akun untuk No. Staff ini sudah aktif. Silakan masuk. Lupa kata sandi? Minta kode ke pengurus." }, { status: 400 });
     }
     if (!kar || !kar.serikat) return NextResponse.json({ error: "No. Staff ini tidak tercatat sebagai anggota serikat. Hubungi pengurus." }, { status: 400 });
+    if (String(kar.status || "").toUpperCase() !== "AKTIF") return NextResponse.json({ error: "No. Staff ini berstatus tidak aktif bekerja, jadi tidak bisa aktivasi. Hubungi pengurus." }, { status: 400 });
 
     if (ada) {
       const { error } = await a.auth.admin.updateUserById(ada.user_id, { password });

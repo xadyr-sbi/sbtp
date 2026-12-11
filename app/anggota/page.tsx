@@ -44,6 +44,9 @@ export default function HalAnggota() {
       const s = sb();
       const { data: { user } } = await s.auth.getUser();
       if (!user) return router.replace("/masuk");
+      // keanggotaan non-aktif / bukan anggota serikat: keluarkan sesi
+      const { data: aktif } = await s.rpc("akun_aktif");
+      if (aktif === false) { await s.auth.signOut(); return router.replace("/masuk"); }
       const { data: p } = await s.from("pengguna").select("no_staff").eq("user_id", user.id).maybeSingle();
       if (!p?.no_staff) { setErr("Akun ini belum terhubung ke data anggota. Hubungi pengurus."); return; }
       const [a, b, c, d, o] = await Promise.all([

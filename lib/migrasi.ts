@@ -709,4 +709,23 @@ create policy "kuis lihat" on public.kuis for select to anon, authenticated usin
 grant select on public.kuis to anon;
 `,
   },
+  {
+    nama: "021_akun_aktif",
+    ket: "Keanggotaan: fungsi akun_aktif() — anggota hanya boleh masuk bila status kerja AKTIF dan tercatat anggota serikat; pengurus selalu boleh",
+    sql: `
+create or replace function public.akun_aktif() returns boolean
+language sql stable security definer set search_path = public as $$
+  select case
+    when public.peran_saya() = 'pengurus' then true
+    else exists (
+      select 1 from karyawan k
+      where k.no_staff = public.my_no_staff()
+        and k.serikat
+        and upper(coalesce(k.status, '')) = 'AKTIF'
+    )
+  end;
+$$;
+grant execute on function public.akun_aktif() to authenticated;
+`,
+  },
 ];

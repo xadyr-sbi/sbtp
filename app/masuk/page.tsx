@@ -8,9 +8,17 @@ import { sb } from "@/lib/supabase/client";
 import { emailAnggota } from "@/lib/types";
 import { catatLogin } from "@/lib/lacak";
 
+// cek keanggotaan aktif; keluarkan (signOut) bila non-aktif. null/error (mis. migrasi belum jalan) dianggap boleh agar tak salah blok.
+async function cekAktif() {
+  const { data, error } = await sb().rpc("akun_aktif");
+  if (!error && data === false) { await sb().auth.signOut(); return false; }
+  return true;
+}
+
 async function arahkan(router: ReturnType<typeof useRouter>) {
   const { data: { user } } = await sb().auth.getUser();
   if (!user) return;
+  if (!(await cekAktif())) { router.refresh(); return; } // sesi non-aktif: sudah dikeluarkan
   const { data } = await sb().from("pengguna").select("peran").eq("user_id", user.id).maybeSingle();
   const ke = new URLSearchParams(location.search).get("ke") || "";
   router.replace(/^\/(?!\/)/.test(ke) ? ke : data?.peran === "pengurus" ? "/p" : "/anggota");
@@ -35,6 +43,10 @@ export default function Masuk() {
     setProses(false);
     if (error) {
       setErr(/fetch|network/i.test(error.message) ? "Tidak bisa menghubungi server. Periksa internet." : mode === "anggota" ? "No. Staff atau kata sandi salah. Belum punya akun? Aktivasi dulu." : "Email atau kata sandi salah.");
+      return;
+    }
+    if (!(await cekAktif())) {
+      setErr("Akun Anda berstatus tidak aktif atau bukan anggota serikat, jadi tidak bisa masuk. Hubungi pengurus.");
       return;
     }
     catatLogin();
