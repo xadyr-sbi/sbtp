@@ -119,14 +119,17 @@ function Isi() {
   }, [L, q, fSt]);
   const R = useMemo(() => (L || []).filter((k) => k.tgl.slice(0, 7) === bln), [L, bln]);
   const rentang = useMemo(() => (L || []).filter((k) => k.tgl >= dari && k.tgl <= sampai), [L, dari, sampai]);
+  const [fUnd, setFUnd] = useState("");
+  const rentangF = useMemo(() => rentang.filter((k) => !fUnd || (fUnd === "open" ? OPEN(k) : k.status === fUnd)), [rentang, fUnd]);
   const [unduh, setUnduh] = useState(false);
   async function unduhRentang() {
     if (dari > sampai) { toast("Tanggal \"Dari\" harus sebelum \"Sampai\"."); return; }
-    if (!rentang.length) { toast("Tidak ada keluhan pada rentang itu."); return; }
+    if (!rentangF.length) { toast("Tidak ada keluhan pada rentang & status itu."); return; }
     setUnduh(true);
     try {
       await siapkanPdf();
-      unduhPdf(pdfDaftarKeluhan(org, dari, sampai, rentang), `Daftar keluhan ${dari} sd ${sampai}.pdf`);
+      const lbl = fUnd === "" ? "" : fUnd === "open" ? " (Belum selesai)" : ` (${fUnd})`;
+      unduhPdf(pdfDaftarKeluhan(org, dari, sampai, rentangF), `Daftar keluhan ${dari} sd ${sampai}${lbl}.pdf`);
     } catch { toast("Gagal membuat PDF."); }
     setUnduh(false);
   }
@@ -200,12 +203,13 @@ function Isi() {
 
       <section className="card">
         <h2>Unduh daftar keluhan (PDF)</h2>
-        <p className="hint">Pilih rentang tanggal, lalu unduh berkas PDF <b>ringkas 2 kolom</b> (hemat kertas) yang siap dicetak atau dibagikan. Mencakup semua status. Khusus pengurus.</p>
+        <p className="hint">Pilih rentang tanggal &amp; status, lalu unduh berkas PDF <b>ringkas 2 kolom</b> (hemat kertas) yang siap dicetak atau dibagikan. Khusus pengurus.</p>
         <div className="tools">
-          <div className="fld" style={{ flex: "1 1 150px" }}><label className="f" htmlFor="dari">Dari tanggal</label><input id="dari" type="date" value={dari} max={sampai} onChange={(e) => setDari(e.target.value)} /></div>
-          <div className="fld" style={{ flex: "1 1 150px" }}><label className="f" htmlFor="sampai">Sampai tanggal</label><input id="sampai" type="date" value={sampai} min={dari} onChange={(e) => setSampai(e.target.value)} /></div>
+          <div className="fld" style={{ flex: "1 1 140px" }}><label className="f" htmlFor="dari">Dari tanggal</label><input id="dari" type="date" value={dari} max={sampai} onChange={(e) => setDari(e.target.value)} /></div>
+          <div className="fld" style={{ flex: "1 1 140px" }}><label className="f" htmlFor="sampai">Sampai tanggal</label><input id="sampai" type="date" value={sampai} min={dari} onChange={(e) => setSampai(e.target.value)} /></div>
+          <div className="fld" style={{ flex: "1 1 160px" }}><label className="f" htmlFor="fund">Status</label><select id="fund" value={fUnd} onChange={(e) => setFUnd(e.target.value)}><option value="">Semua status</option><option value="open">Belum selesai</option>{STS.map((s) => <option key={s}>{s}</option>)}</select></div>
         </div>
-        <div className="btns"><button className="btn p" onClick={unduhRentang} disabled={unduh}>{unduh ? <span className="spin" /> : <><Ikon n="down" s={18} />Unduh PDF ({rentang.length} keluhan)</>}</button></div>
+        <div className="btns"><button className="btn p" onClick={unduhRentang} disabled={unduh || !rentangF.length}>{unduh ? <span className="spin" /> : <><Ikon n="down" s={18} />Unduh PDF ({rentangF.length} keluhan)</>}</button></div>
       </section>
 
       <Sheet open={!!f} onClose={() => setF(null)} title={f?.id ? "Keluhan " + (f.nomor || "") : "Keluhan baru"}>
