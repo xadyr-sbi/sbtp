@@ -771,17 +771,19 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* Kartu "Anggota aktif" dipadatkan */
 .kartu-ang{padding:13px;gap:8px}
 .kartu-ang .stat{padding:9px 10px}
-.kartu-ang .stat b{font-size:20px}
-.kartu-ang .stat span{font-size:11px;line-height:1.25}
+.kartu-ang .stat b{font-size:25px}
+.kartu-ang .stat span{font-size:12.5px;line-height:1.25}
 .kartu-ang .prog{height:9px}
 .kartu-ang .grid2{gap:8px}
 .kartu-ang>.small.mut{font-size:12px}
 .kartu-ang .stat.kel3{display:flex;flex-direction:column;justify-content:center;gap:4px}
-.kel3 .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.kel3 .k3 span{display:flex;flex-direction:column;align-items:center;gap:0;font-size:9.5px;line-height:1.15;color:var(--mut);text-align:center}
-.kel3 .k3 span b{display:block;font-size:17px;font-weight:800;line-height:1.1;color:var(--ink)}
+.kel3 .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.kel3 .k3 span{display:flex;flex-direction:column;align-items:center;gap:0;font-size:11px;line-height:1.15;color:var(--mut);text-align:center}
+.kel3 .k3 span b{display:block;font-size:21px;font-weight:800;line-height:1.1;color:var(--ink)}
+.kel3 .k3 span.baru b{color:var(--red2)}
+.kel3 .k3 span.proses b{color:light-dark(#b07d00,#ffce3a)}
 .kel3 .k3 span.sel b{color:var(--ok)}
-.kel3 .cap{font-size:9.5px;color:var(--mut);text-align:center}
+.kel3 .cap{font-size:10.5px;color:var(--mut);text-align:center}
 
 /* ---------- animasi "lebih hidup" ---------- */
 @media(hover:hover){

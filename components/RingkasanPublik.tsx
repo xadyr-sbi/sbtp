@@ -40,8 +40,8 @@ export function KartuAngka({ d }: { d: Ringkasan }) {
         ) : (
           <div className="stat kel3">
             <div className="k3">
-              <span><b><Angka n={d.kel_baru} /></b>Keluhan</span>
-              <span><b><Angka n={d.kel_proses} /></b>Diproses</span>
+              <span className="baru"><b><Angka n={d.kel_baru} /></b>Baru</span>
+              <span className="proses"><b><Angka n={d.kel_proses} /></b>Proses</span>
               <span className="sel"><b><Angka n={d.kel_selesai} /></b>Selesai</span>
             </div>
             <span className="cap">status keluhan</span>
