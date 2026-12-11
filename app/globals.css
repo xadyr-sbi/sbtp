@@ -74,6 +74,16 @@ svg{flex:none}
 .card.lift{box-shadow:0 6px 20px rgba(23,19,15,.08);border:0}
 .card.yel{background:var(--yel);color:#17130f;border:0}
 .card.ink{background:#17130f;color:#fff;border:0}
+/* kartu yang bisa dilipat (dropdown) */
+details.lipat{padding:0;display:block;gap:0}
+details.lipat>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:16px;border-radius:var(--r)}
+details.lipat[open]>summary{border-radius:var(--r) var(--r) 0 0}
+details.lipat>summary::-webkit-details-marker{display:none}
+details.lipat>summary h2{margin:0;flex:1}
+details.lipat>summary::after{content:"";width:9px;height:9px;flex:none;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:rotate(45deg);transition:transform .2s;margin-right:3px}
+details.lipat[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+details.lipat>summary:hover{background:var(--sand)}
+.lipat-isi{padding:0 16px 16px}
 .row-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .row-h a{font-size:13px;font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

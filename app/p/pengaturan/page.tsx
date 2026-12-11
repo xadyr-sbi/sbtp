@@ -102,8 +102,9 @@ export default function HalPengaturan() {
               <p className="hint">Data karyawan tidak ikut di cadangan: unggah ulang file Excel di menu Karyawan.</p>
             </section>
 
-            <form className="card form" onSubmit={tambahPengurus} autoComplete="off">
-              <h2>Akun pengurus</h2>
+            <details className="card lipat">
+              <summary><h2>Akun pengurus</h2></summary>
+              <form className="form lipat-isi" onSubmit={tambahPengurus} autoComplete="off">
               <ul style={{ margin: 0, paddingLeft: 20 }} className="small">{pengurus.map((p) => <li key={p.user_id}>{p.nama || "(tanpa nama)"}</li>)}</ul>
               <div className="two">
                 <div className="fld"><label className="f" htmlFor="pn">Nama</label><input id="pn" name="nama" /></div>
@@ -111,7 +112,8 @@ export default function HalPengaturan() {
               </div>
               <div className="fld"><label className="f" htmlFor="pp">Kata sandi awal (min. 8 karakter)</label><input id="pp" name="password" type="password" required minLength={8} autoComplete="new-password" /></div>
               <button className="btn">Tambah pengurus</button>
-            </form>
+              </form>
+            </details>
           </div>
         </div>
         <div id="database"><PembaruanDb /></div>
