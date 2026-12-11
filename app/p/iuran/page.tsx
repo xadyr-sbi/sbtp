@@ -15,6 +15,8 @@ export default function HalIuran() {
   const [harus, setHarus] = useState(0);
   const [nAng, setNAng] = useState(0);
   const [th, setTh] = useState(new Date().getFullYear());
+  const [bln, setBln] = useState(new Date().getMonth());
+  const [tx, setTx] = useState<number | null>(null);
 
   const muat = useCallback(async () => {
     const [k, i, h] = await Promise.all([
@@ -42,6 +44,12 @@ export default function HalIuran() {
   async function simpanKas(k: Kas) {
     setKas(k);
     try { await simpanPengaturan("kas", k); toast("Saldo awal disimpan."); } catch (e) { toast((e as Error).message); }
+  }
+  function geser(d: number) {
+    let m = bln + d, y = th;
+    if (m < 0) { m = 11; y--; }
+    if (m > 11) { m = 0; y++; }
+    setBln(m); setTh(y);
   }
 
   const K = kasRows(th, kas, iur);
@@ -80,12 +88,17 @@ export default function HalIuran() {
           <span className="hint">Total {th}: diterima {rp(tT)} · selisih {rp(tT - tH)} · keluar {rp(tK)}</span>
         </div>
 
-        <div className="cols" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))" }}>
-          {BLNF.map((b, m) => {
-            const r = get(m), h = r?.harus ?? harus, k = K[m], sel = r?.terima != null ? r.terima - h : null;
+        <div className="iuran-nav">
+          <button className="navbtn" onClick={() => geser(-1)} aria-label="Bulan sebelumnya">‹</button>
+          <div className="iuran-bln">{BLNF[bln]} {th}{bln === new Date().getMonth() && th === new Date().getFullYear() && <span className="kini">bulan ini</span>}</div>
+          <button className="navbtn" onClick={() => geser(1)} aria-label="Bulan berikutnya">›</button>
+        </div>
+        <div onTouchStart={(e) => setTx(e.touches[0].clientX)} onTouchEnd={(e) => { if (tx != null) { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) geser(dx < 0 ? 1 : -1); } setTx(null); }}>
+          {(() => {
+            const m = bln, r = get(m), h = r?.harus ?? harus, k = K[m], sel = r?.terima != null ? r.terima - h : null;
             return (
-              <section key={m} className="card" style={{ gap: 10 }}>
-                <div className="row-h"><h3>{b}</h3><b style={{ fontSize: 15 }}>{k ? rp(k.saldo) : "—"}</b></div>
+              <section className="card" style={{ gap: 10 }}>
+                <div className="row-h"><h3>{BLNF[m]} {th}</h3><b style={{ fontSize: 15 }}>{k ? rp(k.saldo) : "—"}</b></div>
                 <div className="small mut">Seharusnya {rp(h)} · sisa bulan lalu {k ? rp(k.sisa) : "—"}{sel != null && <> · selisih <b style={{ color: sel < 0 ? "var(--red2)" : "var(--ok)" }}>{(sel > 0 ? "+" : "") + rp(sel)}</b></>}</div>
                 <div className="two" key={th + "-" + m}>
                   <div className="fld"><label className="f" htmlFor={`t${m}`}>Iuran diterima</label><input id={`t${m}`} inputMode="numeric" defaultValue={r?.terima ?? ""} onBlur={(e) => e.target.value !== String(r?.terima ?? "") && ubah(m, "terima", e.target.value)} /></div>
@@ -95,7 +108,7 @@ export default function HalIuran() {
                 </div>
               </section>
             );
-          })}
+          })()}
         </div>
         <p className="hint">Saldo akhir = sisa bulan lalu + iuran diterima − pengeluaran. Laporan keuangan untuk anggota diunggah sebagai PDF di menu Bacaan &amp; keuangan.</p>
       </main>

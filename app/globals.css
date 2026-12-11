@@ -84,6 +84,13 @@ details.lipat>summary::after{content:"";width:9px;height:9px;flex:none;border-ri
 details.lipat[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 details.lipat>summary:hover{background:var(--sand)}
 .lipat-isi{padding:0 16px 16px}
+/* navigasi bulan buku iuran */
+.iuran-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin:2px 0}
+.iuran-bln{font-size:19px;font-weight:800;min-width:180px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.iuran-bln .kini{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--red);padding:2px 9px;border-radius:20px}
+.navbtn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;font-weight:800;cursor:pointer;display:grid;place-items:center;line-height:1;flex:none}
+.navbtn:hover{background:var(--sand)}
+.navbtn:active{transform:scale(.94)}
 .row-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .row-h a{font-size:13px;font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
