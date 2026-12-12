@@ -7,7 +7,7 @@ import PembaruanDb from "@/components/PembaruanDb";
 import GrupPengurus from "@/components/GrupPengurus";
 import { toast } from "@/components/ui";
 import { sb } from "@/lib/supabase/client";
-import { simpanPengaturan, useOrg } from "@/lib/data";
+import { ambilPengaturan, simpanPengaturan, useOrg } from "@/lib/data";
 import { buatCadangan, pulihkan, ringkasCadangan } from "@/lib/cadangan";
 import { resizeImage, today, unduh } from "@/lib/fmt";
 import type { Org } from "@/lib/types";
@@ -22,10 +22,16 @@ export default function HalPengaturan() {
   const { org, setOrg, reload } = useOrg();
   const [pengurus, setPengurus] = useState<{ user_id: string; nama: string | null }[]>([]);
   const [sibuk, setSibuk] = useState("");
+  const [peng, setPeng] = useState<{ teks: string; aktif: boolean }>({ teks: "", aktif: false });
 
   useEffect(() => {
     sb().from("pengguna").select("user_id,nama").eq("peran", "pengurus").then(({ data }) => setPengurus(data || []));
+    ambilPengaturan("pengumuman", { teks: "", aktif: false }).then(setPeng).catch(() => {});
   }, []);
+
+  async function simpanPeng() {
+    try { await simpanPengaturan("pengumuman", { teks: peng.teks.trim(), aktif: peng.aktif }); toast(peng.aktif && peng.teks.trim() ? "Pengumuman disimpan & aktif." : "Pengumuman disimpan."); } catch (x) { toast((x as Error).message); }
+  }
 
   async function simpan(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -117,6 +123,15 @@ export default function HalPengaturan() {
           </div>
         </div>
         <div id="database"><PembaruanDb /></div>
+        <details className="card lipat">
+          <summary><h2>Pengumuman berjalan</h2></summary>
+          <div className="form lipat-isi">
+            <p className="lead">Tulisan ini <b>berjalan di beranda</b> (terlihat semua orang, termasuk tamu). Saat aktif, menggantikan notifikasi kuis. Kosongkan atau nonaktifkan untuk kembali ke notifikasi kuis otomatis.</p>
+            <div className="fld"><label className="f" htmlFor="pengteks">Teks pengumuman</label><input id="pengteks" value={peng.teks} maxLength={200} onChange={(e) => setPeng({ ...peng, teks: e.target.value })} placeholder="cth. Iuran bulan Desember ditutup 25 Des — segera setorkan!" /></div>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontWeight: 700 }}><input type="checkbox" checked={peng.aktif} onChange={(e) => setPeng({ ...peng, aktif: e.target.checked })} style={{ width: 18, height: 18 }} /> Aktifkan tulisan berjalan</label>
+            <button className="btn p" onClick={simpanPeng}>Simpan pengumuman</button>
+          </div>
+        </details>
         <GrupPengurus />
         <EditorProfil />
       </main>

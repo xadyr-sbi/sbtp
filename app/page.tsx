@@ -34,6 +34,7 @@ export default function Beranda() {
   const [umkmBaru, setUmkmBaru] = useState(0);
   const [kuisN, setKuisN] = useState<{ judul: string; st: "live" | "soon" | "selesai"; mulai: string | null; sampai: string | null } | null>(null);
   const [login, setLogin] = useState(false);
+  const [pengTeks, setPengTeks] = useState<string | null>(null);
   const geser = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -47,6 +48,10 @@ export default function Beranda() {
         const st = mMs !== null && now < mMs ? "soon" : sMs !== null && now > sMs ? "selesai" : "live";
         setKuisN({ judul: k.judul, st, mulai: k.mulai, sampai: k.aktif_sampai });
       }
+      // pengumuman berjalan kustom (diprioritaskan di atas notif kuis)
+      const { data: pg } = await sb().from("pengaturan").select("v").eq("k", "pengumuman").maybeSingle();
+      const pv = pg?.v as { teks?: string; aktif?: boolean } | undefined;
+      if (pv?.aktif && pv.teks?.trim()) setPengTeks(pv.teks.trim());
       // umkm baru: hanya untuk yang sudah login
       const { data: { user } } = await sb().auth.getUser();
       setLogin(!!user);
@@ -122,13 +127,18 @@ export default function Beranda() {
           <main className="page" style={{ marginTop: 0 }}>
             {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
             {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
-            {pesanKuis && (
+            {pengTeks ? (
+              <div className="kuis-note reveal">
+                <span className="i">📣</span>
+                <span className="mrq"><span className="trk"><span>{pengTeks}</span><span className="dup" aria-hidden="true">{pengTeks}</span></span></span>
+              </div>
+            ) : pesanKuis ? (
               <Link href="/kuis" className="kuis-note reveal">
                 <span className="i">📣</span>
                 <span className="mrq"><span className="trk"><span>{pesanKuis}</span><span className="dup" aria-hidden="true">{pesanKuis}</span></span></span>
                 <span className="go">Ikut ›</span>
               </Link>
-            )}
+            ) : null}
             <section className="tiles" aria-label="Pintasan">
               <Link href="/kuis" className="htile reveal">
                 {kuisN && (kuisN.st === "live"

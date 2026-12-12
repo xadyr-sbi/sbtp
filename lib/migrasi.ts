@@ -728,4 +728,12 @@ $$;
 grant execute on function public.akun_aktif() to authenticated;
 `,
   },
+  {
+    nama: "022_pengumuman_publik",
+    ket: "Pengumuman berjalan: izinkan tamu (belum login) membaca pengaturan 'pengumuman' agar tulisan berjalan tampil di beranda untuk semua",
+    sql: `
+drop policy if exists "baca org" on public.pengaturan;
+create policy "baca org" on public.pengaturan for select to anon, authenticated using (k in ('org','profil','pengumuman') or public.is_pengurus());
+`,
+  },
 ];
