@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
 import { pad } from "@/lib/fmt";
+import { unlockAudio, detak, bpmAt } from "@/lib/detak";
 
 type Kuis = { id: string; judul: string; waktu_soal: number; mulai: string | null; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null };
 type Soal = { id: string; urutan: number; pertanyaan: string; opsi: { t: string; i: number }[] };
@@ -33,6 +34,27 @@ export default function KuisPage() {
   const t0 = useRef(0);
   const lock = useRef(-1);
   const total = (kuis?.waktu_soal || 20) * 1000;
+
+  // musik detak jantung (makin cepat saat waktu menipis, reset tiap soal)
+  const [bisu, setBisu] = useState(false);
+  const beatTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const playing = useRef(false);
+  const totalRef = useRef(total); totalRef.current = total;
+  useEffect(() => { try { setBisu(localStorage.getItem("kuisBisu") === "1"); } catch { /* */ } }, []);
+  function heartLoop() {
+    if (!playing.current) return;
+    const p = (performance.now() - t0.current) / totalRef.current;
+    detak(p);
+    beatTimer.current = setTimeout(heartLoop, (60 / bpmAt(p)) * 1000);
+  }
+  function startHeart() { if (playing.current) return; unlockAudio(); playing.current = true; heartLoop(); }
+  function stopHeart() { playing.current = false; if (beatTimer.current) { clearTimeout(beatTimer.current); beatTimer.current = null; } }
+  useEffect(() => {
+    if (fase === "main" && !bisu) startHeart(); else stopHeart();
+    return () => stopHeart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fase, bisu]);
+  function toggleBisu() { setBisu((b) => { const nv = !b; try { localStorage.setItem("kuisBisu", nv ? "1" : "0"); } catch { /* */ } return nv; }); }
 
   const muat = useCallback(async () => {
     const r = await fetch("/api/kuis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tahap: "main" }) });
@@ -99,7 +121,7 @@ export default function KuisPage() {
     }
   }
 
-  function mulai() { jwbRef.current = []; setIdx(0); setFase("main"); }
+  function mulai() { unlockAudio(); jwbRef.current = []; setIdx(0); setFase("main"); }
 
   const det = Math.max(0, Math.ceil(sisaMs / 1000));
   const C = 301.6, off = C * (1 - Math.max(0, Math.min(1, sisaMs / total)));
@@ -146,7 +168,13 @@ export default function KuisPage() {
 
         {fase === "main" && soal[idx] && (
           <div className="kz-play">
-            <div className="kz-prog"><span className="kz-dim">SOAL {idx + 1}/{soal.length}</span><span style={{ color: "var(--kzyel)" }}>★ {jwbRef.current.length} dijawab</span></div>
+            <div className="kz-prog">
+              <span className="kz-dim">SOAL {idx + 1}/{soal.length}</span>
+              <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ color: "var(--kzyel)" }}>★ {jwbRef.current.length}</span>
+                <button type="button" className="kz-mute" onClick={toggleBisu} aria-label={bisu ? "Nyalakan suara" : "Bisukan suara"}>{bisu ? "🔇" : "🔊"}</button>
+              </span>
+            </div>
             <div className="kz-ring">
               <svg width="112" height="112" viewBox="0 0 112 112">
                 <circle cx="56" cy="56" r="48" fill="none" stroke="#3a1418" strokeWidth="10" />

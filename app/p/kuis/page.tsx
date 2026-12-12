@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import { PBand } from "@/components/ShellPengurus";
 import { Ikon, toast } from "@/components/ui";
 import { sb } from "@/lib/supabase/client";
 import { bacaSoalKuis } from "@/lib/excel";
+import { demoDetak } from "@/lib/detak";
 
 const BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const dtID = (s?: string | null) => {
@@ -28,6 +29,8 @@ export default function HalKuis() {
   // form kuis baru
   const [judul, setJudul] = useState("");
   const [waktu, setWaktu] = useState("20");
+  const demoStop = useRef<null | (() => void)>(null);
+  function cobaSuara() { if (demoStop.current) demoStop.current(); demoStop.current = demoDetak(12); }
   const [mulai, setMulai] = useState("");
   const [sampai, setSampai] = useState("");
   const [h1, setH1] = useState(""); const [h2, setH2] = useState(""); const [h3, setH3] = useState("");
@@ -202,6 +205,12 @@ export default function HalKuis() {
           <div className="fld"><label className="f">Hadiah Juara 2</label><input className="inp" value={h2} onChange={(e) => setH2(e.target.value)} placeholder="cth. Pulsa Rp25.000" /></div>
           <div className="fld"><label className="f">Hadiah Juara 3</label><input className="inp" value={h3} onChange={(e) => setH3(e.target.value)} placeholder="cth. Pulsa Rp15.000" /></div>
           <button className="btn p full" onClick={buatKuis} disabled={sibuk}>Buat & tambah soal</button>
+        </section>
+
+        <section className="card">
+          <h3>Musik kuis (detak jantung)</h3>
+          <p className="hint">Saat anggota mengerjakan soal, terdengar <b>detak jantung</b> yang makin cepat mengikuti hitung mundur tiap soal — otomatis, dan bisa dibisukan anggota. Tekan untuk mencoba suaranya:</p>
+          <button className="btn" onClick={cobaSuara}>🔊 Coba suara detak (12 dtk)</button>
         </section>
 
         <section className="card">
