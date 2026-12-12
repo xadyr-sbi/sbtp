@@ -11,6 +11,15 @@ async function papan(a: Admin, kuisId: string, limit = 20) {
   return data || [];
 }
 
+// peringkat sebenarnya di antara SEMUA peserta (poin desc, selesai_at asc sbg pemecah seri)
+async function hitungRank(a: Admin, kuisId: string, userId: string) {
+  const { data: me } = await a.from("kuis_skor").select("poin,selesai_at").eq("kuis_id", kuisId).eq("user_id", userId).maybeSingle();
+  if (!me) return null;
+  const { count: unggul } = await a.from("kuis_skor").select("id", { count: "exact", head: true }).eq("kuis_id", kuisId).gt("poin", me.poin);
+  const { count: seri } = await a.from("kuis_skor").select("id", { count: "exact", head: true }).eq("kuis_id", kuisId).eq("poin", me.poin).lt("selesai_at", me.selesai_at);
+  return (unggul || 0) + (seri || 0) + 1;
+}
+
 export async function POST(req: Request) {
   try {
     const s = await sbServer();
@@ -43,7 +52,10 @@ export async function POST(req: Request) {
         return NextResponse.json({ kuis: k, belumMulai: true, jumlah: count || 0, peserta, papan: pp, uid: user.id });
       }
       const { data: skor } = await a.from("kuis_skor").select("poin,benar").eq("kuis_id", k.id).eq("user_id", user.id).maybeSingle();
-      if (skor || habis) return NextResponse.json({ kuis: k, sudah: !!skor, skor: skor || null, habis, peserta, papan: pp, uid: user.id });
+      if (skor || habis) {
+        const rank = skor ? await hitungRank(a, k.id, user.id) : null;
+        return NextResponse.json({ kuis: k, sudah: !!skor, skor: skor || null, rank, habis, peserta, papan: pp, uid: user.id });
+      }
       const { data: soal } = await a.from("kuis_soal").select("id,urutan,pertanyaan,opsi").eq("kuis_id", k.id).order("urutan");
       if (!soal || !soal.length) return NextResponse.json({ kuis: k, belumAdaSoal: true, peserta, papan: pp, uid: user.id });
       // acak urutan soal (tiap anggota beda) + acak pilihan jawaban (huruf tak tetap).
@@ -92,10 +104,10 @@ export async function POST(req: Request) {
         if (String(error.code) === "23505") return NextResponse.json({ error: "Anda sudah mengikuti kuis ini." }, { status: 400 });
         throw error;
       }
-      const pp = await papan(a, k.id, 50);
-      const rank = pp.findIndex((x) => x.user_id === user.id) + 1;
+      const pp = await papan(a, k.id, 20);
+      const rank = await hitungRank(a, k.id, user.id);
       const { count: pst } = await a.from("kuis_skor").select("id", { count: "exact", head: true }).eq("kuis_id", k.id);
-      return NextResponse.json({ ok: true, poin, benar, rank: rank || null, peserta: pst || 0, papan: pp.slice(0, 20), uid: user.id });
+      return NextResponse.json({ ok: true, poin, benar, rank, peserta: pst || 0, papan: pp, uid: user.id });
     }
 
     return NextResponse.json({ error: "Permintaan tidak dikenal." }, { status: 400 });

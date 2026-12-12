@@ -66,8 +66,7 @@ export default function KuisPage() {
     if (d.belumMulai) { setFase("belumMulai"); return; }
     if (d.habis) { setFase("berakhir"); return; }
     if (d.sudah) {
-      const rank = (d.papan || []).findIndex((x: Skor) => x.user_id === d.uid) + 1;
-      setHasil({ poin: d.skor?.poin ?? 0, benar: d.skor?.benar ?? 0, rank: rank || null });
+      setHasil({ poin: d.skor?.poin ?? 0, benar: d.skor?.benar ?? 0, rank: d.rank ?? null });
       setFase("hasil");
     } else if (d.belumAdaSoal) { setFase("belum"); }
     else { setSoal(d.soal || []); setFase("intro"); }
@@ -191,7 +190,7 @@ export default function KuisPage() {
             <div className="kz-score">
               <div className="kz-dim" style={{ fontSize: 12 }}>&gt; poin_kamu</div>
               <div className="kz-s">{hasil?.poin ?? 0}</div>
-              <div className="kz-w">{hasil?.benar ?? 0} benar{hasil?.rank ? ` · Peringkat #${hasil.rank}` : ""}</div>
+              <div className="kz-w">{hasil?.benar ?? 0} benar{hasil?.rank ? ` · Peringkat #${hasil.rank}${peserta > 0 ? ` dari ${peserta} peserta` : ""}` : ""}</div>
             </div>
             <Papan papan={papan} uid={uid} peserta={peserta} />
             {adaHadiah && kuis && <p className="kz-sub">🏆 {[kuis.hadiah1 && `1: ${kuis.hadiah1}`, kuis.hadiah2 && `2: ${kuis.hadiah2}`, kuis.hadiah3 && `3: ${kuis.hadiah3}`].filter(Boolean).join(" · ")}</p>}
