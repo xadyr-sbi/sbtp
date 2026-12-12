@@ -54,7 +54,6 @@ export default function Tools() {
                 <span className="alat-ico"><Ikon n={a.ikon} s={28} /></span>
                 <span className="alat-tx">
                   <b>{a.judul}</b>
-                  <span>{a.isi}</span>
                   <span className="alat-tag">{a.tag.map((t) => <i key={t}>{t}</i>)}</span>
                 </span>
                 <Ikon n={a.luar ? "out" : "right"} s={20} />
