@@ -35,15 +35,17 @@ export async function POST(req: Request) {
       const belumMulai = !!(k.mulai && new Date(k.mulai).getTime() > now);
       const habis = !!(k.aktif_sampai && new Date(k.aktif_sampai).getTime() < now);
       const pp = await papan(a, k.id);
+      const { count: pst } = await a.from("kuis_skor").select("id", { count: "exact", head: true }).eq("kuis_id", k.id);
+      const peserta = pst || 0;
       // belum waktunya: kirim jadwal + jumlah soal (tanpa isi soal) untuk hitung mundur
       if (belumMulai) {
         const { count } = await a.from("kuis_soal").select("id", { count: "exact", head: true }).eq("kuis_id", k.id);
-        return NextResponse.json({ kuis: k, belumMulai: true, jumlah: count || 0, papan: pp, uid: user.id });
+        return NextResponse.json({ kuis: k, belumMulai: true, jumlah: count || 0, peserta, papan: pp, uid: user.id });
       }
       const { data: skor } = await a.from("kuis_skor").select("poin,benar").eq("kuis_id", k.id).eq("user_id", user.id).maybeSingle();
-      if (skor || habis) return NextResponse.json({ kuis: k, sudah: !!skor, skor: skor || null, habis, papan: pp, uid: user.id });
+      if (skor || habis) return NextResponse.json({ kuis: k, sudah: !!skor, skor: skor || null, habis, peserta, papan: pp, uid: user.id });
       const { data: soal } = await a.from("kuis_soal").select("id,urutan,pertanyaan,opsi").eq("kuis_id", k.id).order("urutan");
-      if (!soal || !soal.length) return NextResponse.json({ kuis: k, belumAdaSoal: true, papan: pp, uid: user.id });
+      if (!soal || !soal.length) return NextResponse.json({ kuis: k, belumAdaSoal: true, peserta, papan: pp, uid: user.id });
       // acak urutan soal (tiap anggota beda) + acak pilihan jawaban (huruf tak tetap).
       // tiap opsi membawa indeks aslinya (i) untuk penilaian, tanpa membocorkan kunci.
       const kocok = <T,>(arr: T[]) => { const x = [...arr]; for (let n = x.length - 1; n > 0; n--) { const j = Math.floor(Math.random() * (n + 1)); [x[n], x[j]] = [x[j], x[n]]; } return x; };
@@ -51,7 +53,7 @@ export async function POST(req: Request) {
         id: s.id, urutan: s.urutan, pertanyaan: s.pertanyaan,
         opsi: kocok((s.opsi as string[]).map((t, i) => ({ t, i }))),
       }));
-      return NextResponse.json({ kuis: k, soal: out, papan: pp, uid: user.id });
+      return NextResponse.json({ kuis: k, soal: out, peserta, papan: pp, uid: user.id });
     }
 
     // ---------- kirim: hitung skor di server ----------
@@ -92,7 +94,8 @@ export async function POST(req: Request) {
       }
       const pp = await papan(a, k.id, 50);
       const rank = pp.findIndex((x) => x.user_id === user.id) + 1;
-      return NextResponse.json({ ok: true, poin, benar, rank: rank || null, papan: pp.slice(0, 20), uid: user.id });
+      const { count: pst } = await a.from("kuis_skor").select("id", { count: "exact", head: true }).eq("kuis_id", k.id);
+      return NextResponse.json({ ok: true, poin, benar, rank: rank || null, peserta: pst || 0, papan: pp.slice(0, 20), uid: user.id });
     }
 
     return NextResponse.json({ error: "Permintaan tidak dikenal." }, { status: 400 });

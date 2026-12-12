@@ -880,6 +880,7 @@ html.anim .reveal.d3{transition-delay:.21s}
 .kz-lr .rk{color:var(--kzdim);width:26px;text-align:center}.kz-lr .nm{flex:1;color:var(--ink);font-weight:700}.kz-lr .pt{color:var(--kzyel);font-weight:800}
 .kz-lr.me{background:rgba(224,18,48,.1);border-radius:6px;padding-left:6px;margin:0 -6px}.kz-lr.me .nm{color:var(--kzyel)}
 .kz-prog{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:6px}
+.kz-peserta{text-align:center;font-size:13px;font-weight:800;color:var(--kzyel);margin-bottom:8px}
 .kz-ring{position:relative;width:112px;height:112px;margin:4px auto 10px}
 .kz-ring .kz-num{position:absolute;inset:0;display:grid;place-items:center;font-size:38px;font-weight:800;color:var(--kzyel);text-shadow:0 0 14px rgba(245,196,0,.5)}
 .kz-soal{font-size:18px;font-weight:700;line-height:1.3;text-align:center;margin:8px 4px 16px;color:var(--ink)}

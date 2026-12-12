@@ -25,6 +25,7 @@ export default function KuisPage() {
   const [jumlah, setJumlah] = useState(0);
   const [soal, setSoal] = useState<Soal[]>([]);
   const [papan, setPapan] = useState<Skor[]>([]);
+  const [peserta, setPeserta] = useState(0);
   const [uid, setUid] = useState("");
   const [idx, setIdx] = useState(0);
   const [sisaMs, setSisaMs] = useState(0);
@@ -58,7 +59,7 @@ export default function KuisPage() {
     if (r.status === 401) { router.replace("/masuk?ke=/kuis"); return; }
     const d = await r.json();
     setUid(d.uid || "");
-    setPapan(d.papan || []);
+    setPapan(d.papan || []); setPeserta(d.peserta || 0);
     if (d.kosong) { setFase("kosong"); return; }
     setKuis(d.kuis);
     setJumlah(d.jumlah ?? (d.soal?.length || 0));
@@ -110,7 +111,7 @@ export default function KuisPage() {
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Gagal mengirim.");
       setHasil({ poin: d.poin, benar: d.benar, rank: d.rank });
-      setPapan(d.papan || []);
+      setPapan(d.papan || []); setPeserta(d.peserta || 0);
       setFase("hasil");
     } catch {
       setHasil({ poin: 0, benar: 0, rank: null });
@@ -145,7 +146,7 @@ export default function KuisPage() {
             <Jadwal kuis={kuis} jumlah={jumlah} />
             <Hadiah kuis={kuis} />
             <div className="kz-off">🔒 BELUM DIBUKA</div>
-            <Papan papan={papan} uid={uid} />
+            <Papan papan={papan} uid={uid} peserta={peserta} />
           </>
         )}
 
@@ -159,7 +160,7 @@ export default function KuisPage() {
             <p className="kz-sub">Setelah dimulai tidak bisa diulang. Makin cepat &amp; benar = makin besar poin.</p>
             <Jadwal kuis={kuis} ringkas />
             <Hadiah kuis={kuis} />
-            <Papan papan={papan} uid={uid} />
+            <Papan papan={papan} uid={uid} peserta={peserta} />
           </>
         )}
 
@@ -192,7 +193,7 @@ export default function KuisPage() {
               <div className="kz-s">{hasil?.poin ?? 0}</div>
               <div className="kz-w">{hasil?.benar ?? 0} benar{hasil?.rank ? ` · Peringkat #${hasil.rank}` : ""}</div>
             </div>
-            <Papan papan={papan} uid={uid} />
+            <Papan papan={papan} uid={uid} peserta={peserta} />
             {adaHadiah && kuis && <p className="kz-sub">🏆 {[kuis.hadiah1 && `1: ${kuis.hadiah1}`, kuis.hadiah2 && `2: ${kuis.hadiah2}`, kuis.hadiah3 && `3: ${kuis.hadiah3}`].filter(Boolean).join(" · ")}</p>}
             <p className="kz-sub">Kamu sudah mengikuti kuis ini. Nantikan kuis berikutnya!</p>
             <p className="kz-sub"><Link href="/"><b style={{ color: "var(--kzyel)" }}>← Kembali ke beranda</b></Link></p>
@@ -205,7 +206,8 @@ export default function KuisPage() {
             <Kepala kuis={kuis} badge={<span className="kz-badge end">🏁 TELAH BERAKHIR</span>} />
             {papan.length > 0 ? (
               <>
-                <div className="kz-hd" style={{ textAlign: "center", border: 0, padding: 0, marginTop: 18 }}>🏆 JUARA</div>
+                {peserta > 0 && <div className="kz-peserta" style={{ marginTop: 16 }}>👥 {peserta} peserta ikut kuis ini</div>}
+                <div className="kz-hd" style={{ textAlign: "center", border: 0, padding: 0, marginTop: 12 }}>🏆 JUARA</div>
                 <Podium papan={papan} />
                 <Hadiah kuis={kuis} />
                 {papan.length > 3 && <Papan papan={papan.slice(3)} uid={uid} base={3} judul="// peringkat_lengkap.log" />}
@@ -303,11 +305,12 @@ function Podium({ papan }: { papan: Skor[] }) {
   );
 }
 
-function Papan({ papan, uid, base = 0, judul }: { papan: Skor[]; uid: string; base?: number; judul?: string }) {
+function Papan({ papan, uid, base = 0, judul, peserta }: { papan: Skor[]; uid: string; base?: number; judul?: string; peserta?: number }) {
   if (!papan.length) return null;
   const medal = ["🥇", "🥈", "🥉"];
   return (
     <div className="kz-lead">
+      {peserta != null && peserta > 0 && <div className="kz-peserta">👥 {peserta} peserta ikut kuis ini</div>}
       <div className="kz-lh">{judul || "// papan_peringkat.log"}</div>
       {papan.map((x, i) => {
         const r = base + i;
