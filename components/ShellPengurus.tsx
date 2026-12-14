@@ -18,6 +18,7 @@ export const MENU_P: { href: string; label: string; ikon: string; hp?: boolean; 
   { href: "/p/surat", label: "Surat", ikon: "doc" },
   { href: "/p/bacaan", label: "Bacaan & keuangan", ikon: "book" },
   { href: "/p/broadcast", label: "Broadcast WA", ikon: "wa" },
+  { href: "/p/tools", label: "Tools pengurus", ikon: "tools" },
   { href: "/p/pengaturan", label: "Pengaturan", ikon: "gear", grup: "Sistem" },
 ];
 
@@ -52,7 +53,7 @@ export default function ShellPengurus({ email, children }: { email: string; chil
         {MENU_P.filter((m) => m.hp).map((m) => (
           <Link key={m.href} href={m.href} className={on(m.href) ? "on" : ""}><Ikon n={m.ikon} />{m.label.split(" ")[0]}</Link>
         ))}
-        <Link href="/p/lainnya" className={["/p/iuran", "/p/kuis", "/p/berita", "/p/surat", "/p/bacaan", "/p/broadcast", "/p/pengaturan", "/p/lainnya"].some((x) => p.startsWith(x)) ? "on" : ""}><Ikon n="more" />Lainnya</Link>
+        <Link href="/p/lainnya" className={["/p/iuran", "/p/kuis", "/p/berita", "/p/surat", "/p/bacaan", "/p/broadcast", "/p/tools", "/p/pengaturan", "/p/lainnya"].some((x) => p.startsWith(x)) ? "on" : ""}><Ikon n="more" />Lainnya</Link>
       </nav>
     </div>
   );
