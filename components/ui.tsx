@@ -42,6 +42,8 @@ const P: Record<string, React.ReactNode> = {
   tools: <path d="M14.5 6.5a4 4 0 0 0-5.3 5L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.7-5.7a4 4 0 0 0 5-5.3l-2.5 2.5-2.6-.4-.4-2.6z" />,
   copy: <><rect x="9" y="9" width="11" height="11" rx="2.2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>,
   check: <path d="M4 12l5 5L20 6" />,
+  eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  "eye-off": <><path d="M3 3l18 18" /><path d="M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-3.2 4.1M6.2 6.2A18 18 0 0 0 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4.1-.8" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>,
 };
 
 export function Ikon({ n, s = 22, c }: { n: keyof typeof P | string; s?: number; c?: string }) {
@@ -96,6 +98,25 @@ export function TombolSalin({ teks, label }: { teks: string; label?: string }) {
       aria-label={"Salin" + (label ? " " + label : "")} title="Salin">
       <Ikon n={ok ? "check" : "copy"} s={15} />
     </button>
+  );
+}
+
+// ---------- input kata sandi (dengan saklar lihat) ----------
+export function KataSandi(props: {
+  id?: string; name?: string; required?: boolean; autoComplete?: string;
+  placeholder?: string; defaultValue?: string; minLength?: number;
+}) {
+  const { id = "pw", name = "pw", autoComplete = "current-password", ...rest } = props;
+  const [lihat, setLihat] = useState(false);
+  return (
+    <div className="sandi">
+      <input id={id} name={name} type={lihat ? "text" : "password"} autoComplete={autoComplete} {...rest} />
+      <button type="button" className="sandi-mata" onClick={() => setLihat((v) => !v)} tabIndex={-1}
+        aria-label={lihat ? "Sembunyikan kata sandi" : "Lihat kata sandi"} aria-pressed={lihat}
+        title={lihat ? "Sembunyikan kata sandi" : "Lihat kata sandi"}>
+        <Ikon n={lihat ? "eye-off" : "eye"} s={19} />
+      </button>
+    </div>
   );
 }
 

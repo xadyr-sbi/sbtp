@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
+import { KataSandi } from "@/components/ui";
 import { sb } from "@/lib/supabase/client";
 import { emailAnggota } from "@/lib/types";
 import { catatLogin } from "@/lib/lacak";
@@ -69,7 +70,7 @@ export default function Masuk() {
             <label className="f" htmlFor="id">{mode === "anggota" ? "No. Staff (No. ID Card)" : "Email"}</label>
             <input id="id" name="id" key={mode} required type={mode === "anggota" ? "text" : "email"} inputMode={mode === "anggota" ? "numeric" : "email"} autoComplete="username" />
           </div>
-          <div className="fld"><label className="f" htmlFor="pw">Kata sandi</label><input id="pw" name="pw" type="password" required autoComplete="current-password" /></div>
+          <div className="fld"><label className="f" htmlFor="pw">Kata sandi</label><KataSandi id="pw" name="pw" required autoComplete="current-password" /></div>
           <button className="btn p full" disabled={proses}>{proses ? <><span className="spin" />Masuk…</> : "Masuk"}</button>
           {mode === "anggota" && (
             <p className="hint"><b>Belum punya akun?</b> <Link href="/aktivasi"><b>Aktivasi dengan No. Staff + NIK KTP</b></Link>. Lupa kata sandi? <Link href="/lupa"><b>Reset lewat email</b></Link>.</p>
