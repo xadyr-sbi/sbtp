@@ -736,4 +736,13 @@ drop policy if exists "baca org" on public.pengaturan;
 create policy "baca org" on public.pengaturan for select to anon, authenticated using (k in ('org','profil','pengumuman') or public.is_pengurus());
 `,
   },
+  {
+    nama: "023_kuis_nilai_mode",
+    ket: "Kuis Lomba: mode penilaian per-kuis. Kuis lama tetap 'cepat' (poin=benar+kecepatan). Kuis baru default 'benar' (urut jumlah benar dulu, kecepatan jadi pemecah seri)",
+    sql: `
+alter table public.kuis add column if not exists nilai_mode text;
+update public.kuis set nilai_mode = 'cepat' where nilai_mode is null;
+alter table public.kuis alter column nilai_mode set default 'benar';
+`,
+  },
 ];

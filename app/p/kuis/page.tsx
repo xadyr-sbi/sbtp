@@ -15,7 +15,7 @@ const dtID = (s?: string | null) => {
   return `${d.getDate()} ${BLN[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 };
 
-type Kuis = { id: string; judul: string; waktu_soal: number; mulai: string | null; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null; aktif: boolean; dibuat: string; kuis_soal?: { count: number }[]; kuis_skor?: { count: number }[] };
+type Kuis = { id: string; judul: string; waktu_soal: number; mulai: string | null; aktif_sampai: string | null; hadiah1: string | null; hadiah2: string | null; hadiah3: string | null; aktif: boolean; nilai_mode: string | null; dibuat: string; kuis_soal?: { count: number }[]; kuis_skor?: { count: number }[] };
 type Soal = { id: string; urutan: number; pertanyaan: string; opsi: string[]; jawaban: number };
 type Skor = { nama: string; poin: number; benar: number };
 const KEY = ["A", "B", "C", "D"];
@@ -46,9 +46,13 @@ export default function HalKuis() {
 
   async function buka(k: Kuis) {
     setSel(k);
+    let sq = sb().from("kuis_skor").select("nama,poin,benar").eq("kuis_id", k.id);
+    sq = k.nilai_mode === "benar"
+      ? sq.order("benar", { ascending: false }).order("poin", { ascending: false }).order("selesai_at", { ascending: true })
+      : sq.order("poin", { ascending: false }).order("selesai_at", { ascending: true });
     const [a, b] = await Promise.all([
       sb().from("kuis_soal").select("*").eq("kuis_id", k.id).order("urutan"),
-      sb().from("kuis_skor").select("nama,poin,benar").eq("kuis_id", k.id).order("poin", { ascending: false }),
+      sq,
     ]);
     setSoal((a.data as Soal[]) || []);
     setSkor((b.data as Skor[]) || []);
@@ -139,6 +143,7 @@ export default function HalKuis() {
           <section className="card" style={{ marginTop: 12 }}>
             <div className="row-h"><h2>{sel.judul}</h2><span className={"chip " + (sel.aktif ? "ok" : "")}>{sel.aktif ? "AKTIF" : "nonaktif"}</span></div>
             <p className="hint">{sel.waktu_soal}s/soal · {soal.length} soal · {skor.length} peserta</p>
+            <p className="hint">🏅 Peringkat: {sel.nilai_mode === "benar" ? "utamakan jumlah benar (kecepatan pemecah seri)" : "benar + kecepatan (poin tertinggi)"}</p>
             <p className="hint">🟢 Mulai: {dtID(sel.mulai)} &nbsp;·&nbsp; 🔴 Berakhir: {dtID(sel.aktif_sampai)}</p>
             <div className="btns"><button className="btn" onClick={toggleAktif}>{sel.aktif ? "Nonaktifkan" : "Aktifkan"}</button><button className="btn x" onClick={hapusKuis}>Hapus kuis</button></div>
           </section>
