@@ -40,6 +40,8 @@ const P: Record<string, React.ReactNode> = {
   chev: <path d="M6 9l6 6 6-6" />,
   gabung: <><rect x="3" y="4" width="7" height="16" rx="1.5" /><rect x="14" y="4" width="7" height="16" rx="1.5" /><path d="M10 12h4M12 10l2 2-2 2" /></>,
   tools: <path d="M14.5 6.5a4 4 0 0 0-5.3 5L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.7-5.7a4 4 0 0 0 5-5.3l-2.5 2.5-2.6-.4-.4-2.6z" />,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2.2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>,
+  check: <path d="M4 12l5 5L20 6" />,
 };
 
 export function Ikon({ n, s = 22, c }: { n: keyof typeof P | string; s?: number; c?: string }) {
@@ -67,6 +69,34 @@ export function ToastHost() {
     return () => window.removeEventListener("sbtp-toast", h);
   }, []);
   return m ? <div className="toast" role="status">{m}</div> : null;
+}
+
+// ---------- tombol salin ----------
+export function TombolSalin({ teks, label }: { teks: string; label?: string }) {
+  const [ok, setOk] = useState(false);
+  async function salin() {
+    const t = String(teks || "");
+    if (!t) return;
+    try {
+      await navigator.clipboard.writeText(t);
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+      } catch { toast("Gagal menyalin"); return; }
+    }
+    setOk(true);
+    toast((label ? label + " " : "") + "tersalin");
+    setTimeout(() => setOk(false), 1400);
+  }
+  return (
+    <button type="button" className={"salin" + (ok ? " ok" : "")} onClick={salin}
+      aria-label={"Salin" + (label ? " " + label : "")} title="Salin">
+      <Ikon n={ok ? "check" : "copy"} s={15} />
+    </button>
+  );
 }
 
 // ---------- lembar bawah (dialog) ----------

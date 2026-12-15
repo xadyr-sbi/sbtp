@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
-import { Ikon, Sheet, toast } from "@/components/ui";
+import { Ikon, Sheet, toast, TombolSalin } from "@/components/ui";
 import { Kerangka, Memuat } from "@/components/Loading";
 import { sb } from "@/lib/supabase/client";
 import { ambilKaryawan, lupakanKaryawan } from "@/lib/data";
@@ -190,7 +190,15 @@ function Isi() {
               <section key={judul} className={"dl-grup g" + gi}>
                 <h3>{judul}</h3>
                 <dl className="dl">
-                  {isi.map(([x, y]) => <div key={x} className={"kv" + (x === "Alamat" ? " full" : "")}><dt>{x}</dt><dd>{y || "-"}</dd></div>)}
+                  {isi.map(([x, y]) => {
+                    const salin = (x === "NIK KTP" || x === "No. KPJ") && !!y;
+                    return (
+                      <div key={x} className={"kv" + (x === "Alamat" ? " full" : "")}>
+                        <dt>{x}</dt>
+                        <dd className={salin ? "kv-dd" : undefined}>{y || "-"}{salin && <TombolSalin teks={y as string} label={x} />}</dd>
+                      </div>
+                    );
+                  })}
                 </dl>
               </section>
             ))}
