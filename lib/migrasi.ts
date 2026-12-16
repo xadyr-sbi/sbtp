@@ -798,4 +798,11 @@ drop policy if exists "kirim aduan" on public.aduan;
 create policy "kirim aduan" on public.aduan for insert to authenticated with check (ditangani = false);
 `,
   },
+  {
+    nama: "027_kategori_kegiatan_jadi_umum",
+    ket: "Ganti nama kategori berita 'Kegiatan' menjadi 'Umum' pada semua berita lama",
+    sql: `
+update public.berita set kategori = 'Umum' where kategori = 'Kegiatan';
+`,
+  },
 ];

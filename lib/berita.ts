@@ -10,7 +10,7 @@ export type Berita = {
   utama: boolean; terbit: boolean; terbit_at: string | null; dibaca: number; created_at: string; updated_at: string;
 };
 
-export const KAT_BERITA = ["Kegiatan", "Pengumuman"];
+export const KAT_BERITA = ["Umum", "Pengumuman"];
 // Kategori lama yang dihapus — disembunyikan dari chip filter (postingan lama tetap tampil di "Semua").
 export const KAT_DIHAPUS = ["Advokasi", "Upah"];
 
