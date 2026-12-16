@@ -52,27 +52,45 @@ export function petir() {
   o.start(t); o.stop(t + 1.8);
 }
 
-// ===== musik latar (loop ringan) =====
+// ===== musik latar: mars perjuangan (orisinal) =====
 let playing = false;
 let timer: ReturnType<typeof setInterval> | null = null;
 let nextT = 0, step = 0;
-const sd = 60 / 124 / 2; // not kedelapan @124bpm
-const C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880.0;
-const mel = [E5, G5, A5, G5, E5, D5, C5, D5, E5, E5, 0, D5, C5, 0, G5, 0];
-const bassN = [130.81, 110.0, 87.31, 98.0]; // C3 A2 F2 G2
+const bpm = 112, sd = 60 / bpm / 2; // not kedelapan
+const A2 = 110, F2 = 87.31, C3 = 130.81, G2 = 98.0;
+const A4 = 440, B4 = 493.88, C5 = 523.25, D5 = 587.33, E4 = 329.63, F4 = 349.23, G4 = 392.0, D4 = 293.66;
+const mel = [E4, E4, A4, A4, C5, B4, A4, 0, F4, F4, A4, A4, C5, 0, A4, 0, E4, E4, G4, G4, C5, B4, G4, 0, D4, D4, G4, B4, D5, 0, 0, 0];
+const roots = [A2, F2, C3, G2];
 
-function note(freq: number, time: number, dur: number, type: OscillatorType, vol: number) {
+function nada(freq: number, time: number, dur: number, type: OscillatorType, vol: number) {
   const ac = ctx(); const o = ac.createOscillator(); const g = ac.createGain();
   o.type = type; o.frequency.value = freq; o.connect(g); g.connect(out());
-  g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(vol, time + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(vol, time + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
   o.start(time); o.stop(time + dur + 0.02);
+}
+function kick(t: number) {
+  const ac = ctx(); const o = ac.createOscillator(); const g = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  o.connect(g); g.connect(out());
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o.start(t); o.stop(t + 0.18);
+}
+function snare(t: number) {
+  const ac = ctx(); const s = ac.createBufferSource(); s.buffer = noise(0.14);
+  const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1400;
+  const g = ac.createGain(); s.connect(hp); hp.connect(g); g.connect(out());
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+  s.start(t); s.stop(t + 0.15);
 }
 function sched() {
   const ac = ctx();
-  while (nextT < ac.currentTime + 0.12) {
-    const m = mel[step % 16];
-    if (m) note(m, nextT, sd * 0.9, "triangle", 0.2);
-    if (step % 4 === 0) note(bassN[(Math.floor(step / 4)) % 4], nextT, sd * 3.6, "triangle", 0.15);
+  while (nextT < ac.currentTime + 0.14) {
+    const s = step % 32;
+    const m = mel[s];
+    if (m) nada(m, nextT, sd * 0.92, "square", 0.17);
+    const bar = Math.floor(s / 8);
+    if (s % 4 === 0) { nada(roots[bar], nextT, sd * 1.8, "triangle", 0.22); kick(nextT); }
+    if (s % 4 === 2) snare(nextT);
     nextT += sd; step++;
   }
 }
@@ -80,7 +98,7 @@ export function mulaiMusik() {
   const ac = ctx();
   if (ac.state === "suspended") ac.resume();
   if (playing) return;
-  playing = true; step = 0; nextT = ac.currentTime + 0.05;
+  playing = true; step = 0; nextT = ac.currentTime + 0.06;
   timer = setInterval(sched, 25);
 }
 export function stopMusik() {
