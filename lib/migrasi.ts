@@ -892,4 +892,48 @@ grant execute on function public.reaksi_ringkas(uuid, text) to anon, authenticat
 grant execute on function public.komentar_kirim(uuid, text) to authenticated;
 `,
   },
+  {
+    nama: "029_ketik_skor",
+    ket: "Tes Ketik: tabel rekor KPM tertinggi tiap anggota untuk papan peringkat (nama + kpm + akurasi)",
+    sql: `
+create table if not exists public.ketik_skor (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique,
+  no_staff text,
+  nama text not null default 'Anggota',
+  kpm int not null default 0,
+  akurasi int not null default 0,
+  diperbarui timestamptz not null default now()
+);
+alter table public.ketik_skor enable row level security;
+drop policy if exists "baca ketik_skor" on public.ketik_skor;
+create policy "baca ketik_skor" on public.ketik_skor for select to authenticated using (true);
+revoke insert, update, delete on public.ketik_skor from anon, authenticated;
+
+-- Simpan rekor KPM tertinggi anggota (nama diambil dari data asli)
+create or replace function public.ketik_simpan(p_kpm int, p_akurasi int)
+returns void language plpgsql security definer set search_path = public as $FUNC$
+declare v_uid uuid := auth.uid(); v_ns text; v_nama text; v_kn text; v_lama int;
+begin
+  if v_uid is null then raise exception 'harus login'; end if;
+  if p_kpm < 0 or p_kpm > 500 or p_akurasi < 0 or p_akurasi > 100 then
+    raise exception 'nilai tidak valid';
+  end if;
+  select nama, no_staff into v_nama, v_ns from pengguna where user_id = v_uid;
+  v_nama := coalesce(nullif(btrim(v_nama), ''), 'Anggota');
+  if v_ns is not null then
+    select nama into v_kn from karyawan where no_staff = v_ns;
+    if v_kn is not null and btrim(v_kn) <> '' then v_nama := v_kn; end if;
+  end if;
+  select kpm into v_lama from ketik_skor where user_id = v_uid;
+  if v_lama is null or p_kpm > v_lama then
+    insert into ketik_skor (user_id, no_staff, nama, kpm, akurasi, diperbarui)
+      values (v_uid, v_ns, v_nama, p_kpm, p_akurasi, now())
+      on conflict (user_id) do update set kpm = excluded.kpm, akurasi = excluded.akurasi,
+        nama = excluded.nama, no_staff = excluded.no_staff, diperbarui = now();
+  end if;
+end $FUNC$;
+grant execute on function public.ketik_simpan(int, int) to authenticated;
+`,
+  },
 ];

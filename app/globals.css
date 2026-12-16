@@ -414,6 +414,35 @@ html{scroll-behavior:smooth}
 .khapus{margin-left:auto;background:none;border:none;color:var(--mut);font-size:15px;cursor:pointer;padding:2px 4px;line-height:1}
 .khapus:hover{color:var(--red2)}
 .kt{font-size:14.5px;line-height:1.5;color:var(--ink);margin-top:2px;white-space:pre-wrap;overflow-wrap:break-word}
+/* Hub permainan */
+.gamehub{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.gcard{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none}
+.gcard .ge{font-size:30px;flex:none;line-height:1}
+.gcard .gci{min-width:0}
+.gcard .gci b{display:block;font-size:16px}
+.gcard .gci span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.gcard .garrow{margin-left:auto;color:var(--mut);font-size:24px;flex:none}
+/* Tes ketik */
+.ketikteks{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font:500 19px/1.75 Archivo,system-ui,sans-serif;letter-spacing:.3px;margin-bottom:12px;user-select:none}
+.ketikteks .kc{color:var(--mut)}
+.ketikteks .kc.ok{color:var(--ok)}
+.ketikteks .kc.sl{color:#fff;background:var(--red);border-radius:3px}
+.ketikteks .kc.cur{color:var(--ink);border-bottom:2px solid var(--red2)}
+.ketikinput{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font:400 17px/1.5 Archivo,system-ui,sans-serif;resize:none}
+.ketikinput:focus{border-color:var(--red2);outline:none}
+.ketikinput:disabled{opacity:.6}
+.ketikhasil{display:flex;gap:10px;margin:14px 0}
+.kh-angka{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center}
+.kh-angka b{display:block;font-size:26px;color:var(--red2);line-height:1.1}
+.kh-angka span{font-size:12px;color:var(--mut)}
+.ketikaksi{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.papan{margin-top:24px}
+.papan h2{font-size:16px;margin-bottom:10px}
+.prow{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.prank{width:24px;text-align:center;font-weight:800;color:var(--mut);flex:none}
+.pnama{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkpm{font-size:13px;color:var(--mut);flex:none}
+.pkpm b{color:var(--ink)}
 .artikel h2{font-size:20px;font-weight:800;margin:22px 0 10px}
 .artikel blockquote{margin:18px 0;padding:10px 16px;border-left:4px solid var(--red);background:var(--soft);font-style:italic;border-radius:0 12px 12px 0}
 .artikel figure{margin:18px -16px}
