@@ -10,7 +10,6 @@ export const metadata: Metadata = {
   title: "SBTP-FSBI PT. Global Way Indonesia",
   description: "Serikat Buruh Tingkat Perusahaan – Federasi Serikat Buruh Independen (SBTP-FSBI) PT. Global Way Indonesia, Madiun. Berita, informasi, dan layanan anggota serikat.",
   keywords: ["SBTP", "FSBI", "FSBI Madiun", "SBTP-FSBI", "serikat buruh Madiun", "serikat pekerja Madiun", "PT Global Way Indonesia"],
-  icons: { icon: "/logo.png", apple: "/logo.png" },
   appleWebApp: { capable: true, title: "SBTP-FSBI", statusBarStyle: "default" },
   robots: { index: true, follow: true },
   alternates: { canonical: "https://fsbimadiun.or.id" },
