@@ -745,4 +745,21 @@ update public.kuis set nilai_mode = 'cepat' where nilai_mode is null;
 alter table public.kuis alter column nilai_mode set default 'benar';
 `,
   },
+  {
+    nama: "024_game_skor",
+    ket: "Game Blok: tabel skor tertinggi tiap anggota untuk papan peringkat antar anggota (nama pemain + skor)",
+    sql: `
+create table if not exists public.game_skor (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique,
+  no_staff text,
+  nama text not null default 'Anggota',
+  skor int not null default 0,
+  diperbarui timestamptz not null default now()
+);
+alter table public.game_skor enable row level security;
+drop policy if exists "baca game_skor" on public.game_skor;
+create policy "baca game_skor" on public.game_skor for select to authenticated using (true);
+`,
+  },
 ];
