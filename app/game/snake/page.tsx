@@ -98,8 +98,8 @@ export default function SnakePage() {
   tickRef.current = () => {
     dir.current = dirNext.current;
     const h = ular.current[0];
-    const nx = h.x + dir.current.x, ny = h.y + dir.current.y;
-    if (nx < 0 || ny < 0 || nx >= N || ny >= N) return gameOver();
+    // tembus dinding: keluar satu sisi, muncul di sisi seberang
+    const nx = (h.x + dir.current.x + N) % N, ny = (h.y + dir.current.y + N) % N;
     const kena = nx === makan.current.x && ny === makan.current.y;
     const badan = kena ? ular.current : ular.current.slice(0, -1);
     if (badan.some((s) => s.x === nx && s.y === ny)) return gameOver();
@@ -189,7 +189,7 @@ export default function SnakePage() {
               <div className="gbox"><span className="k">Rekormu</span><b>{rekor ?? 0}</b></div>
             </div>
             <div className="snakewrap">
-              <canvas ref={cvRef} className="snakecv" style={{ width: "100%", maxWidth: PX, aspectRatio: "1", touchAction: "none" }}
+              <canvas ref={cvRef} className="snakecv" style={{ width: "min(80vw, 300px)", height: "min(80vw, 300px)", touchAction: "none" }}
                 onTouchStart={tStart} onTouchEnd={tEnd} />
               {!main && (
                 <button className="snakeplay" onClick={mulai}>
