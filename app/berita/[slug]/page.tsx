@@ -5,13 +5,13 @@ import { Band, NavPublik } from "@/components/Publik";
 import IsiBerita from "@/components/IsiBerita";
 import { BarisBerita } from "@/components/KartuBerita";
 import { HitungBaca, Bagikan } from "@/components/AksiBerita";
-import { sbPublik } from "@/lib/supabase/publik";
+import { sbServer } from "@/lib/supabase/server";
 import { menitBaca, ringkasDari, waktuLengkap, type Berita } from "@/lib/berita";
 
 export const dynamic = "force-dynamic";
 
 async function ambil(slug: string) {
-  const { data } = await sbPublik().from("berita").select("*").eq("slug", slug).eq("terbit", true).maybeSingle();
+  const { data } = await (await sbServer()).from("berita").select("*").eq("slug", slug).eq("terbit", true).maybeSingle();
   return data as Berita | null;
 }
 
@@ -31,7 +31,7 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const b = await ambil(slug);
   if (!b) notFound();
-  const { data: lain } = await sbPublik().from("berita").select("id,slug,judul,kategori,foto,terbit_at").eq("terbit", true).neq("id", b.id).order("terbit_at", { ascending: false }).limit(4);
+  const { data: lain } = await (await sbServer()).from("berita").select("id,slug,judul,kategori,foto,terbit_at").eq("terbit", true).neq("id", b.id).order("terbit_at", { ascending: false }).limit(4);
 
   return (
     <>

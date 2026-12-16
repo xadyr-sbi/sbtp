@@ -762,4 +762,32 @@ drop policy if exists "baca game_skor" on public.game_skor;
 create policy "baca game_skor" on public.game_skor for select to authenticated using (true);
 `,
   },
+  {
+    nama: "025_berita_pengumuman_anggota",
+    ket: "Berita kategori 'Pengumuman' hanya untuk anggota yang login. Tamu (belum login) tidak bisa membacanya sama sekali (aman di server, tidak bocor ke Google)",
+    sql: `
+alter table public.berita enable row level security;
+
+-- anggota login boleh baca berita terbit (termasuk Pengumuman); pengurus baca semua termasuk draf
+drop policy if exists "berita baca login" on public.berita;
+create policy "berita baca login" on public.berita for select to authenticated
+  using (terbit = true or public.is_pengurus());
+
+-- tamu (anon) boleh baca berita terbit (jaga-jaga bila belum ada kebijakan anon)
+drop policy if exists "berita baca anon" on public.berita;
+create policy "berita baca anon" on public.berita for select to anon
+  using (terbit = true);
+
+-- pengurus tetap bisa mengelola berita (jaga-jaga bila RLS sebelumnya mati)
+drop policy if exists "berita kelola pengurus" on public.berita;
+create policy "berita kelola pengurus" on public.berita for all to authenticated
+  using (public.is_pengurus()) with check (public.is_pengurus());
+
+-- KUNCI: tamu (anon) tidak pernah bisa membaca kategori 'Pengumuman'
+drop policy if exists "pengumuman khusus anggota" on public.berita;
+create policy "pengumuman khusus anggota" on public.berita
+  as restrictive for select to anon
+  using (kategori is distinct from 'Pengumuman');
+`,
+  },
 ];
