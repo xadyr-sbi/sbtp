@@ -121,7 +121,7 @@ export function pdfLembur(o: {
     "Dasar: UU No. 27 Tahun 2026 Pasal 115–116; tarif sama dengan PP No. 35 Tahun 2021 Pasal 31–32. Tanggal merah sesuai SKB 3 Menteri.",
     "Ini perkiraan. Cocokkan dengan slip gaji; bila ada selisih, sampaikan ke pengurus SBTP-FSBI.",
   ]);
-  kaki(doc, "sbtp.vercel.app/tools/lembur");
+  kaki(doc, "fsbimadiun.or.id/tools/lembur");
   return doc;
 }
 
@@ -148,7 +148,7 @@ export function pdfPesangon(o: {
     "PHK sejak 28 Oktober 2026 memakai UU No. 27 Tahun 2026; sebelum tanggal itu memakai PP No. 35 Tahun 2021. Pajak penghasilan tidak dihitung.",
     "Alat bantu ini bukan nasihat hukum. Untuk kasus nyata, hubungi pengurus SBTP-FSBI.",
   ]);
-  kaki(doc, "sbtp.vercel.app/tools/pesangon");
+  kaki(doc, "fsbimadiun.or.id/tools/pesangon");
   return doc;
 }
 
@@ -204,7 +204,7 @@ export function pdfDaftarKeluhan(org: Org, dari: string, sampai: string, L: Kelu
     }
     yy += 2.6;
   }
-  kaki(doc, "sbtp.vercel.app");
+  kaki(doc, "fsbimadiun.or.id");
   return doc;
 }
 

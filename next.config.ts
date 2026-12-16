@@ -34,6 +34,15 @@ const HEADER_AMAN = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // Alihkan alamat lama sbtp.vercel.app ke domain resmi, agar alamat & link berbagi selalu fsbimadiun.or.id
+    return [{
+      source: "/:path*",
+      has: [{ type: "host", value: "sbtp.vercel.app" }],
+      destination: "https://fsbimadiun.or.id/:path*",
+      permanent: true,
+    }];
+  },
   async rewrites() {
     // Proxy ke Supabase: domain supabase.co diblokir sebagian provider di Indonesia
     return [{ source: "/sb/:path*", destination: `${SB.replace(/\/+$/, "")}/:path*` }];
