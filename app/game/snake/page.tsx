@@ -27,6 +27,7 @@ export default function SnakePage() {
   const dirNext = useRef<P>({ x: 1, y: 0 });
   const makan = useRef<P>({ x: 10, y: 7 });
   const jenisMakan = useRef<"normal" | "fsbi">("normal");
+  const makanFsbi = useRef<P[]>([]);
   const timer = useRef<number | null>(null);
   const speed = useRef(160);
   const skorRef = useRef(0);
@@ -50,17 +51,19 @@ export default function SnakePage() {
       ctx.beginPath(); ctx.moveTo(0, i * CELL); ctx.lineTo(PX, i * CELL); ctx.stroke();
     }
     // makanan
-    const m = makan.current;
     if (jenisMakan.current === "fsbi") {
-      const p = 2;
-      ctx.fillStyle = v("--red", "#c8102e");
-      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(m.x * CELL + p, m.y * CELL + p, CELL - 2 * p, CELL - 2 * p, 4); ctx.fill(); }
-      else ctx.fillRect(m.x * CELL + p, m.y * CELL + p, CELL - 2 * p, CELL - 2 * p);
-      ctx.fillStyle = v("--yel", "#f5c400");
-      ctx.font = "800 " + Math.round(CELL * 0.72) + "px Archivo, system-ui, sans-serif";
+      const huruf = ["F", "S", "B", "I"]; const p = 2;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("F", m.x * CELL + CELL / 2, m.y * CELL + CELL / 2 + 1);
+      makanFsbi.current.forEach((c, i) => {
+        ctx.fillStyle = v("--red", "#c8102e");
+        if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(c.x * CELL + p, c.y * CELL + p, CELL - 2 * p, CELL - 2 * p, 4); ctx.fill(); }
+        else ctx.fillRect(c.x * CELL + p, c.y * CELL + p, CELL - 2 * p, CELL - 2 * p);
+        ctx.fillStyle = v("--yel", "#f5c400");
+        ctx.font = "800 " + Math.round(CELL * 0.62) + "px Archivo, system-ui, sans-serif";
+        ctx.fillText(huruf[i], c.x * CELL + CELL / 2, c.y * CELL + CELL / 2 + 1);
+      });
     } else {
+      const m = makan.current;
       ctx.fillStyle = v("--yel", "#f5c400");
       ctx.beginPath(); ctx.arc(m.x * CELL + CELL / 2, m.y * CELL + CELL / 2, CELL * 0.32, 0, Math.PI * 2); ctx.fill();
     }
@@ -77,12 +80,21 @@ export default function SnakePage() {
   }, []);
 
   const taruhMakan = useCallback((snake: P[]) => {
+    const kosong = (c: P) => !snake.some((s) => s.x === c.x && s.y === c.y);
+    // Sesekali FSBI: 4 petak berjajar (F S B I), muncul saat ular sudah panjang
+    if (snake.length >= 6 && Math.random() < 0.2) {
+      for (let coba = 0; coba < 40; coba++) {
+        const y = Math.floor(Math.random() * N);
+        const x = Math.floor(Math.random() * (N - 3));
+        const run = [0, 1, 2, 3].map((i) => ({ x: x + i, y }));
+        if (run.every(kosong)) { makanFsbi.current = run; jenisMakan.current = "fsbi"; return; }
+      }
+    }
+    // Makanan normal
     let p: P;
     do { p = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; }
-    while (snake.some((s) => s.x === p.x && s.y === p.y));
-    makan.current = p;
-    // Kotak FSBI muncul sesekali saat ular sudah cukup panjang -> dimakan = memendek
-    jenisMakan.current = snake.length >= 6 && Math.random() < 0.2 ? "fsbi" : "normal";
+    while (!kosong(p));
+    makan.current = p; makanFsbi.current = []; jenisMakan.current = "normal";
   }, []);
 
   const simpan = useCallback(async (nilai: number) => {
@@ -114,7 +126,9 @@ export default function SnakePage() {
     const h = ular.current[0];
     // tembus dinding: keluar satu sisi, muncul di sisi seberang
     const nx = (h.x + dir.current.x + N) % N, ny = (h.y + dir.current.y + N) % N;
-    const kena = nx === makan.current.x && ny === makan.current.y;
+    const kena = jenisMakan.current === "fsbi"
+      ? makanFsbi.current.some((c) => c.x === nx && c.y === ny)
+      : nx === makan.current.x && ny === makan.current.y;
     const badan = kena ? ular.current : ular.current.slice(0, -1);
     if (badan.some((s) => s.x === nx && s.y === ny)) return gameOver();
     let baru = [{ x: nx, y: ny }, ...ular.current];
@@ -224,7 +238,7 @@ export default function SnakePage() {
               <button className="dbtn down" onClick={() => arah(0, 1)} aria-label="Bawah">▼</button>
             </div>
             <p className="kempty" style={{ textAlign: "center" }}>Geser layar, pakai tombol panah, atau keyboard (↑↓←→ / WASD).</p>
-            <p className="kempty" style={{ textAlign: "center", marginTop: 0 }}>Kotak <b style={{ color: "var(--red2)" }}>F</b> (FSBI) → ular memendek 4 petak + bonus.</p>
+            <p className="kempty" style={{ textAlign: "center", marginTop: 0 }}>Petak <b style={{ color: "var(--red2)" }}>FSBI</b> (4 kotak) → dimakan: ular memendek 4 petak + bonus.</p>
 
             <Link href="/game" className="btn full" style={{ marginTop: 6 }}>‹ Permainan lain</Link>
 
