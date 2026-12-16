@@ -6,11 +6,24 @@ import RevealInit from "@/components/RevealInit";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://fsbimadiun.or.id"),
   title: "SBTP-FSBI PT. Global Way Indonesia",
-  description: "Dashboard Serikat Buruh Tingkat Perusahaan – Federasi Serikat Buruh Independen",
+  description: "Serikat Buruh Tingkat Perusahaan – Federasi Serikat Buruh Independen (SBTP-FSBI) PT. Global Way Indonesia, Madiun. Berita, informasi, dan layanan anggota serikat.",
+  keywords: ["SBTP", "FSBI", "FSBI Madiun", "SBTP-FSBI", "serikat buruh Madiun", "serikat pekerja Madiun", "PT Global Way Indonesia"],
   icons: { icon: "/logo.png", apple: "/logo.png" },
   appleWebApp: { capable: true, title: "SBTP-FSBI", statusBarStyle: "default" },
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
+  alternates: { canonical: "https://fsbimadiun.or.id" },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "https://fsbimadiun.or.id",
+    siteName: "SBTP-FSBI Madiun",
+    title: "SBTP-FSBI PT. Global Way Indonesia",
+    description: "Serikat Buruh Tingkat Perusahaan – Federasi Serikat Buruh Independen, PT. Global Way Indonesia, Madiun.",
+    images: [{ url: "/logo.png", width: 300, height: 300, alt: "Logo SBTP-FSBI" }],
+  },
+  twitter: { card: "summary", title: "SBTP-FSBI PT. Global Way Indonesia", description: "Serikat Buruh Tingkat Perusahaan – FSBI, PT. Global Way Indonesia, Madiun.", images: ["/logo.png"] },
 };
 export const viewport: Viewport = { themeColor: "#c8102e", width: "device-width", initialScale: 1 };
 
