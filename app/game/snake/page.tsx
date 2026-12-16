@@ -26,6 +26,7 @@ export default function SnakePage() {
   const dir = useRef<P>({ x: 1, y: 0 });
   const dirNext = useRef<P>({ x: 1, y: 0 });
   const makan = useRef<P>({ x: 10, y: 7 });
+  const jenisMakan = useRef<"normal" | "fsbi">("normal");
   const timer = useRef<number | null>(null);
   const speed = useRef(160);
   const skorRef = useRef(0);
@@ -50,8 +51,19 @@ export default function SnakePage() {
     }
     // makanan
     const m = makan.current;
-    ctx.fillStyle = v("--yel", "#f5c400");
-    ctx.beginPath(); ctx.arc(m.x * CELL + CELL / 2, m.y * CELL + CELL / 2, CELL * 0.32, 0, Math.PI * 2); ctx.fill();
+    if (jenisMakan.current === "fsbi") {
+      const p = 2;
+      ctx.fillStyle = v("--red", "#c8102e");
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(m.x * CELL + p, m.y * CELL + p, CELL - 2 * p, CELL - 2 * p, 4); ctx.fill(); }
+      else ctx.fillRect(m.x * CELL + p, m.y * CELL + p, CELL - 2 * p, CELL - 2 * p);
+      ctx.fillStyle = v("--yel", "#f5c400");
+      ctx.font = "800 " + Math.round(CELL * 0.72) + "px Archivo, system-ui, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("F", m.x * CELL + CELL / 2, m.y * CELL + CELL / 2 + 1);
+    } else {
+      ctx.fillStyle = v("--yel", "#f5c400");
+      ctx.beginPath(); ctx.arc(m.x * CELL + CELL / 2, m.y * CELL + CELL / 2, CELL * 0.32, 0, Math.PI * 2); ctx.fill();
+    }
     // ular
     const body = v("--red", "#c8102e"); const head = v("--red2", "#ff5d74");
     ular.current.forEach((s, i) => {
@@ -69,6 +81,8 @@ export default function SnakePage() {
     do { p = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; }
     while (snake.some((s) => s.x === p.x && s.y === p.y));
     makan.current = p;
+    // Kotak FSBI muncul sesekali saat ular sudah cukup panjang -> dimakan = memendek
+    jenisMakan.current = snake.length >= 6 && Math.random() < 0.2 ? "fsbi" : "normal";
   }, []);
 
   const simpan = useCallback(async (nilai: number) => {
@@ -103,11 +117,16 @@ export default function SnakePage() {
     const kena = nx === makan.current.x && ny === makan.current.y;
     const badan = kena ? ular.current : ular.current.slice(0, -1);
     if (badan.some((s) => s.x === nx && s.y === ny)) return gameOver();
-    const baru = [{ x: nx, y: ny }, ...ular.current];
+    let baru = [{ x: nx, y: ny }, ...ular.current];
     if (kena) {
-      skorRef.current += 10; setSkor(skorRef.current);
+      if (jenisMakan.current === "fsbi") {
+        skorRef.current += 20; setSkor(skorRef.current);              // bonus + ular memendek 4 petak
+        baru = baru.slice(0, Math.max(3, ular.current.length - 4));
+      } else {
+        skorRef.current += 10; setSkor(skorRef.current);              // normal: tumbuh + makin cepat
+        if (speed.current > 80) { speed.current -= 4; jalankan(); }
+      }
       taruhMakan(baru);
-      if (speed.current > 80) { speed.current -= 4; jalankan(); }
     } else { baru.pop(); }
     ular.current = baru;
     gambar();
@@ -205,6 +224,7 @@ export default function SnakePage() {
               <button className="dbtn down" onClick={() => arah(0, 1)} aria-label="Bawah">▼</button>
             </div>
             <p className="kempty" style={{ textAlign: "center" }}>Geser layar, pakai tombol panah, atau keyboard (↑↓←→ / WASD).</p>
+            <p className="kempty" style={{ textAlign: "center", marginTop: 0 }}>Kotak <b style={{ color: "var(--red2)" }}>F</b> (FSBI) → ular memendek 4 petak + bonus.</p>
 
             <Link href="/game" className="btn full" style={{ marginTop: 6 }}>‹ Permainan lain</Link>
 
