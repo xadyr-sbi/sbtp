@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Band, NavPublik } from "@/components/Publik";
 import { sb } from "@/lib/supabase/client";
 
-const N = 15;        // kotak per sisi
+const N = 20;        // kotak per sisi (makin banyak = petak makin kecil, ruang gerak lebih luas)
 const PX = 360;      // ukuran logis kanvas
 const CELL = PX / N;
 
@@ -114,7 +114,7 @@ export default function SnakePage() {
   };
 
   const mulai = useCallback(() => {
-    ular.current = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }];
+    ular.current = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }];
     dir.current = { x: 1, y: 0 }; dirNext.current = { x: 1, y: 0 };
     speed.current = 160; skorRef.current = 0; setSkor(0);
     taruhMakan(ular.current);
@@ -189,7 +189,7 @@ export default function SnakePage() {
               <div className="gbox"><span className="k">Rekormu</span><b>{rekor ?? 0}</b></div>
             </div>
             <div className="snakewrap">
-              <canvas ref={cvRef} className="snakecv" style={{ width: "min(80vw, 300px)", height: "min(80vw, 300px)", touchAction: "none" }}
+              <canvas ref={cvRef} className="snakecv" style={{ width: "min(92vw, 360px)", height: "min(92vw, 360px)", touchAction: "none" }}
                 onTouchStart={tStart} onTouchEnd={tEnd} />
               {!main && (
                 <button className="snakeplay" onClick={mulai}>
