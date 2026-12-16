@@ -443,6 +443,19 @@ html{scroll-behavior:smooth}
 .pnama{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pkpm{font-size:13px;color:var(--mut);flex:none}
 .pkpm b{color:var(--ink)}
+/* Snake */
+.snakestat{display:flex;gap:10px;margin-bottom:4px}
+.snakestat .gbox{flex:1}
+.snakewrap{position:relative;display:flex;justify-content:center;margin:10px 0}
+.snakecv{display:block;border:1px solid var(--line);border-radius:12px;background:var(--sand)}
+.snakeplay{position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;padding:12px 22px;background:var(--red);color:#fff;border:none;border-radius:999px;font:800 16px/1 Archivo,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:6px;justify-content:center;margin:16px auto 6px}
+.dbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;user-select:none}
+.dbtn:active{background:var(--soft);border-color:var(--red2);color:var(--red2)}
+.dbtn.up{grid-column:2;grid-row:1}
+.dbtn.left{grid-column:1;grid-row:2}
+.dbtn.right{grid-column:3;grid-row:2}
+.dbtn.down{grid-column:2;grid-row:3}
 .artikel h2{font-size:20px;font-weight:800;margin:22px 0 10px}
 .artikel blockquote{margin:18px 0;padding:10px 16px;border-left:4px solid var(--red);background:var(--soft);font-style:italic;border-radius:0 12px 12px 0}
 .artikel figure{margin:18px -16px}

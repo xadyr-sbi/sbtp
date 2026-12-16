@@ -936,4 +936,44 @@ end $FUNC$;
 grant execute on function public.ketik_simpan(int, int) to authenticated;
 `,
   },
+  {
+    nama: "030_snake_skor",
+    ket: "Game Snake: tabel rekor skor tertinggi tiap anggota untuk papan peringkat",
+    sql: `
+create table if not exists public.snake_skor (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique,
+  no_staff text,
+  nama text not null default 'Anggota',
+  skor int not null default 0,
+  diperbarui timestamptz not null default now()
+);
+alter table public.snake_skor enable row level security;
+drop policy if exists "baca snake_skor" on public.snake_skor;
+create policy "baca snake_skor" on public.snake_skor for select to authenticated using (true);
+revoke insert, update, delete on public.snake_skor from anon, authenticated;
+
+create or replace function public.snake_simpan(p_skor int)
+returns void language plpgsql security definer set search_path = public as $FUNC$
+declare v_uid uuid := auth.uid(); v_ns text; v_nama text; v_kn text; v_lama int;
+begin
+  if v_uid is null then raise exception 'harus login'; end if;
+  if p_skor < 0 or p_skor > 1000000 then raise exception 'nilai tidak valid'; end if;
+  select nama, no_staff into v_nama, v_ns from pengguna where user_id = v_uid;
+  v_nama := coalesce(nullif(btrim(v_nama), ''), 'Anggota');
+  if v_ns is not null then
+    select nama into v_kn from karyawan where no_staff = v_ns;
+    if v_kn is not null and btrim(v_kn) <> '' then v_nama := v_kn; end if;
+  end if;
+  select skor into v_lama from snake_skor where user_id = v_uid;
+  if v_lama is null or p_skor > v_lama then
+    insert into snake_skor (user_id, no_staff, nama, skor, diperbarui)
+      values (v_uid, v_ns, v_nama, p_skor, now())
+      on conflict (user_id) do update set skor = excluded.skor,
+        nama = excluded.nama, no_staff = excluded.no_staff, diperbarui = now();
+  end if;
+end $FUNC$;
+grant execute on function public.snake_simpan(int) to authenticated;
+`,
+  },
 ];

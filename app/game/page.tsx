@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Permainan — SBTP-FSBI" };
 const GAMES = [
   { href: "/game/blok", emoji: "🧩", nama: "Game Blok", ket: "Susun balok, hancurkan baris, kejar rekor. Ada balok FSBI penghancur ganda." },
   { href: "/game/ketik", emoji: "⌨️", nama: "Tes Ketik 10 Jari", ket: "Uji kecepatan & ketepatan mengetik. Lihat KPM-mu dan adu cepat di papan peringkat." },
+  { href: "/game/snake", emoji: "🐍", nama: "Snake", ket: "Game ular klasik. Makan sebanyak mungkin tanpa menabrak dinding atau badan sendiri." },
 ];
 
 export default function PermainanHub() {
