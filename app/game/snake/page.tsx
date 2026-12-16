@@ -189,7 +189,7 @@ export default function SnakePage() {
               <div className="gbox"><span className="k">Rekormu</span><b>{rekor ?? 0}</b></div>
             </div>
             <div className="snakewrap">
-              <canvas ref={cvRef} className="snakecv" style={{ width: "min(92vw, 360px)", height: "min(92vw, 360px)", touchAction: "none" }}
+              <canvas ref={cvRef} width={PX} height={PX} className="snakecv" style={{ width: "min(92vw, 360px)", height: "min(92vw, 360px)", touchAction: "none" }}
                 onTouchStart={tStart} onTouchEnd={tEnd} />
               {!main && (
                 <button className="snakeplay" onClick={mulai}>

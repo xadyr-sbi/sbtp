@@ -446,7 +446,7 @@ html{scroll-behavior:smooth}
 /* Snake */
 .snakestat{display:flex;gap:10px;margin-bottom:4px}
 .snakestat .gbox{flex:1}
-.snakewrap{position:relative;display:flex;justify-content:center;margin:10px 0}
+.snakewrap{position:relative;display:flex;justify-content:center;align-items:center;margin:10px 0}
 .snakecv{display:block;border:1px solid var(--line);border-radius:12px;background:var(--sand)}
 .snakeplay{position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;padding:12px 22px;background:var(--red);color:#fff;border:none;border-radius:999px;font:800 16px/1 Archivo,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .dpad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:6px;justify-content:center;margin:16px auto 6px}
