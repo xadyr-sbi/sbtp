@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
+import { sb } from "@/lib/supabase/client";
 
 // ====== tipe & logika murni ======
 type Cell = number; // 0 kosong, 1..5 warna
@@ -67,10 +68,12 @@ const dims = (p: Piece) => {
 
 // ====== komponen ======
 export default function GamePage() {
+  const router = useRouter();
   const [grid, setGrid] = useState<Cell[]>(kosongPapan);
   const [tray, setTray] = useState<(Piece | null)[]>([null, null, null]);
   const [skor, setSkor] = useState(0);
   const [over, setOver] = useState(false);
+  const [tutup, setTutup] = useState(false);
   const [mulai, setMulai] = useState(false);
 
   const [rekor, setRekor] = useState(0);
@@ -101,12 +104,18 @@ export default function GamePage() {
       setPapan(d.papan || []); setUid(d.uid || "");
     } catch { /* abaikan */ }
   }, []);
-  useEffect(() => { muatPapan(); }, [muatPapan]);
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await sb().auth.getUser();
+      if (!user) { router.replace("/masuk?ke=/game"); return; } // wajib login
+      muatPapan();
+    })();
+  }, [muatPapan, router]);
 
   function mulaiMain() {
     setGrid(kosongPapan());
     setTray(set3());
-    setSkor(0); setOver(false); setRekorBaru(false); setMulai(true);
+    setSkor(0); setOver(false); setTutup(false); setRekorBaru(false); setMulai(true);
   }
 
   async function selesai(skorAkhir: number) {
@@ -222,7 +231,7 @@ export default function GamePage() {
           <div className="gbox rek"><span className="k">Rekor</span><b>{rekor.toLocaleString("id-ID")}</b></div>
         </div>
 
-        <div className={"gboard-wrap" + (over ? " off" : "")}>
+        <div className={"gboard-wrap" + (over && !tutup ? " off" : "")}>
           <div className="gboard" ref={boardRef}>
             {grid.map((v, i) => {
               const on = v !== 0;
@@ -236,19 +245,25 @@ export default function GamePage() {
               <button className="btn p" onClick={mulaiMain}>Mulai Main</button>
             </div>
           )}
-          {over && (
+          {over && !tutup && (
             <div className="goverlay">
               <div className="gend">
+                <button className="gclose" onClick={() => setTutup(true)} aria-label="Berhenti main, lihat skor">✕</button>
                 <div className="t">Permainan selesai</div>
                 <div className="s">Skor: <b>{skor.toLocaleString("id-ID")}</b></div>
                 {rekorBaru && <div className="rb">🎉 Rekor baru!</div>}
-                {uid ? (rank && <div className="rk">Peringkat #{rank} dari {pemain} pemain</div>)
-                  : <div className="rk"><Link href="/masuk">Masuk</Link> dulu untuk menyimpan skor &amp; masuk papan peringkat.</div>}
+                {rank && <div className="rk">Peringkat #{rank} dari {pemain} pemain</div>}
                 <button className="btn p" onClick={mulaiMain}>Main lagi</button>
               </div>
             </div>
           )}
         </div>
+
+        {over && tutup && (
+          <div className="gtray" style={{ justifyContent: "center" }}>
+            <button className="btn p" onClick={mulaiMain}>Main lagi</button>
+          </div>
+        )}
 
         {mulai && !over && (
           <div className="gtray">

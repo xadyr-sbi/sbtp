@@ -140,7 +140,7 @@ export default function Beranda() {
               </Link>
             ) : null}
             <section className="tiles" aria-label="Pintasan">
-              <Link href="/kuis" className="htile reveal">
+              <Link href={login ? "/kuis" : "/masuk?ke=/kuis"} className="htile reveal">
                 {kuisN && (kuisN.st === "live"
                   ? <span className="tile-badge txt live"><span className="d" />LIVE</span>
                   : kuisN.st === "soon"
@@ -148,7 +148,7 @@ export default function Beranda() {
                     : <span className="tile-badge txt selesai">SELESAI</span>)}
                 <span className="ic"><Ikon n="kuis" s={20} /></span><b>Kuis Lomba</b><span>Adu cepat, kumpul poin</span>
               </Link>
-              <Link href="/game" className="htile reveal d1"><span className="ic"><Ikon n="game" s={20} /></span><b>Game Blok</b><span>Asah otak, kejar rekor</span></Link>
+              <Link href={login ? "/game" : "/masuk?ke=/game"} className="htile reveal d1"><span className="ic"><Ikon n="game" s={20} /></span><b>Game Blok</b><span>Asah otak, kejar rekor</span></Link>
               <Link href="/tools" className="htile reveal d2"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
               <Link href="/tools/hukum" className="htile reveal d2"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
               <Link href="/umkm" className="htile reveal d3">{umkmBaru > 0 && <span className="tile-badge">{umkmBaru > 99 ? "99+" : umkmBaru}</span>}<span className="ic"><Ikon n="umkm" s={20} /></span><b>UMKM</b><span>Lapak jualan anggota</span></Link>
