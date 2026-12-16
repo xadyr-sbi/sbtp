@@ -790,4 +790,12 @@ create policy "pengumuman khusus anggota" on public.berita
   using (kategori is distinct from 'Pengumuman');
 `,
   },
+  {
+    nama: "026_aduan_wajib_login",
+    ket: "Form pengaduan: tutup celah kirim tanpa login. Form di web sudah wajib login, jadi fungsi tidak berubah; hanya menghalangi pengiriman spam langsung dari luar oleh robot.",
+    sql: `
+drop policy if exists "kirim aduan" on public.aduan;
+create policy "kirim aduan" on public.aduan for insert to authenticated with check (ditangani = false);
+`,
+  },
 ];
