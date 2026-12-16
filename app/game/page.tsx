@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
 import { sb } from "@/lib/supabase/client";
+import { mulaiMusik, stopMusik, petir } from "@/lib/gameAudio";
 
 // ====== tipe & logika murni ======
 type Cell = number; // 0 kosong, 1..5 warna
@@ -75,6 +76,8 @@ export default function GamePage() {
   const [over, setOver] = useState(false);
   const [tutup, setTutup] = useState(false);
   const [mulai, setMulai] = useState(false);
+  const [retak, setRetak] = useState<Set<number>>(new Set());
+  const busyRef = useRef(false);
 
   const [rekor, setRekor] = useState(0);
   const [rank, setRank] = useState<number | null>(null);
@@ -112,14 +115,20 @@ export default function GamePage() {
     })();
   }, [muatPapan, router]);
 
+  // hentikan musik saat keluar halaman
+  useEffect(() => () => stopMusik(), []);
+
   function mulaiMain() {
     setGrid(kosongPapan());
     setTray(set3());
+    setRetak(new Set()); busyRef.current = false;
     setSkor(0); setOver(false); setTutup(false); setRekorBaru(false); setMulai(true);
+    mulaiMusik();
   }
 
   async function selesai(skorAkhir: number) {
     setOver(true);
+    stopMusik();
     if (!uid) return; // belum login → tidak disimpan
     try {
       const r = await fetch("/api/game", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tahap: "skor", skor: skorAkhir }) });
@@ -132,40 +141,54 @@ export default function GamePage() {
 
   // tempatkan balok ke papan di (R,C)
   function taruh(p: Piece, i: number, R: number, C: number) {
+    const sisa = tray.slice();
+    sisa[i] = null;
+    const trayBaru = sisa.some(Boolean) ? sisa : set3();
+
+    if (p.fsbi) {
+      // taruh blok FSBI
+      const g0 = grid.slice();
+      for (const [dr, dc] of p.cells) g0[idx(R + dr, C + dc)] = p.warna;
+      // sel yang akan hancur: 2 baris + 2 kolom yang ditempati
+      const baris = new Set<number>(), kolom = new Set<number>();
+      for (const [dr, dc] of p.cells) { baris.add(R + dr); kolom.add(C + dc); }
+      const blast = new Set<number>();
+      baris.forEach((r) => { for (let c = 0; c < N; c++) blast.add(idx(r, c)); });
+      kolom.forEach((c) => { for (let r = 0; r < N; r++) blast.add(idx(r, c)); });
+
+      // tampilkan FSBI + retakan, bunyikan petir, lalu pecah setelah jeda
+      setGrid(g0); setTray(trayBaru); setRetak(blast); busyRef.current = true;
+      try { petir(); } catch { /* audio tak siap */ }
+
+      window.setTimeout(() => {
+        const g1 = g0.slice();
+        blast.forEach((k) => { g1[k] = 0; });
+        const skorBaru = skor + p.cells.length + 300;
+        setGrid(g1); setRetak(new Set()); setSkor(skorBaru);
+        if (skorBaru > rekor) { setRekor(skorBaru); setRekorBaru(true); }
+        busyRef.current = false;
+        const hidup = trayBaru.filter(Boolean) as Piece[];
+        if (!hidup.some((pp) => adaRuang(g1, pp))) selesai(skorBaru);
+      }, 430);
+      return;
+    }
+
+    // balok biasa: cek baris & kolom penuh
     const g = grid.slice();
     for (const [dr, dc] of p.cells) g[idx(R + dr, C + dc)] = p.warna;
     let tambah = p.cells.length;
-
-    if (p.fsbi) {
-      // pecah ganda: 2 baris + 2 kolom yang ditempati
-      const baris = new Set<number>(), kolom = new Set<number>();
-      for (const [dr, dc] of p.cells) { baris.add(R + dr); kolom.add(C + dc); }
-      baris.forEach((r) => { for (let c = 0; c < N; c++) g[idx(r, c)] = 0; });
-      kolom.forEach((c) => { for (let r = 0; r < N; r++) g[idx(r, c)] = 0; });
-      tambah += 300; // bonus besar
-    } else {
-      // cek baris & kolom penuh
-      const barisPenuh: number[] = [], kolomPenuh: number[] = [];
-      for (let r = 0; r < N; r++) { let full = true; for (let c = 0; c < N; c++) if (g[idx(r, c)] === 0) { full = false; break; } if (full) barisPenuh.push(r); }
-      for (let c = 0; c < N; c++) { let full = true; for (let r = 0; r < N; r++) if (g[idx(r, c)] === 0) { full = false; break; } if (full) kolomPenuh.push(c); }
-      const L = barisPenuh.length + kolomPenuh.length;
-      barisPenuh.forEach((r) => { for (let c = 0; c < N; c++) g[idx(r, c)] = 0; });
-      kolomPenuh.forEach((c) => { for (let r = 0; r < N; r++) g[idx(r, c)] = 0; });
-      if (L > 0) tambah += L * 100 + (L > 1 ? (L - 1) * 50 : 0);
-    }
-
-    const sisa = tray.slice();
-    sisa[i] = null;
-    const adaSisa = sisa.some(Boolean);
-    const trayBaru = adaSisa ? sisa : set3();
+    const barisPenuh: number[] = [], kolomPenuh: number[] = [];
+    for (let r = 0; r < N; r++) { let full = true; for (let c = 0; c < N; c++) if (g[idx(r, c)] === 0) { full = false; break; } if (full) barisPenuh.push(r); }
+    for (let c = 0; c < N; c++) { let full = true; for (let r = 0; r < N; r++) if (g[idx(r, c)] === 0) { full = false; break; } if (full) kolomPenuh.push(c); }
+    const L = barisPenuh.length + kolomPenuh.length;
+    barisPenuh.forEach((r) => { for (let c = 0; c < N; c++) g[idx(r, c)] = 0; });
+    kolomPenuh.forEach((c) => { for (let r = 0; r < N; r++) g[idx(r, c)] = 0; });
+    if (L > 0) tambah += L * 100 + (L > 1 ? (L - 1) * 50 : 0);
 
     const skorBaru = skor + tambah;
-    setGrid(g);
-    setTray(trayBaru);
-    setSkor(skorBaru);
+    setGrid(g); setTray(trayBaru); setSkor(skorBaru);
     if (skorBaru > rekor) { setRekor(skorBaru); setRekorBaru(true); }
 
-    // cek game over: tak ada balok tersisa yang muat
     const hidup = trayBaru.filter(Boolean) as Piece[];
     if (!hidup.some((pp) => adaRuang(g, pp))) selesai(skorBaru);
   }
@@ -204,7 +227,7 @@ export default function GamePage() {
   }, [onMove]);
 
   function mulaiSeret(e: React.PointerEvent, p: Piece, i: number) {
-    if (over) return;
+    if (over || busyRef.current) return;
     const b = boardRef.current?.getBoundingClientRect();
     if (b) cellRef.current = b.width / N;
     setDrag({ p, i, x: e.clientX, y: e.clientY });
@@ -232,11 +255,11 @@ export default function GamePage() {
         </div>
 
         <div className={"gboard-wrap" + (over && !tutup ? " off" : "")}>
-          <div className="gboard" ref={boardRef}>
+          <div className={"gboard" + (retak.size ? " shake" : "")} ref={boardRef}>
             {grid.map((v, i) => {
               const on = v !== 0;
               const pv = prev.has(i);
-              const cls = "gc" + (on ? ` c${v}` : "") + (pv ? (hover?.ok ? " pv ok" : " pv no") : "");
+              const cls = "gc" + (on ? ` c${v}` : "") + (pv ? (hover?.ok ? " pv ok" : " pv no") : "") + (retak.has(i) ? " retak" : "");
               return <div key={i} className={cls} />;
             })}
           </div>
