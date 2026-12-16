@@ -805,4 +805,91 @@ create policy "kirim aduan" on public.aduan for insert to authenticated with che
 update public.berita set kategori = 'Umum' where kategori = 'Kegiatan';
 `,
   },
+  {
+    nama: "028_berita_reaksi_komentar",
+    ket: "Suka/Tidak suka (umum, 1 per perangkat) + komentar (anggota login menulis, publik membaca, pemilik/pengurus menghapus) di akhir berita",
+    sql: `
+-- Tabel reaksi suka/tidak suka (publik, satu per perangkat lewat token)
+create table if not exists public.berita_reaksi (
+  id uuid primary key default gen_random_uuid(),
+  berita_id uuid not null references public.berita(id) on delete cascade,
+  token text not null,
+  nilai smallint not null check (nilai in (-1, 1)),
+  user_id uuid,
+  dibuat timestamptz not null default now(),
+  unique (berita_id, token)
+);
+create index if not exists idx_reaksi_berita on public.berita_reaksi(berita_id);
+alter table public.berita_reaksi enable row level security;
+revoke all on public.berita_reaksi from anon, authenticated;
+
+-- Tabel komentar (anggota menulis, semua membaca, pemilik/pengurus menghapus)
+create table if not exists public.berita_komentar (
+  id uuid primary key default gen_random_uuid(),
+  berita_id uuid not null references public.berita(id) on delete cascade,
+  user_id uuid not null,
+  nama text not null default 'Anggota',
+  isi text not null,
+  dibuat timestamptz not null default now()
+);
+create index if not exists idx_komentar_berita on public.berita_komentar(berita_id);
+alter table public.berita_komentar enable row level security;
+drop policy if exists "komentar baca" on public.berita_komentar;
+create policy "komentar baca" on public.berita_komentar for select to anon, authenticated using (true);
+drop policy if exists "komentar hapus" on public.berita_komentar;
+create policy "komentar hapus" on public.berita_komentar for delete to authenticated
+  using (user_id = auth.uid() or public.is_pengurus());
+
+-- Fungsi: atur reaksi perangkat ini (nilai 1=suka, -1=tidak, selain itu=batal)
+create or replace function public.reaksi_set(p_berita uuid, p_token text, p_nilai integer)
+returns void language plpgsql security definer set search_path = public as $FUNC$
+begin
+  if p_token is null or length(p_token) < 8 or length(p_token) > 80 then
+    raise exception 'token tidak valid';
+  end if;
+  if p_nilai not in (-1, 1) then
+    delete from berita_reaksi where berita_id = p_berita and token = p_token;
+    return;
+  end if;
+  insert into berita_reaksi (berita_id, token, nilai, user_id)
+    values (p_berita, p_token, p_nilai::smallint, auth.uid())
+    on conflict (berita_id, token) do update set nilai = excluded.nilai, user_id = excluded.user_id, dibuat = now();
+end $FUNC$;
+
+-- Fungsi: ringkasan reaksi (jumlah suka, tidak, dan nilai perangkat ini)
+create or replace function public.reaksi_ringkas(p_berita uuid, p_token text)
+returns table(suka bigint, tidak bigint, saya integer)
+language sql stable security definer set search_path = public as $FUNC$
+  select
+    count(*) filter (where nilai = 1),
+    count(*) filter (where nilai = -1),
+    coalesce((select nilai from berita_reaksi where berita_id = p_berita and token = p_token limit 1), 0)::integer
+  from berita_reaksi where berita_id = p_berita;
+$FUNC$;
+
+-- Fungsi: kirim komentar (hanya anggota login; nama diambil dari data asli)
+create or replace function public.komentar_kirim(p_berita uuid, p_isi text)
+returns uuid language plpgsql security definer set search_path = public as $FUNC$
+declare v_uid uuid := auth.uid(); v_ns text; v_nama text; v_kn text; v_id uuid;
+begin
+  if v_uid is null then raise exception 'harus login'; end if;
+  if length(btrim(coalesce(p_isi, ''))) < 1 or length(p_isi) > 2000 then
+    raise exception 'komentar tidak valid';
+  end if;
+  select nama, no_staff into v_nama, v_ns from pengguna where user_id = v_uid;
+  v_nama := coalesce(nullif(btrim(v_nama), ''), 'Anggota');
+  if v_ns is not null then
+    select nama into v_kn from karyawan where no_staff = v_ns;
+    if v_kn is not null and btrim(v_kn) <> '' then v_nama := v_kn; end if;
+  end if;
+  insert into berita_komentar (berita_id, user_id, nama, isi)
+    values (p_berita, v_uid, v_nama, btrim(p_isi)) returning id into v_id;
+  return v_id;
+end $FUNC$;
+
+grant execute on function public.reaksi_set(uuid, text, integer) to anon, authenticated;
+grant execute on function public.reaksi_ringkas(uuid, text) to anon, authenticated;
+grant execute on function public.komentar_kirim(uuid, text) to authenticated;
+`,
+  },
 ];

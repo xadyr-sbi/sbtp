@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Band, NavPublik } from "@/components/Publik";
 import IsiBerita from "@/components/IsiBerita";
+import BeritaInteraksi from "@/components/BeritaInteraksi";
 import { BarisBerita } from "@/components/KartuBerita";
 import { HitungBaca, Bagikan } from "@/components/AksiBerita";
 import { sbServer } from "@/lib/supabase/server";
@@ -54,6 +55,7 @@ export default async function DetailBerita({ params }: { params: Promise<{ slug:
           )}
           <IsiBerita isi={b.isi} />
           <Bagikan judul={b.judul} slug={b.slug} />
+          <BeritaInteraksi beritaId={b.id} ke={"/berita/" + b.slug} />
         </article>
         {lain && lain.length > 0 && (
           <section className="card" style={{ gap: 0 }}>
