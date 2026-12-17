@@ -7,14 +7,38 @@ import { Document, Packer, Paragraph, HeadingLevel, Table, TableRow, TableCell, 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-
 /* eslint-disable @typescript-eslint/no-explicit-any */
-async function gemini(gambar: string, mime: string, prompt: string): Promise<any> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("NO_KEY");
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`;
-  const r = await fetch(url, {
+let modelCache: string | null = null;
+
+// Pilih model yang tersedia untuk kunci ini (otomatis, agar tak tergantung nama model yang berubah).
+async function pilihModel(key: string): Promise<string> {
+  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL;
+  if (modelCache) return modelCache;
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+  if (!r.ok) throw new Error("GEMINI_" + r.status + ": list");
+  const j = await r.json();
+  const nama = (m: any) => String(m?.name || "").replace(/^models\//, "");
+  const skor = (n: string) => {
+    let s = 0;
+    if (/flash/.test(n)) s += 100;
+    if (/lite/.test(n)) s -= 30;
+    if (/latest/.test(n)) s += 8;
+    if (/(thinking|preview|exp|-8b)/.test(n)) s -= 20;
+    if (/(embedding|imagen|image-generation|-tts|aqa|audio|veo)/.test(n)) s -= 1000;
+    const v = n.match(/gemini-(\d+(?:\.\d+)?)/); if (v) s += parseFloat(v[1]) * 4;
+    return s;
+  };
+  const urut = (j?.models || [])
+    .filter((m: any) => (m?.supportedGenerationMethods || []).includes("generateContent"))
+    .map(nama).filter(Boolean)
+    .sort((a: string, b: string) => skor(b) - skor(a));
+  if (!urut.length) throw new Error("GEMINI_404: tidak ada model");
+  modelCache = urut[0];
+  return modelCache;
+}
+
+async function panggil(key: string, model: string, gambar: string, mime: string, prompt: string): Promise<Response> {
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -22,6 +46,18 @@ async function gemini(gambar: string, mime: string, prompt: string): Promise<any
       generationConfig: { responseMimeType: "application/json", temperature: 0 },
     }),
   });
+}
+
+async function gemini(gambar: string, mime: string, prompt: string): Promise<any> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new Error("NO_KEY");
+  let model = await pilihModel(key);
+  let r = await panggil(key, model, gambar, mime, prompt);
+  if (r.status === 404 && !process.env.GEMINI_MODEL) {
+    modelCache = null;                 // cache basi -> pilih ulang sekali
+    model = await pilihModel(key);
+    r = await panggil(key, model, gambar, mime, prompt);
+  }
   if (!r.ok) throw new Error("GEMINI_" + r.status + ": " + (await r.text()).slice(0, 200));
   const j = await r.json();
   const teks: string = (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p?.text).filter(Boolean).join("");
