@@ -3,6 +3,7 @@ import { PBand } from "@/components/ShellPengurus";
 import { Ikon } from "@/components/ui";
 
 const ALAT = [
+  { href: "/p/tools/foto-dokumen", ikon: "doc", judul: "Foto jadi Excel / Word", tag: ["Foto tabel/daftar → Excel", "Foto dokumen → Word (tabel dirapikan)", "Dibantu AI"] },
   { href: "/p/tools/gabung-excel", ikon: "gabung", judul: "Gabung data Excel", tag: ["Perbarui data lama dari data baru", "Data lama tetap aman"] },
 ];
 
