@@ -34,7 +34,7 @@ async function pilihModel(key: string): Promise<string> {
     .sort((a: string, b: string) => skor(b) - skor(a));
   if (!urut.length) throw new Error("GEMINI_404: tidak ada model");
   modelCache = urut[0];
-  return modelCache;
+  return urut[0];
 }
 
 async function panggil(key: string, model: string, gambar: string, mime: string, prompt: string): Promise<Response> {
