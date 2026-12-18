@@ -83,6 +83,14 @@ export default function PasFoto() {
       const mask = res.confidenceMasks[0];
       const mw = mask.width, mh = mask.height;
       const arr = mask.getAsFloat32Array();
+      // Betulkan bila mask terbalik: tengah-bawah biasanya ORANG, sudut biasanya LATAR.
+      {
+        let cs = 0, cn = 0, ks = 0, kn = 0;
+        for (let y = (mh * 0.45) | 0; y < (mh * 0.85 | 0); y++) for (let x = (mw * 0.4) | 0; x < (mw * 0.6 | 0); x++) { cs += arr[y * mw + x]; cn++; }
+        const bw = (mw * 0.12) | 0, bh = (mh * 0.12) | 0;
+        for (const [ox, oy] of [[0, 0], [mw - bw, 0], [0, mh - bh], [mw - bw, mh - bh]]) for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { ks += arr[(oy + y) * mw + (ox + x)]; kn++; }
+        if (cs / Math.max(1, cn) < ks / Math.max(1, kn)) for (let i = 0; i < arr.length; i++) arr[i] = 1 - arr[i];
+      }
       // mask -> grayscale kecil
       const mc = document.createElement("canvas"); mc.width = mw; mc.height = mh;
       const mctx = mc.getContext("2d")!; const mid = mctx.createImageData(mw, mh);
