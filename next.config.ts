@@ -6,11 +6,11 @@ const SB_ASAL = (() => { try { return new URL(SB).origin; } catch { return ""; }
 // Kebijakan keamanan konten: hanya memuat skrip/gaya/koneksi dari situs sendiri (+ Supabase).
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
-  `connect-src 'self' data: blob: ${SB_ASAL}`.trim(),
+  `connect-src 'self' data: blob: https://cdn.jsdelivr.net https://storage.googleapis.com ${SB_ASAL}`.trim(),
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "frame-src 'self' blob:",

@@ -30,6 +30,11 @@ const ALAT: { href: string; ikon: string; judul: string; isi: string; tag: strin
     tag: ["Mode scan dokumen", "Kirim PDF ke WA"],
   },
   {
+    href: "/tools/pas-foto", ikon: "user", judul: "Pas Foto",
+    isi: "Ganti background foto jadi merah, biru, atau putih — lalu unduh ukuran 3×4 dan 4×6 siap cetak. Background dihapus otomatis.",
+    tag: ["Ukuran 3×4 & 4×6", "Diproses di HP, privat"],
+  },
+  {
     href: "/tools/pesangon", ikon: "calc", judul: "Hitung pesangon PHK",
     isi: "Perkiraan uang pesangon, penghargaan masa kerja, penggantian hak, dan uang pisah sesuai alasan PHK.",
     tag: ["UU 27/2026 & PP 35/2021", "Pekerja kontrak juga"],
