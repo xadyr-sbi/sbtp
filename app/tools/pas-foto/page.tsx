@@ -1,59 +1,175 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as PtrEvent } from "react";
 import { Band, NavPublik } from "@/components/Publik";
+import {
+  WARNA, UKURAN, TF0, lukis, zoomAbout, dariMask, siapkanHalus, buatPersona,
+  type BBox, type Dasar, type Halus, type KodeUkuran, type TF,
+} from "./olah";
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+const PV_H = 440; // tinggi pratinjau di layar (px)
 
-const WARNA = [
-  { id: "merah", nama: "Merah", hex: "#D11A2A" },
-  { id: "merah-t", nama: "Merah terang", hex: "#F5333B" },
-  { id: "merah-g", nama: "Merah tua", hex: "#9E1420" },
-  { id: "biru", nama: "Biru", hex: "#1E5FBF" },
-  { id: "biru-t", nama: "Biru terang", hex: "#3B82F6" },
-  { id: "biru-g", nama: "Biru tua", hex: "#0A3A8B" },
-  { id: "putih", nama: "Putih", hex: "#FFFFFF" },
-];
-
-type BBox = { minX: number; minY: number; maxX: number; maxY: number };
+const jepit = (v: number) => Math.max(-1, Math.min(1, v));
 
 export default function PasFoto() {
   const [status, setStatus] = useState<"idle" | "proses" | "siap" | "error">("idle");
   const [pesan, setPesan] = useState("");
   const [warna, setWarna] = useState(WARNA[0]);
-  const [zoom, setZoom] = useState(1);
-  const [geser, setGeser] = useState(0);
+  const [ukuran, setUkuran] = useState<KodeUkuran>("3x4");
+  const [terang, setTerang] = useState(0);
+  const [kontras, setKontras] = useState(0);
+  const [halus, setHalus] = useState(0);
   const [adaFoto, setAdaFoto] = useState(false);
 
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const cutRef = useRef<HTMLCanvasElement | null>(null);
+  const cvRef = useRef<HTMLCanvasElement | null>(null);
+  const dasarRef = useRef<Dasar | null>(null);
+  const hlRef = useRef<Halus | null>(null);
+  const personaRef = useRef<HTMLCanvasElement | null>(null);
   const bboxRef = useRef<BBox | null>(null);
   const segRef = useRef<unknown>(null);
-  const prev34 = useRef<HTMLCanvasElement | null>(null);
-  const prev46 = useRef<HTMLCanvasElement | null>(null);
+  const tfRef = useRef<TF>({ ...TF0 });
+  const ptrs = useRef(new Map<number, { x: number; y: number }>());
+  const jarak = useRef(0);
+  const lastTap = useRef(0);
+  const statusRef = useRef(status);
+  const renderRef = useRef<() => void>(() => {});
+  statusRef.current = status;
 
+  const u = UKURAN[ukuran];
+
+  /* ---------- pilih foto ---------- */
   function pilih(f: File) {
-    setStatus("idle"); setPesan("");
+    setPesan("");
     const img = new Image();
-    img.onload = () => { imgRef.current = img; setAdaFoto(true); cutRef.current = null; bboxRef.current = null; gambarAsli(); };
+    img.onload = () => {
+      URL.revokeObjectURL(img.src);
+      imgRef.current = img;
+      dasarRef.current = null; hlRef.current = null; personaRef.current = null; bboxRef.current = null;
+      tfRef.current = { ...TF0 };
+      setTerang(0); setKontras(0); setHalus(0); setStatus("idle"); setAdaFoto(true);
+    };
     img.onerror = () => setPesan("Gagal membaca foto.");
     img.src = URL.createObjectURL(f);
   }
 
-  // tampilkan foto asli (sebelum diproses) di preview
-  function gambarAsli() {
+  /* ---------- menggambar pratinjau ---------- */
+  function gambarAsli(ctx: CanvasRenderingContext2D, W: number, H: number) {
+    ctx.fillStyle = "#e9e4e0"; ctx.fillRect(0, 0, W, H);
     const img = imgRef.current; if (!img) return;
-    for (const [c, W, H] of [[prev34.current, 270, 360], [prev46.current, 240, 360]] as [HTMLCanvasElement | null, number, number][]) {
-      if (!c) continue; c.width = W; c.height = H;
-      const ctx = c.getContext("2d"); if (!ctx) continue;
-      ctx.fillStyle = "#e9e4e0"; ctx.fillRect(0, 0, W, H);
-      const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
-      const w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx.globalAlpha = 0.5; ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); ctx.globalAlpha = 1;
+    const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    ctx.globalAlpha = 0.5;
+    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    ctx.globalAlpha = 1;
+  }
+
+  function render() {
+    const c = cvRef.current; if (!c) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const Wi = Math.round(((PV_H * u.cmW) / u.cmH) * dpr), Hi = Math.round(PV_H * dpr);
+    if (c.width !== Wi) c.width = Wi;
+    if (c.height !== Hi) c.height = Hi;
+    const ctx = c.getContext("2d"); if (!ctx) return;
+    if (status === "siap") lukis(ctx, Wi, Hi, warna.hex, personaRef.current, bboxRef.current, tfRef.current);
+    else gambarAsli(ctx, Wi, Hi);
+  }
+  renderRef.current = render;
+
+  /* ---------- terang, kontras & haluskan (hanya orangnya) ---------- */
+  function bangunPersona() {
+    const d = dasarRef.current; if (!d) return;
+    if (halus > 0 && !hlRef.current) hlRef.current = siapkanHalus(d);
+    const data = buatPersona(d, hlRef.current, kontras, halus, terang);
+    let P = personaRef.current;
+    if (!P || P.width !== d.w || P.height !== d.h) {
+      P = document.createElement("canvas"); P.width = d.w; P.height = d.h; personaRef.current = P;
+    }
+    P.getContext("2d")!.putImageData(data, 0, 0);
+  }
+
+  // 1) bangun ulang gambar orang bila terang/kontras/haluskan berubah
+  useEffect(() => {
+    if (status === "siap") bangunPersona();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, terang, kontras, halus]);
+
+  // 2) gambar ulang pratinjau
+  useEffect(() => {
+    render();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, warna, ukuran, terang, kontras, halus, adaFoto]);
+
+  // roda mouse = perbesar/perkecil (harus listener asli agar bisa preventDefault)
+  useEffect(() => {
+    const c = cvRef.current; if (!c) return;
+    const onWheel = (e: WheelEvent) => {
+      if (statusRef.current !== "siap") return;
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      zoomAbout(tfRef.current, e.deltaY < 0 ? 1.08 : 1 / 1.08, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      renderRef.current();
+    };
+    c.addEventListener("wheel", onWheel, { passive: false });
+    return () => c.removeEventListener("wheel", onWheel);
+  }, [adaFoto]);
+
+  /* ---------- geser & cubit langsung di foto ---------- */
+  function pDown(e: PtrEvent<HTMLCanvasElement>) {
+    if (status !== "siap") return;
+    const m = ptrs.current;
+    jarak.current = m.size === 0 ? 0 : 9999;
+    m.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function pMove(e: PtrEvent<HTMLCanvasElement>) {
+    const m = ptrs.current;
+    const p = m.get(e.pointerId); if (!p) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const tf = tfRef.current;
+    if (m.size === 1) {
+      const mx = e.clientX - p.x, my = e.clientY - p.y;
+      jarak.current += Math.abs(mx) + Math.abs(my);
+      tf.x = jepit(tf.x + mx / r.width);
+      tf.y = jepit(tf.y + my / r.height);
+    } else if (m.size === 2) {
+      const ids = Array.from(m.keys());
+      const lain = m.get(ids[0] === e.pointerId ? ids[1] : ids[0]);
+      if (lain) {
+        const d0 = Math.hypot(p.x - lain.x, p.y - lain.y);
+        const d1 = Math.hypot(e.clientX - lain.x, e.clientY - lain.y);
+        if (d0 > 0 && d1 > 0) {
+          zoomAbout(tf, d1 / d0, ((e.clientX + lain.x) / 2 - r.left) / r.width, ((e.clientY + lain.y) / 2 - r.top) / r.height);
+        }
+      }
+    }
+    m.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    render();
+  }
+
+  function pUp(e: PtrEvent<HTMLCanvasElement>) {
+    const m = ptrs.current;
+    if (!m.has(e.pointerId)) return;
+    const sendiri = m.size === 1;
+    m.delete(e.pointerId);
+    if (sendiri && jarak.current < 8) {
+      const now = Date.now();
+      if (now - lastTap.current < 320) { // ketuk dua kali = posisi awal
+        tfRef.current = { ...TF0 };
+        lastTap.current = 0;
+        render();
+      } else lastTap.current = now;
     }
   }
 
+  function pBatal(e: PtrEvent<HTMLCanvasElement>) {
+    ptrs.current.delete(e.pointerId);
+  }
+
+  /* ---------- hapus background ---------- */
   async function segmenter() {
     if (segRef.current) return segRef.current;
     const mp = await import("@mediapipe/tasks-vision");
@@ -77,87 +193,44 @@ export default function PasFoto() {
       const s0 = Math.min(1, 1100 / Math.max(img.naturalWidth, img.naturalHeight));
       const W0 = Math.round(img.naturalWidth * s0), H0 = Math.round(img.naturalHeight * s0);
       const base = document.createElement("canvas"); base.width = W0; base.height = H0;
-      base.getContext("2d")!.drawImage(img, 0, 0, W0, H0);
+      base.getContext("2d", { willReadFrequently: true })!.drawImage(img, 0, 0, W0, H0);
 
       const res = seg.segment(base);
       const mask = res.confidenceMasks[0];
-      const mw = mask.width, mh = mask.height;
-      const arr = mask.getAsFloat32Array();
-      // Betulkan bila mask terbalik: tengah-bawah biasanya ORANG, sudut biasanya LATAR.
-      {
-        let cs = 0, cn = 0, ks = 0, kn = 0;
-        for (let y = (mh * 0.45) | 0; y < (mh * 0.85 | 0); y++) for (let x = (mw * 0.4) | 0; x < (mw * 0.6 | 0); x++) { cs += arr[y * mw + x]; cn++; }
-        const bw = (mw * 0.12) | 0, bh = (mh * 0.12) | 0;
-        for (const [ox, oy] of [[0, 0], [mw - bw, 0], [0, mh - bh], [mw - bw, mh - bh]]) for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { ks += arr[(oy + y) * mw + (ox + x)]; kn++; }
-        if (cs / Math.max(1, cn) < ks / Math.max(1, kn)) for (let i = 0; i < arr.length; i++) arr[i] = 1 - arr[i];
-      }
-      // mask -> grayscale kecil
-      const mc = document.createElement("canvas"); mc.width = mw; mc.height = mh;
-      const mctx = mc.getContext("2d")!; const mid = mctx.createImageData(mw, mh);
-      for (let i = 0; i < mw * mh; i++) { const v = Math.max(0, Math.min(255, Math.round(arr[i] * 255))); mid.data[i * 4] = v; mid.data[i * 4 + 1] = v; mid.data[i * 4 + 2] = v; mid.data[i * 4 + 3] = 255; }
-      mctx.putImageData(mid, 0, 0);
+      const hasil = dariMask(base, mask.getAsFloat32Array(), mask.width, mask.height);
       mask.close?.(); res.close?.();
 
-      // upscale mask -> W0×H0 untuk alpha halus
-      const um = document.createElement("canvas"); um.width = W0; um.height = H0;
-      const umctx = um.getContext("2d")!; umctx.imageSmoothingEnabled = true; umctx.drawImage(mc, 0, 0, W0, H0);
-      const umid = umctx.getImageData(0, 0, W0, H0).data;
-
-      const cut = document.createElement("canvas"); cut.width = W0; cut.height = H0;
-      const cctx = cut.getContext("2d")!; cctx.drawImage(base, 0, 0);
-      const cid = cctx.getImageData(0, 0, W0, H0);
-      let minX = W0, minY = H0, maxX = 0, maxY = 0, ada = false;
-      for (let p = 0; p < W0 * H0; p++) {
-        const a = umid[p * 4];
-        cid.data[p * 4 + 3] = a;
-        if (a > 128) { ada = true; const x = p % W0, y = (p / W0) | 0; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
-      }
-      cctx.putImageData(cid, 0, 0);
-      cutRef.current = cut;
-      bboxRef.current = ada ? { minX, minY, maxX, maxY } : { minX: 0, minY: 0, maxX: W0, maxY: H0 };
-      setStatus("siap"); setPesan("");
-      render();
+      dasarRef.current = hasil.dasar;
+      bboxRef.current = hasil.bbox;
+      hlRef.current = null;
+      personaRef.current = null;
+      tfRef.current = { ...TF0 };
+      setPesan("");
+      setStatus("siap");
     } catch (e) {
       setStatus("error");
-      setPesan("Gagal memproses. Pastikan koneksi internet aktif (untuk mengunduh mesin AI sekali di awal), lalu coba lagi. " + ((e as Error).message || ""));
+      setPesan("Gagal memproses. Pastikan internet aktif (untuk mengunduh mesin AI sekali di awal), lalu coba lagi. " + ((e as Error).message || ""));
     }
   }
 
-  function komposit(ctx: CanvasRenderingContext2D, W: number, H: number) {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = warna.hex; ctx.fillRect(0, 0, W, H);
-    const cut = cutRef.current, bb = bboxRef.current; if (!cut || !bb) return;
-    const bw = Math.max(1, bb.maxX - bb.minX);
-    const sc = (W * 0.84) / bw * zoom;
-    const cx = (bb.minX + bb.maxX) / 2;
-    const destX = W / 2 - cx * sc;
-    const destY = H * 0.07 + geser * H - bb.minY * sc;
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(cut, destX, destY, cut.width * sc, cut.height * sc);
-  }
-
-  function render() {
-    for (const [c, W, H] of [[prev34.current, 270, 360], [prev46.current, 240, 360]] as [HTMLCanvasElement | null, number, number][]) {
-      if (!c) continue; c.width = W; c.height = H;
-      const ctx = c.getContext("2d"); if (ctx) komposit(ctx, W, H);
-    }
-  }
-
-  useEffect(() => { if (status === "siap") render(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [warna, zoom, geser, status]);
-
-  function unduh(cmW: number, cmH: number, nama: string) {
-    if (!cutRef.current) return;
-    const px = (cm: number) => Math.round(cm * 300 / 2.54);
-    const W = px(cmW), H = px(cmH);
+  /* ---------- unduh ---------- */
+  function unduh() {
+    const P = personaRef.current; if (!P) return;
+    const px = (cm: number) => Math.round((cm * 300) / 2.54);
+    const W = px(u.cmW), H = px(u.cmH);
     const c = document.createElement("canvas"); c.width = W; c.height = H;
-    komposit(c.getContext("2d")!, W, H);
+    lukis(c.getContext("2d")!, W, H, warna.hex, P, bboxRef.current, tfRef.current);
     c.toBlob((b) => {
       if (!b) return;
       const url = URL.createObjectURL(b);
-      const a = document.createElement("a"); a.href = url; a.download = nama; document.body.appendChild(a); a.click(); a.remove();
+      const a = document.createElement("a");
+      a.href = url; a.download = `pas-foto-${ukuran}.jpg`;
+      document.body.appendChild(a); a.click(); a.remove();
       URL.revokeObjectURL(url);
     }, "image/jpeg", 0.95);
   }
+
+  function aturUlang() { setTerang(0); setKontras(0); setHalus(0); }
 
   return (
     <>
@@ -170,10 +243,43 @@ export default function PasFoto() {
             <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pilih(f); e.target.value = ""; }} />
           </label>
 
-          <div className="pf-prev">
-            <div><canvas ref={prev34} className="pf-cv" style={{ width: 135, height: 180 }} /><div className="pf-cap">3×4</div></div>
-            <div><canvas ref={prev46} className="pf-cv" style={{ width: 120, height: 180 }} /><div className="pf-cap">4×6</div></div>
-          </div>
+          {status === "siap" && (
+            <>
+              <div className="pf-lbl">Ukuran</div>
+              <div className="pf-sw">
+                {(Object.keys(UKURAN) as KodeUkuran[]).map((k) => (
+                  <button key={k} className={"pf-c" + (ukuran === k ? " on" : "")} onClick={() => setUkuran(k)}>
+                    {UKURAN[k].label} cm
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {adaFoto && (
+            <div className="pf-prev">
+              <div>
+                <canvas
+                  ref={cvRef}
+                  className="pf-cv"
+                  style={{
+                    width: Math.round((PV_H * u.cmW) / u.cmH), maxWidth: "100%", height: "auto",
+                    aspectRatio: `${u.cmW} / ${u.cmH}`, touchAction: "none",
+                    cursor: status === "siap" ? "grab" : "default", userSelect: "none",
+                  }}
+                  onPointerDown={pDown}
+                  onPointerMove={pMove}
+                  onPointerUp={pUp}
+                  onPointerCancel={pBatal}
+                />
+                {status === "siap" && (
+                  <div className="pf-cap" style={{ fontWeight: 400 }}>
+                    Seret = geser · cubit / roda mouse = perbesar · ketuk 2× = posisi awal
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {adaFoto && status !== "siap" && (
             <button className="btn full p" style={{ marginTop: 12 }} disabled={status === "proses"} onClick={proses}>
@@ -194,20 +300,45 @@ export default function PasFoto() {
                 ))}
               </div>
 
-              <div className="pf-lbl">Perbesar</div>
-              <input type="range" min={0.7} max={1.7} step={0.02} value={zoom} onChange={(e) => setZoom(+e.target.value)} className="pf-rng" />
-              <div className="pf-lbl">Geser atas / bawah</div>
-              <input type="range" min={-0.2} max={0.2} step={0.01} value={geser} onChange={(e) => setGeser(+e.target.value)} className="pf-rng" />
-
-              <div className="out" style={{ marginTop: 14 }}>
-                <div className="o"><b>3×4 cm</b><small>300 dpi</small><button className="dl" onClick={() => unduh(3, 4, "pas-foto-3x4.jpg")}>⬇ Unduh</button></div>
-                <div className="o"><b>4×6 cm</b><small>300 dpi</small><button className="dl" onClick={() => unduh(4, 6, "pas-foto-4x6.jpg")}>⬇ Unduh</button></div>
+              <div style={{ marginTop: 16 }}>
+                <div className="pf-lbl" style={{ margin: "0 0 2px" }}>
+                  Terang / gelap ({terang > 0 ? "+" : ""}{terang})
+                </div>
+                <input
+                  type="range" min={-50} max={50} step={1} value={terang}
+                  onChange={(e) => setTerang(+e.target.value)}
+                  className="pf-rng" style={{ display: "block", margin: "0 0 10px" }}
+                />
+                <div className="pf-lbl" style={{ margin: "0 0 2px" }}>
+                  Kontras ({kontras > 0 ? "+" : ""}{kontras})
+                </div>
+                <input
+                  type="range" min={-50} max={50} step={1} value={kontras}
+                  onChange={(e) => setKontras(+e.target.value)}
+                  className="pf-rng" style={{ display: "block", margin: "0 0 10px" }}
+                />
+                <div className="pf-lbl" style={{ margin: "0 0 2px" }}>
+                  Haluskan wajah ({halus})
+                </div>
+                <input
+                  type="range" min={0} max={100} step={1} value={halus}
+                  onChange={(e) => setHalus(+e.target.value)}
+                  className="pf-rng" style={{ display: "block", margin: 0 }}
+                />
               </div>
+
+              <button className="btn s" style={{ marginTop: 10 }} onClick={aturUlang} disabled={terang === 0 && kontras === 0 && halus === 0}>
+                Atur ulang terang, kontras &amp; halus
+              </button>
+
+              <button className="btn full p" style={{ marginTop: 14 }} onClick={unduh}>
+                ⬇ Unduh {u.label} cm (300 dpi)
+              </button>
             </>
           )}
 
           <p className="small mut" style={{ marginTop: 12, lineHeight: 1.5 }}>
-            Background dihapus & diproses langsung di HP Bapak — foto tidak dikirim ke server mana pun. Pemakaian pertama mengunduh mesin AI sekali (butuh internet), setelah itu lebih cepat.
+            Background dihapus &amp; diproses langsung di HP/laptop Bapak — foto tidak dikirim ke server mana pun. Pemakaian pertama mengunduh mesin AI sekali (butuh internet), setelah itu lebih cepat.
           </p>
         </section>
       </main>
