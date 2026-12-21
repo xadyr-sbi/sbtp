@@ -20,9 +20,9 @@ const ALAT: { href: string; ikon: string; judul: string; isi: string; tag: strin
     tag: ["Tarif hari kerja & libur", "Bisa dibagikan ke WA"],
   },
   {
-    href: "/tools/hukum", ikon: "hukum", judul: "Hukum Ketenagakerjaan",
+    href: "/tools/hukum", ikon: "hukum", judul: "Ketenagakerjaan AI",
     isi: "Cari hak Anda di UU ketenagakerjaan. Ketik “PHK”, “lembur”, “demo” — muncul pasal, bunyi, sanksi, dan cara menyelesaikan masalah.",
-    tag: ["UU 27/2026 & UU 21/2000", "Pencarian kata populer"],
+    tag: ["UU 27/2026 & UU 21/2000", "Mode ringan & AI lokal"],
   },
   {
     href: "/tools/pdf", ikon: "doc", judul: "Foto ke PDF",

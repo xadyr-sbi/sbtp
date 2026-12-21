@@ -126,12 +126,12 @@ export function istilahCari(query: string): string[] {
   const q = normalkan(query);
   const set = new Set<string>();
   if (!q) return [];
-  if (ISTILAH[q]) ISTILAH[q].forEach((t) => set.add(t));
+  if (Object.prototype.hasOwnProperty.call(ISTILAH,q)) ISTILAH[q].forEach((t) => set.add(t));
   set.add(q);
   for (const w of q.split(" ")) {
     if (w.length < 3 || STOP.has(w)) continue;
     set.add(w);
-    if (ISTILAH[w]) ISTILAH[w].forEach((t) => set.add(t));
+    if (Object.prototype.hasOwnProperty.call(ISTILAH,w)) ISTILAH[w].forEach((t) => set.add(t));
   }
   return [...set].filter(Boolean);
 }

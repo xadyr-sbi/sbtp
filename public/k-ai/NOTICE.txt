@@ -1,0 +1,10 @@
+FSBI • Ketenagakerjaan AI
+Sentence-transformers paraphrase-multilingual-MiniLM-L12-v2, ONNX version Xenova
+https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2
+https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+Model and tokenizer files unchanged. Model license Apache 2.0 (see Tokenizer-LICENSE.txt).
+Passages are locally computed mean-pooled embeddings of the project's uu21.json and uu27.json (544 windows, 384 floats per window).
+@huggingface/tokenizers 0.2.0 • Apache 2.0
+pdfjs-dist 6.5.438 • Apache 2.0
+fflate 0.8.4 • MIT
+ONNX Runtime Web 1.22.0 from the existing MODNet package, see /modnet/ORT-LICENSE.txt.
