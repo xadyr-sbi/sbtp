@@ -1,0 +1,86 @@
+/* Tema beranda dan studio. Panel anggota dan pengurus tetap memakai tema asal. */
+.nexus,.nx-photo {
+  --accent:#ff324e; --ink:#101624; --mut:#505e73; --line:#dbe1eb;
+  --card:#fff; --bg:#eff3fa; --sand:#f4f7fc; --soft:#ffedf1; --red2:#b4092d;
+  color:var(--ink);
+}
+[data-tema=gelap] :is(.nexus,.nx-photo) {
+  --ink:#f4f6fd; --mut:#acb9ce; --line:#293346; --card:#151d2c;
+  --bg:#0a101d; --sand:#1b2537; --soft:#361b2b; --red2:#ff8496;
+}
+.nexus {background:radial-gradient(ellipse at 90% 20%,#608fff18,transparent 52%),var(--bg)}
+.nexus .band.tall {
+  background:linear-gradient(0deg,#070b17 0%,transparent 36%),
+    linear-gradient(95deg,#070a14 3%,#080d1cdf 30%,#0c112938 80%),
+    url('/hero-komando.jpg?v=2') center 32% / cover #090f1b;
+  padding:100px max(5vw,20px) 67px;border:0;
+}
+.nexus .band-top,.nexus .bnav.pub {
+  inset-inline:2%;margin:auto;max-width:1160px;background:#0b1124ed;
+  border:1px solid #ffffff30;backdrop-filter:blur(18px);
+  border-radius:21px;box-shadow:0 10px 35px #03081838;
+}
+.nexus .band-top {top:10px;padding:10px 16px}
+.nexus .topnav a.on,.nexus .bnav.pub a.on {background:#c61036;color:white}
+.nexus .bnav.pub {bottom:8px}
+.nexus .bnav.pub a {border-radius:16px;color:#dce3f2}
+.nexus .hero .slogan {color:#fff;letter-spacing:.13em;font-size:clamp(9px,2.45vw,12px)}
+.nexus .slogan:before {background:var(--accent);box-shadow:0 0 12px #ff365e}
+.nexus .hero h1 {font-size:clamp(38px,6.3vw,83px);font-weight:900;letter-spacing:-.052em;line-height:.95;margin:20px 0 14px}
+.nexus .hero h1 b {color:#ff4960;background:linear-gradient(110deg,#ff364f,#ff9471);background-clip:text;-webkit-text-fill-color:transparent}
+.nexus .hero p {font-size:clamp(14px,1.45vw,17px);color:#edf1fd;opacity:1}
+.nexus .hbtn {border-radius:16px;padding:12px 6px;font-size:clamp(13px,2vw,16px)}
+.nexus .hbtn.p {background:linear-gradient(115deg,#e1133e,#b90831);color:white;box-shadow:0 8px 26px #cf10384a}
+.nexus .hbtn.o,.nexus .tabs2 {background:#11192c9c;border:1px solid #ffffff50;backdrop-filter:blur(12px)}
+.nexus .tabs2 {margin-top:24px}
+.nexus .dots {max-width:360px}
+.nexus .swipe {position:relative}
+.nexus .page {gap:18px}
+.nexus .card,.nexus .htile,.nx-photo .card {
+  border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 12px 36px #0a19300b;background:var(--card);
+}
+.nexus .kartu-ang {padding:clamp(13px,2vw,24px);gap:14px}
+.nexus .kartu-ang .stat:not(.soft,.kel3) {background:var(--sand)}
+.nexus .kartu-ang .prog {height:7px}
+.nexus .prog i {background:linear-gradient(90deg,#b80834,#ff3550,#ff9851)}
+.nx-title {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.nx-title h2 {font-size:clamp(19px,2vw,26px);letter-spacing:-.04em}
+.nx-title a,.nx-title small {font-weight:700;color:var(--red2);font-size:13px;text-decoration:none}
+.nexus .nx-title {margin-top:12px}
+.nexus .tiles {grid-template-columns:repeat(3,1fr);gap:14px}
+.nexus .htile {padding:20px;gap:6px;align-items:flex-start;overflow:hidden}
+.nexus .htile .ic {height:42px;width:42px;border-radius:14px;margin-bottom:12px}
+.nexus .htile .ic svg {width:22px;height:22px}
+.nexus .htile b {font-size:17px;letter-spacing:-.025em}
+.nexus .htile>span:last-child {font-size:13px}
+.nexus .htile.studio {
+  color:white;background:repeating-radial-gradient(circle at 108% -10%,transparent 0 15px,#ffffff15 16px 17px),linear-gradient(115deg,#11182b 32%,#962246);
+}
+.nexus .studio>span:last-child {color:#ebedff}
+.nexus .studio .ic {color:white;background:#df143a}
+.nx-photo .card {padding:clamp(14px,3vw,24px)}
+.nx-modes {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.nx-modes button {text-align:left;background:var(--sand);border:1px solid var(--line);color:var(--mut);padding:13px;border-radius:15px;font-size:12px;cursor:pointer}
+.nx-modes b {display:block;color:var(--ink);font-size:16px;margin-bottom:3px}
+.nx-modes [aria-pressed=true] {background:var(--soft);border-color:var(--red2);color:var(--red2)}
+:is(.nx-photo,.nexus) :focus-visible {outline:3px solid #519afa;outline-offset:2px}
+@media(hover:hover){.nexus .htile:hover {border-color:var(--red2);box-shadow:0 10px 26px #ac103518}}
+@media(max-width:720px){
+  .nexus .band.tall {background-position:55% center;padding-top:86px}
+  .nexus .tiles {grid-template-columns:repeat(2,1fr);gap:10px}
+  .nexus .htile {padding:14px 11px;border-radius:17px}
+  .nexus .htile b {font-size:15px}
+  .nexus .htile>span:last-child {font-size:12px}
+  .nexus .band-top {padding:8px;gap:6px}
+  .nexus .band-top .t1 {font-size:15px}
+  .nexus .band-top .t2,.nexus .bnav.pub a {font-size:10px}
+  .nexus .band-top .logo {width:36px;height:36px}
+  .nexus .page {padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  .nexus .reveal {opacity:1;transform:none}
+  .nexus * {transition:none!important;animation:none!important}
+  .nexus .mrq,.nexus .trk {white-space:normal;display:block;overflow:visible}
+  .nexus .mrq .dup {display:none}
+}

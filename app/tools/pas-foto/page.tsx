@@ -9,6 +9,7 @@ import {
 
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+import { portrait } from "./modnet";
 const PV_H = 440; // tinggi pratinjau di layar (px)
 
 const jepit = (v: number) => Math.max(-1, Math.min(1, v));
@@ -20,6 +21,7 @@ export default function PasFoto() {
   const [ukuran, setUkuran] = useState<KodeUkuran>("3x4");
   const [terang, setTerang] = useState(0);
   const [kontras, setKontras] = useState(0);
+  const [bersih, setBersih] = useState(12);
   const [halus, setHalus] = useState(0);
   const [adaFoto, setAdaFoto] = useState(false);
 
@@ -29,7 +31,8 @@ export default function PasFoto() {
   const hlRef = useRef<Halus | null>(null);
   const personaRef = useRef<HTMLCanvasElement | null>(null);
   const bboxRef = useRef<BBox | null>(null);
-  const segRef = useRef<unknown>(null);
+  const [detail, setDetail] = useState(true);
+  const [engine, setEngine] = useState("");
   const tfRef = useRef<TF>({ ...TF0 });
   const ptrs = useRef(new Map<number, { x: number; y: number }>());
   const jarak = useRef(0);
@@ -49,7 +52,7 @@ export default function PasFoto() {
       imgRef.current = img;
       dasarRef.current = null; hlRef.current = null; personaRef.current = null; bboxRef.current = null;
       tfRef.current = { ...TF0 };
-      setTerang(0); setKontras(0); setHalus(0); setStatus("idle"); setAdaFoto(true);
+      setBersih(12); setTerang(0); setKontras(0); setHalus(0); setStatus("idle"); setAdaFoto(true);
     };
     img.onerror = () => setPesan("Gagal membaca foto.");
     img.src = URL.createObjectURL(f);
@@ -82,7 +85,7 @@ export default function PasFoto() {
   function bangunPersona() {
     const d = dasarRef.current; if (!d) return;
     if (halus > 0 && !hlRef.current) hlRef.current = siapkanHalus(d);
-    const data = buatPersona(d, hlRef.current, kontras, halus, terang);
+    const data = buatPersona(d, hlRef.current, kontras, halus, terang, bersih);
     let P = personaRef.current;
     if (!P || P.width !== d.w || P.height !== d.h) {
       P = document.createElement("canvas"); P.width = d.w; P.height = d.h; personaRef.current = P;
@@ -94,13 +97,13 @@ export default function PasFoto() {
   useEffect(() => {
     if (status === "siap") bangunPersona();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, terang, kontras, halus]);
+  }, [status, terang, kontras, halus, bersih]);
 
   // 2) gambar ulang pratinjau
   useEffect(() => {
     render();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, warna, ukuran, terang, kontras, halus, adaFoto]);
+  }, [status, warna, ukuran, terang, kontras, halus, bersih, adaFoto]);
 
   // roda mouse = perbesar/perkecil (harus listener asli agar bisa preventDefault)
   useEffect(() => {
@@ -170,35 +173,44 @@ export default function PasFoto() {
   }
 
   /* ---------- hapus background ---------- */
-  async function segmenter() {
-    if (segRef.current) return segRef.current;
+  async function extract(base: HTMLCanvasElement) {
     const mp = await import("@mediapipe/tasks-vision");
     const vision = await mp.FilesetResolver.forVisionTasks(WASM);
-    segRef.current = await mp.ImageSegmenter.createFromOptions(vision, {
+    const seg = await mp.ImageSegmenter.createFromOptions(vision, {
       baseOptions: { modelAssetPath: MODEL },
-      runningMode: "IMAGE",
-      outputConfidenceMasks: true,
-      outputCategoryMask: false,
+      runningMode: "IMAGE", outputConfidenceMasks: true, outputCategoryMask: false,
     });
-    return segRef.current;
+    try {
+      const res = seg.segment(base);
+      try {
+        const masks = res.confidenceMasks;
+        if (!masks || masks.length < 1) throw new Error("Mask tidak lengkap");
+        const mask = masks[0];
+        return dariMask(base, mask.getAsFloat32Array(), mask.width, mask.height);
+      } finally { res.close(); }
+    } finally { seg.close(); }
   }
 
   async function proses() {
     const img = imgRef.current; if (!img) return;
     setStatus("proses"); setPesan("Menyiapkan & memproses… (pertama kali agak lama)");
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const seg: any = await segmenter();
       await new Promise((r) => setTimeout(r, 30));
-      const s0 = Math.min(1, 1100 / Math.max(img.naturalWidth, img.naturalHeight));
+      const s0 = Math.min(1, (detail ? 1600 : 1100) / Math.max(img.naturalWidth, img.naturalHeight));
       const W0 = Math.round(img.naturalWidth * s0), H0 = Math.round(img.naturalHeight * s0);
       const base = document.createElement("canvas"); base.width = W0; base.height = H0;
       base.getContext("2d", { willReadFrequently: true })!.drawImage(img, 0, 0, W0, H0);
 
-      const res = seg.segment(base);
-      const mask = res.confidenceMasks[0];
-      const hasil = dariMask(base, mask.getAsFloat32Array(), mask.width, mask.height);
-      mask.close?.(); res.close?.();
+      let hasil;
+      try {
+        hasil = detail ? await portrait(base) : await extract(base);
+        setEngine(detail ? "Detail · MODNet" : "Ringan");
+      } catch (err) {
+        if (!detail) throw err;
+        setPesan("Mode Detail belum tersedia. Mencoba mode Ringan…");
+        hasil = await extract(base);
+        setEngine("Ringan · pengganti mode Detail");
+      }
 
       dasarRef.current = hasil.dasar;
       bboxRef.current = hasil.bbox;
@@ -235,12 +247,18 @@ export default function PasFoto() {
   return (
     <>
       <Band><div className="hero"><h1>Pas Foto</h1><p>Ganti background &amp; ukuran 3×4 / 4×6</p></div></Band>
-      <main className="page" style={{ maxWidth: 560 }}>
+      <main className="page nx-photo" style={{ maxWidth: 560 }}>
         <section className="card">
+          <div className="nx-title"><h2>Studio pas foto</h2><small>AI di perangkat</small></div>
+          {status === "siap" ? <div className="nx-title"><strong>{engine}</strong><button className="btn s" onClick={() => setStatus("idle")}>Ganti mode</button></div> :
+            <div className="nx-modes">{[true,false].map(high => <button key={String(high)} disabled={status === "proses"} aria-pressed={detail === high} onClick={() => setDetail(high)}>
+              <b>{high ? "Detail · MODNet" : "Ringan"}</b>
+              {high ? "Tepi rambut & pakaian" : "Hemat memori"}
+            </button>)}</div>}
           <label className="drop">
             <span className="btn s">{adaFoto ? "Ganti foto" : "Ambil / pilih foto"}</span>
             <span style={{ flex: 1, minWidth: 0 }} className="small mut">JPG/PNG — foto wajah menghadap depan, latar polos lebih baik.</span>
-            <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pilih(f); e.target.value = ""; }} />
+            <input disabled={status === "proses"} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) pilih(f); e.target.value = ""; }} />
           </label>
 
           {status === "siap" && (
@@ -290,6 +308,9 @@ export default function PasFoto() {
 
           {status === "siap" && (
             <>
+              <label className="pf-lbl" htmlFor="clean">Bersihkan latar ({bersih}%)</label>
+              <input id="clean" type="range" min="0" max="50" value={bersih} onChange={e=>setBersih(Number(e.target.value))} style={{width:"100%"}} />
+              <small className="mut">Geser ke kanan jika latar masih terlihat. Kurangi jika rambut atau jari ikut terhapus.</small>
               <div className="pf-lbl">Warna background</div>
               <div className="pf-sw">
                 {WARNA.map((w) => (
@@ -332,13 +353,13 @@ export default function PasFoto() {
               </button>
 
               <button className="btn full p" style={{ marginTop: 14 }} onClick={unduh}>
-                ⬇ Unduh {u.label} cm (300 dpi)
+                ⬇ Unduh {u.label} cm (setara 300 dpi)
               </button>
             </>
           )}
 
           <p className="small mut" style={{ marginTop: 12, lineHeight: 1.5 }}>
-            Background dihapus &amp; diproses langsung di HP/laptop Bapak — foto tidak dikirim ke server mana pun. Pemakaian pertama mengunduh mesin AI sekali (butuh internet), setelah itu lebih cepat.
+            Foto diproses di perangkat Anda. Mode Detail memuat MODNet dari situs ini (sekitar 37 MB). Mode Ringan memakai MediaPipe. Periksa tepi rambut dan bahu sebelum mengunduh.
           </p>
         </section>
       </main>

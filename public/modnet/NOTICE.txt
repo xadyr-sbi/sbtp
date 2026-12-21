@@ -1,0 +1,5 @@
+MODNet by Zhang et al., https://github.com/ZHKKKe/MODNet
+ONNX weights (unchanged) from https://huggingface.co/Xenova/modnet/blob/main/onnx/model.onnx
+Apache License 2.0, see Apache-2.0.txt.
+ONNX Runtime Web 1.22.0, https://github.com/microsoft/onnxruntime
+MIT, see ORT-LICENSE.txt.

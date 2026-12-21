@@ -82,7 +82,7 @@ export function lukis(
 }
 
 /* ---------- hasil segmentasi -> piksel orang + kotak pembatas ---------- */
-export function dariMask(base: HTMLCanvasElement, arrAsli: Float32Array, mw: number, mh: number) {
+export function dariMask(base: HTMLCanvasElement, arrAsli: Float32Array, mw: number, mh: number, knownForeground = false) {
   const w = base.width, h = base.height;
   const arr = new Float32Array(arrAsli);
 
@@ -93,7 +93,7 @@ export function dariMask(base: HTMLCanvasElement, arrAsli: Float32Array, mw: num
   const bw = Math.floor(mw * 0.12), bh = Math.floor(mh * 0.12);
   for (const [ox, oy] of [[0, 0], [mw - bw, 0], [0, mh - bh], [mw - bw, mh - bh]])
     for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { ks += arr[(oy + y) * mw + ox + x]; kn++; }
-  if (cs / Math.max(1, cn) < ks / Math.max(1, kn)) for (let i = 0; i < arr.length; i++) arr[i] = 1 - arr[i];
+  if (!knownForeground && cs / Math.max(1, cn) < ks / Math.max(1, kn)) for (let i = 0; i < arr.length; i++) arr[i] = 1 - arr[i];
 
   // mask kecil -> kanvas abu-abu -> diperbesar halus ke ukuran foto
   const mc = document.createElement("canvas"); mc.width = mw; mc.height = mh;
@@ -155,7 +155,7 @@ export function siapkanHalus(d: Dasar): Halus {
 
 /* ---------- kontras + haluskan kulit, hanya pada orangnya ---------- */
 /* ---------- terang/gelap + kontras + haluskan kulit, hanya pada orangnya ---------- */
-export function buatPersona(d: Dasar, hl: Halus | null, kontras: number, halus: number, terang: number): ImageData {
+export function buatPersona(d: Dasar, hl: Halus | null, kontras: number, halus: number, terang: number, bersih = 0): ImageData {
   const { rgba, alpha, w, h } = d;
   const hs = halus / 100;
   const f = 1 + kontras / 100;
@@ -165,7 +165,9 @@ export function buatPersona(d: Dasar, hl: Halus | null, kontras: number, halus: 
   const o = out.data;
   for (let p = 0, i = 0; p < w * h; p++, i += 4) {
     let r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
-    const a = alpha[p];
+    // Hapus residu latar tanpa mengubah mask asli saat slider dikembalikan.
+    const cut = bersih / 100;
+    const a = Math.max(0, (alpha[p] - cut * 255) / (1 - cut));
     if (a > 0) {
       if (hl && hs > 0 && hl.kulit[p] > 0) {
         const br = hl.r[p], bg = hl.g[p], bb = hl.b[p];

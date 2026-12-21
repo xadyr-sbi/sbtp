@@ -1,5 +1,6 @@
 "use client";
 
+import Pintasan from "@/components/Pintasan";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Band, NavPublik } from "@/components/Publik";
@@ -94,13 +95,13 @@ export default function Beranda() {
     : null;
 
   return (
-    <>
+    <div className="nexus">
       <Band tall>
         <div className="hero">
           <div className="slogan">Berani · Jujur · Cerdas · Militan</div>
           {hal === 0 ? (
             <>
-              <h1>Bersatu, Berjuang, <b>Menang.</b></h1>
+              <h1>Bersatu.<br />Berjuang.<br /> <b>Menang.</b></h1>
               <p>Wadah resmi perjuangan hak pekerja — transparan, terorganisir, dan berpihak pada anggota.</p>
               {!login && (
                 <div className="cta">
@@ -122,11 +123,9 @@ export default function Beranda() {
           <div className="dots" aria-hidden="true"><i className={hal === 0 ? "on" : ""} /><i className={hal === 1 ? "on" : ""} /></div>
         </div>
       </Band>
-      <div className="swipe" ref={geser} onScroll={onScroll} style={{ marginTop: -46 }}>
+      <div className="swipe" ref={geser} onScroll={onScroll}>
         <div className="panel" role="tabpanel" aria-label="Ringkasan" aria-hidden={hal !== 0} style={hal !== 0 ? { maxHeight: "100svh", overflow: "hidden" } : undefined}>
           <main className="page" style={{ marginTop: 0 }}>
-            {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
-            {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
             {pengTeks ? (
               <div className="kuis-note reveal">
                 <span className="i">📣</span>
@@ -139,8 +138,8 @@ export default function Beranda() {
                 <span className="go">Ikut ›</span>
               </Link>
             ) : null}
-            <section className="tiles" aria-label="Pintasan">
-              <Link href={login ? "/kuis" : "/masuk?ke=/kuis"} className="htile reveal">
+            <Pintasan>
+              <Link href={login ? "/kuis" : "/masuk?ke=/kuis"} className="htile">
                 {kuisN && (kuisN.st === "live"
                   ? <span className="tile-badge txt live"><span className="d" />LIVE</span>
                   : kuisN.st === "soon"
@@ -148,11 +147,13 @@ export default function Beranda() {
                     : <span className="tile-badge txt selesai">SELESAI</span>)}
                 <span className="ic"><Ikon n="kuis" s={20} /></span><b>Kuis Lomba</b><span>Adu cepat, kumpul poin</span>
               </Link>
-              <Link href="/game" className="htile reveal d1"><span className="ic"><Ikon n="game" s={20} /></span><b>Permainan</b><span>Game Blok &amp; Tes Ketik</span></Link>
-              <Link href="/tools" className="htile reveal d2"><span className="ic"><Ikon n="tools" s={20} /></span><b>Tools</b><span>Lembur, pesangon, slip</span></Link>
-              <Link href="/tools/hukum" className="htile reveal d2"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
-              <Link href="/umkm" className="htile reveal d3">{umkmBaru > 0 && <span className="tile-badge">{umkmBaru > 99 ? "99+" : umkmBaru}</span>}<span className="ic"><Ikon n="umkm" s={20} /></span><b>UMKM</b><span>Lapak jualan anggota</span></Link>
-            </section>
+              <Link href="/game" className="htile"><span className="ic"><Ikon n="game" s={20} /></span><b>Permainan</b><span>Game Blok &amp; Tes Ketik</span></Link>
+              <Link href="/tools" className="htile"><span className="ic"><Ikon n="tools" s={20} /></span><b>Kalkulator & alat</b><span>Lembur, pesangon, slip</span></Link>
+              <Link href="/tools/hukum" className="htile"><span className="ic"><Ikon n="book" s={20} /></span><b>Hukum</b><span>Cari pasal &amp; hak Anda</span></Link>
+              <Link href="/tools/pas-foto" className="htile studio"><span className="ic"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.8"><path d="M3 6h5l2-3h4l2 3h5v14H3Z"/><circle cx="12" cy="13" r="4"/></svg></span><b>Pas Foto</b><span>Ganti latar dengan AI</span></Link>
+              <Link href="/umkm" className="htile">{umkmBaru > 0 && <span className="tile-badge">{umkmBaru > 99 ? "99+" : umkmBaru}</span>}<span className="ic"><Ikon n="umkm" s={20} /></span><b>UMKM</b><span>Lapak jualan anggota</span></Link>
+            </Pintasan>
+            <div className="news-stats">
             {berita.length > 0 && (
               <section className="card reveal" style={{ gap: 0 }}>
                 <div className="row-h" style={{ marginBottom: 6 }}><h2>Berita terbaru</h2><Link href="/berita">Semua berita</Link></div>
@@ -160,6 +161,9 @@ export default function Beranda() {
               </section>
             )}
             {d && <GrafikAnggota d={d} />}
+            </div>
+            {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
+            {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
             <div className="cols reveal">
               {akun && d && d.per_dept.length > 0 && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -187,6 +191,6 @@ export default function Beranda() {
         </div>
       </div>
       <NavPublik />
-    </>
+    </div>
   );
 }

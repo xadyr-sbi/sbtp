@@ -8,7 +8,7 @@ export function TemaToggle() {
 
   useEffect(() => {
     const saved = localStorage.getItem("tema");
-    const t: "terang" | "gelap" = saved === "gelap" ? "gelap" : "terang";
+    const t: "terang" | "gelap" = saved === "terang" ? "terang" : "gelap";
     setTema(t);
     document.documentElement.setAttribute("data-tema", t);
   }, []);

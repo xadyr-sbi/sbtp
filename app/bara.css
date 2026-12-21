@@ -1,0 +1,162 @@
+@font-face{font-family:Bara;src:url('/bara/display.woff2') format('woff2');font-style:italic;font-weight:900;font-display:swap}
+@media screen{
+html[data-tema],html[data-tema] :is(.nexus,.nx-photo){
+ --bg:#f2f2f3;--card:#fff;--sand:#e9e9ec;--ink:#151519;--mut:#565661;--line:#d3d3d9;--soft:#ffebed;--red2:#b40019;
+ --red:#cf071d;--band:#111114;--r:12px;--shadow:0 5px 22px #0000000b;
+ --scarlet:linear-gradient(170deg,#ff2531,#ce0014 65%,#990412);
+ --steel:linear-gradient(120deg,#242429,#0f0f12 57%,#19191e);
+}
+html[data-tema=gelap],html[data-tema=gelap] :is(.nexus,.nx-photo){
+ --bg:#0c0c0e;--card:#19191c;--ink:#faf9f6;--mut:#b7b7bf;--line:#39393f;--red2:#ff6772;--sand:#232329;--soft:#3e191f;--grey:#43434b;--shadow:0 8px 24px #0003;
+}
+body,.nexus{background:radial-gradient(ellipse at 95% 0,#df002410,transparent 500px),var(--bg)}
+.band{background:linear-gradient(110deg,transparent 68%,#be001626 68% 70%,transparent 70%),var(--steel)}
+.band-top,.nexus .band-top{
+ background:linear-gradient(114deg,#ca061b52,transparent 13%),#101013f7;border:0;border-bottom:1px solid #ffffff36;
+ inset-inline:0;top:0;max-width:none;padding:9px max(14px,calc((100% - 1180px)/2));border-radius:0;box-shadow:0 3px 18px #0003;
+}
+.band-top .t1,.side .brand,.hero h1,.quick h2,.nexus .rail .htile b,.nexus .card h2,.page>.card>h2,.alat-tx b{
+ font:italic 900 23px/1.05 Bara,Arial,sans-serif;letter-spacing:0
+}
+.band-top .t2{font-size:12px;color:#eee}
+.band-top .logo,.side .brand img{background:white;border-radius:50%;padding:3px}
+.band-top .pill-btn,.btn.p,.side a.on,.chip.on,.nexus .hbtn.p,.nexus .tabs2 button.on{
+ background:var(--scarlet);color:white;border-radius:8px;box-shadow:inset 0 1px #ffffff45,0 4px 15px #b0001822
+}
+.band-top .topnav a{font-weight:750;border-radius:0}
+.band-top .topnav a.on,.nexus .topnav a.on{background:transparent;box-shadow:0 3px #ff1324}
+.band-top .topnav a:hover{background:#ffffff15}
+.side{background:var(--steel);color:white;border-right:1px solid #444}
+.side .lbl,.side .hint,.side a{color:#cbcbd2}
+.side a:hover{background:#303035;color:white}
+.side .brand{font-size:21px}
+.bnav,.nexus .bnav.pub{
+ inset-inline:7px;bottom:7px;max-width:650px;margin:auto;border-radius:15px;color:white;background:#121215f7;
+ border:1px solid #46464c;box-shadow:0 5px 22px #0005;backdrop-filter:blur(12px)
+}
+.bnav a,.bnav button,.nexus .bnav.pub a{color:#dddde2}
+.bnav .on,.nexus .bnav.pub a.on{color:white;background:var(--scarlet);border-radius:10px}
+.page .card,.nexus .page .card,.alat,.nx-photo .card,.btn,.chip,.alat-ico{border-radius:11px}
+.page .card,.nexus .page .card,.alat{box-shadow:var(--shadow);border-color:var(--line)}
+.page .card:has(>h2),.card.form,.nx-photo .card{border-top:2px solid var(--red)}
+.alat-tx b{font-size:21px}
+.alat .alat-ico{background:var(--scarlet)}
+.page .fld :is(input,select,textarea):focus{outline:2px solid var(--red2);outline-offset:2px}
+.nexus .band.tall{position:relative;background:#070709;padding:98px max(18px,calc((100% - 1180px)/2)) 0;border-bottom:1px solid #555}
+.nexus .band.tall:before,.nexus .band.tall:after{content:"";position:absolute;inset:0;pointer-events:none}
+.nexus .band.tall:before{
+ top:62px;background:url('/hero-komando.jpg?v=2') calc(50% + min(20vw,285px)) bottom/auto 125.5% no-repeat;filter:saturate(1.22) contrast(1.12);
+ mask-image:linear-gradient(90deg,transparent max(30%, 50% - 180px),#000 min(64%, 50% + 230px));
+}
+.nexus .band.tall:after{
+ background:linear-gradient(117deg,#ef001833 1%,transparent 23%,transparent 91%,#f0002244 91% 93%,transparent 93.2% 94%,#be0016c4 94%),
+ linear-gradient(0deg,#08080bbc 0,transparent 17%),radial-gradient(#fa142849 1px, transparent 1.2px) left bottom/5px 5px;
+ mask-image:linear-gradient(100deg,black,transparent 22% 72%,black)
+}
+.nexus .band .hero{position:relative;z-index:1;margin:0 auto;max-width:1180px}
+.nexus .hero .slogan{font:italic 900 clamp(13px,1.5vw,18px) Bara,sans-serif;letter-spacing:.07em}
+.nexus .slogan:before{width:5px;height:1em;transform:skewX(-22deg)}
+.nexus .hero h1{font:italic 900 clamp(54px,7.5vw,102px)/.87 Bara,Arial,sans-serif;letter-spacing:-.018em;margin:10px 0 14px;filter:drop-shadow(0 3px 8px #0008)}
+.nexus .hero h1 b{background:none;color:#ff1021;-webkit-text-fill-color:currentColor}
+.nexus .hero p{max-width:min(400px,43%);font-size:14px;text-shadow:0 1px 4px black}
+.nexus .hero .cta{max-width:400px;gap:12px}
+.nexus .hbtn{min-height:46px;padding:10px;transform:skew(-7deg);border-radius:8px}
+.nexus .hbtn.o{background:#09090db3;border:1px solid #ffffffae}
+.nexus .hbtn.p:after{content:"→";margin-left:12px;font-size:20px}
+.nexus .tabs2{background:none;border:none;backdrop-filter:none;margin:23px 0 0;padding:0;max-width:350px;transform:skewX(-14deg)}
+.nexus .tabs2 button,.nexus .tabs2 button.on{border-radius:0;background-color:#212126;min-height:40px}
+.nexus .dots{display:none}
+.nexus .page{max-width:1208px;padding-top:12px}
+.quick-head{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+.quick h2{font-size:clamp(26px,3.4vw,42px);margin-right:auto}
+.quick small{font-size:12px;color:var(--mut)}
+.quick button{background:var(--card);border:1px solid #fa1629;border-radius:50%;width:36px;height:36px;font:700 21px Arial;color:var(--ink);cursor:pointer}
+.quick button:disabled{opacity:.45;cursor:default;border-color:currentColor}
+.rail{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;user-select:none;cursor:grab}
+.rail::-webkit-scrollbar{display:none}
+.nexus .rail .htile{
+ flex:0 0 calc((100% - 56px)/5);padding:4px 5px 12px;display:flex;align-items:center;gap:3px;text-align:center;
+ color:#fff;background:linear-gradient(137deg,transparent 93%,#e00018 93%),repeating-linear-gradient(135deg,#ffffff04 0 1px,transparent 1px 4px),var(--steel);
+ border:1px solid #55555b;border-radius:10px;cursor:grab;isolation:isolate;transform:none;
+}
+.rail .htile:active{cursor:grabbing}
+.nexus .rail .htile:focus-visible{outline-offset:-4px;outline-color:white}
+.nexus .rail .htile .ic{
+ display:block;width:min(100%,118px);aspect-ratio:1;height:auto;margin:-2px 0 -6px;mix-blend-mode:screen;
+ background:url('/bara/icons.png') 0 0/300% 200% no-repeat;transition:transform .25s
+}
+.rail .ic svg{display:none}
+.nexus .rail .htile:nth-child(2) .ic{background-position:50% 0}
+.nexus .rail .htile:nth-child(3) .ic{background-position:100% 0}
+.nexus .rail .htile:nth-child(4) .ic{background-position:0 100%}
+.nexus .rail .htile:nth-child(5) .ic{background-position:50% 100%}
+.nexus .rail .htile:nth-child(6) .ic{background-position:100% 100%}
+.nexus .rail .htile b{font-size:clamp(18px,2vw,26px)}
+.nexus .rail .htile>span:last-child{color:#c6c6ce;font-size:12px}
+.rail .tile-badge{z-index:1}
+.nexus .quick input[type=range]{min-height:6px;display:block;appearance:none;border:0;padding:0;width:96%;height:6px;border-radius:6px;margin:17px auto 9px;cursor:ew-resize;box-shadow:inset 0 1px 2px #0007}
+.quick input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--scarlet);box-shadow:0 1px 6px #0009}
+.quick input::-moz-range-thumb{background:var(--scarlet);border:0}
+.news-stats{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
+.news-stats:empty{display:none}
+.nexus .prog i{background:var(--scarlet)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .nexus .rail .htile:hover{border-color:#ff1e31;box-shadow:inset 0 -18px 38px #e2001822}
+ .nexus .rail .htile:hover .ic{transform:scale(1.08) rotate(-3deg)}
+ .quick button:enabled:hover,.btn.p:hover{filter:brightness(1.15)}
+}
+@media(max-width:1020px){
+ .nexus .band.tall:before{background-position:calc(50% + 19vw) bottom}
+ .rail{gap:10px}
+ .nexus .rail .htile{flex-basis:26%}
+}
+@media(max-width:700px){
+ .nexus .band-top,.band-top{padding:8px 10px;gap:6px}
+ .nexus .band-top .t1,.band-top .t1{font-size:18px}
+ .band-top .t2{font-size:10px}
+ .band-top .pill-btn{padding:0 10px;min-height:38px}
+ .nexus .band.tall{padding-top:83px;min-height:0}
+ .nexus .band.tall:before{top:56px;background-position:calc(50% + 14vw) bottom;background-size:auto 125.5%;mask-image:linear-gradient(90deg,#0002 0%,#0006 42%,black 63%)}
+ .nexus .hero h1{font-size:clamp(37px,10.7vw,64px);margin:12px 0 0}
+ .nexus .hero p{font-size:12px;margin-top:16px;max-width:47%;text-shadow:0 1px 3px #000,0 0 8px #000}
+ .nexus .hero .slogan{font-size:12px;letter-spacing:.04em;text-shadow:0 0 4px black}
+ .nexus .hero .cta{margin-top:26px;gap:7px}
+ .nexus .hbtn{font-size:13px;padding:7px 2px;min-height:42px}
+ .nexus .hbtn.p:after{display:none}
+ .nexus .tabs2{margin-top:16px;max-width:290px}
+ .quick-head{gap:6px}
+ .quick small{font-size:10px}
+ .quick button{height:32px;width:32px}
+ .nexus .rail .htile{flex-basis:42%;padding-bottom:11px}
+ .nexus .rail .htile .ic{width:102px}
+ .nexus .rail .htile>span:last-child{font-size:10px}
+ .nexus .page{gap:12px}
+}
+@media(max-width:360px){.quick small{display:none}.nexus .rail .htile{flex-basis:43%}}
+}
+
+/* Akses cepat ringkas — separuh lebar kartu pada tiap breakpoint. */
+@media screen {
+ .quick .rail{justify-content:safe center;gap:10px}
+ .nexus .quick .rail .htile{flex-basis:calc((100% - 56px)/10);padding:3px 2px 8px;gap:1px}
+ .nexus .quick .rail .htile .ic{width:min(100%,73px);margin:0}
+ .nexus .quick .rail .htile b{font-size:16px;overflow-wrap:anywhere;text-wrap:balance}
+ .nexus .quick .rail .htile>span:last-child{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .quick .rail .tile-badge{top:2px;right:2px;max-width:calc(100% - 4px);padding:2px 3px;font-size:8px}
+ .quick-head{margin-bottom:8px}
+ .quick h2{font-size:clamp(22px,2.5vw,30px)}
+}
+@media screen and (min-width:701px) and (max-width:1020px){
+ .nexus .quick .rail .htile{flex-basis:13%}
+}
+@media screen and (max-width:700px){
+ .quick .rail{gap:7px}
+ .nexus .quick .rail .htile{flex-basis:21%}
+ .nexus .quick .rail .htile .ic{width:min(100%,58px)}
+ .nexus .quick .rail .htile b{font-size:14px}
+}
+@media screen and (max-width:360px){
+ .nexus .quick .rail .htile{flex-basis:21.5%}
+ .nexus .quick .rail .htile b{font-size:13px}
+}
+@media screen and (min-width:701px){.nexus .quick .quick-head :is(button,small),.nexus .quick input[type=range]{display:none}.quick-head h2{margin:auto}}
