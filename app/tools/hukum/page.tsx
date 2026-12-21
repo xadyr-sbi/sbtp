@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
+import DokHukum from "@/components/DokHukum";
+import {hybrid,koreksi,nomor} from "@/lib/mesinHukum";
+import katalog from "@/lib/katalogHukum.json";
 import { Band, NavPublik } from "@/components/Publik";
 import { Ikon } from "@/components/ui";
 import { Memuat } from "@/components/Loading";
 import {
-  DAFTAR_UU, UU_BY_ID, cariPasal, istilahCari, ringkasUntuk,
+  DAFTAR_UU, UU_BY_ID, istilahCari, ringkasUntuk,
   LANGKAH_SERIKAT, LANGKAH_TANPA_SERIKAT, type Pasal,
 } from "@/lib/hukum";
 
@@ -40,7 +43,7 @@ export default function Hukum() {
           .then((arr: Pasal[]) => arr.map((p) => ({ ...p, uu: u.id })))
           .catch(() => [] as Pasal[])
       )
-    ).then((all) => setData(all.flat())).catch(() => setGagal(true));
+    ).then((all) => {setData(all.flat());setGagal(all.some(a=>!a.length))}).catch(() => setGagal(true));
   }, []);
 
   const byNo = useMemo(() => {
@@ -49,9 +52,38 @@ export default function Hukum() {
     return m;
   }, [data]);
 
-  const terms = useMemo(() => istilahCari(q), [q]);
-  const ringkas = useMemo(() => (q.trim() ? ringkasUntuk(q) : null), [q]);
-  const hasilSemua = useMemo(() => (data && q.trim() ? cariPasal(q, data) : []), [data, q]);
+  const [mode,modeSet]=useState("off");
+  const [filter,filterSet]=useState("");
+  const worker=useRef<Worker|null>(null);
+  const [semantic,update]=useState<{q:string;scores:Record<string,number>}>({q:"",scores:{}});
+  const clean=koreksi(q);
+  const terms = useMemo(() => istilahCari(clean), [clean]);
+  useEffect(()=>()=>worker.current?.terminate(),[]);
+  function stop(next="off"){worker.current?.terminate();worker.current=null;modeSet(next);update({q:"",scores:{}})}
+  function start(){
+    modeSet("loading");
+    try{
+      const w=new Worker("/k-ai/search.mjs",{type:"module"});
+      worker.current=w;
+      w.onerror=()=>{if(worker.current===w)stop("error")};
+      w.onmessage=({data})=>{
+        if(worker.current!==w)return;
+        if(data.failed)stop("error");
+        else if(data.ready)modeSet("ready");
+        else update(data);
+      };
+    }catch{stop("error")}
+  }
+  useEffect(()=>{
+    if(mode!=="ready"||clean.length<3||nomor(clean)!==null)return;
+    const t=setTimeout(()=>worker.current?.postMessage(clean),420);
+    return ()=>clearTimeout(t);
+  },[mode,clean]);
+  const pending=mode==="ready"&&clean.length>=3&&nomor(clean)===null&&semantic.q!==clean;
+  const links=katalog.filter(r=>r.slice(1,4).join(" ").toLowerCase().includes(filter.toLowerCase().trim()));
+
+  const ringkas = useMemo(() => (clean && nomor(clean)===null ? ringkasUntuk(clean) : null), [clean]);
+  const hasilSemua = useMemo(() => (data && q.trim() ? hybrid(q,data,semantic.q===clean?semantic.scores:{}) : []), [data,q,semantic,clean]);
   const hasil = useMemo(() => (fUU ? hasilSemua.filter((h) => h.p.uu === fUU) : hasilSemua), [hasilSemua, fUU]);
 
   return (
@@ -59,29 +91,46 @@ export default function Hukum() {
       <Band kanan={<span />}>
         <div className="hero">
           <div className="slogan">Referensi hukum</div>
-          <h1>Hukum Ketenagakerjaan</h1>
-          <p>Cari hak Anda di UU ketenagakerjaan. Ketik kata sehari-hari pun bisa — mis. &ldquo;demo&rdquo;, &ldquo;dipecat&rdquo;, &ldquo;gaji telat&rdquo;.</p>
+          <h1>Ketenagakerjaan <span style={{color:"#ff4355"}}>AI</span></h1>
         </div>
       </Band>
 
       <main className="page" style={{ maxWidth: 760 }}>
+        <section className="card" style={{borderTop:"3px solid var(--red)"}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
+            <h2 aria-live="polite">{mode==="loading"?"Memuat AI…":mode==="error"?"AI lokal tidak tersedia":"AI lokal"}</h2>
+            <button type="button" role="switch" aria-label="AI lokal" aria-checked={mode==="ready"||mode==="loading"}
+              onClick={()=>mode==="off"||mode==="error"?start():stop()}
+              style={{display:"flex",alignItems:"center",gap:8,border:"1px solid #ffffff35",borderRadius:30,color:"white",background:mode==="ready"||mode==="loading"?"#ce1026":"#494951",fontWeight:800,fontSize:13,padding:"7px 10px",cursor:"pointer",flexDirection:mode==="ready"||mode==="loading"?"row-reverse":"row"}}>
+              <span aria-hidden="true" style={{width:24,height:24,borderRadius:"50%",background:"#fff"}}/>
+              {mode==="ready"?"ON":mode==="loading"?"…":"OFF"}
+            </button>
+          </div>
+        </section>
         <div className="hk-cari">
           <Ikon n="cari" s={20} />
           <input
-            autoFocus value={q} onChange={(e) => setQ(e.target.value)}
+            maxLength={240} value={q} onChange={(e) => {setQ(e.target.value);setFUU("")}}
             placeholder="Ketik masalah atau kata kunci…" inputMode="search" aria-label="Cari pasal"
           />
           {q && <button className="hk-x" onClick={() => setQ("")} aria-label="Hapus">×</button>}
         </div>
         <div className="hk-chips">
           {(semuaChip ? CHIP : CHIP.slice(0, 14)).map((c) => (
-            <button key={c} className="hk-chip" onClick={() => setQ(c)}>{c}</button>
+            <button key={c} className="hk-chip" onClick={() => {setQ(c);setFUU("")}}>{c}</button>
           ))}
           <button className="hk-chip hk-chipmore" onClick={() => setSemuaChip(!semuaChip)}>
             {semuaChip ? "− sembunyikan" : `+ ${CHIP.length - 14} lainnya`}
           </button>
         </div>
 
+        {clean!==q.trim().toLowerCase()&&clean&&<small>Ditafsirkan sebagai <b>{clean}</b></small>}
+        {pending&&<small role="status">Mencocokkan makna di perangkat…</small>}
+        <DokHukum q={q}/>
+          <details><summary style={{cursor:"pointer"}}>Pustaka hukum · 33 tautan JDIH</summary>
+          <p className="hint">Direktori awal 21 Desember 2026. Periksa perubahan dan status pada JDIH. Tautan tidak otomatis menjadi teks pencarian.</p>
+          <input style={{width:"100%"}} value={filter} onChange={e=>filterSet(e.target.value)} placeholder="Cari topik, nomor atau tahun" aria-label="Saring pustaka"/>
+          <div style={{maxHeight:270,overflow:"auto"}}>{links.map(([id,code,name,topic,url])=><p key={id}><a href={url} target="_blank" rel="noreferrer"><b>{code}</b> · {name} ↗</a> <small>{topic}</small></p>)}{!links.length&&"Tidak ditemukan"}</div></details>
         {/* Langkah penyelesaian */}
         <div className="hk-langkah">
           <button className="hk-lhead" onClick={() => setBuka(!buka)} aria-expanded={buka}>
@@ -104,13 +153,13 @@ export default function Hukum() {
           )}
         </div>
 
-        {gagal && <p className="err">Gagal memuat data hukum. Coba muat ulang halaman.</p>}
+        {gagal && <p className="err">Sebagian atau seluruh data hukum gagal dimuat. Coba muat ulang halaman.</p>}
         {!data && !gagal && <Memuat />}
 
         {/* Ringkasan topik */}
         {data && q.trim() && ringkas && (
           <div className="hk-rangkum">
-            <div className="hk-rtag">RINGKASAN</div>
+            <div className="hk-rtag">RINGKASAN BAWAAN • PERIKSA SUMBER</div>
             <b>{ringkas.judul}</b>
             <p>{ringkas.isi}</p>
             <span className="hk-rlihat">📖 Lihat {ringkas.lihat}</span>
@@ -140,6 +189,7 @@ export default function Hukum() {
                 <b>Pasal {p.no}</b>
                 <span><em className="hk-uu">{UU_BY_ID[p.uu]?.singkat}</em> · BAB {p.bab} · {p.babJudul}</span>
               </div>
+              <a className="small" href={p.uu==="uu21-2000"?"https://jdih.kemnaker.go.id/peraturan/detail/32":"https://jdih.kemnaker.go.id/peraturan/detail/3126"} target="_blank" rel="noreferrer">Periksa naskah JDIH ↗</a>
               <div className="hk-teks" dangerouslySetInnerHTML={{ __html: sorot(p.teks, terms) }} />
 
               {p.sanksi && p.sanksi.length > 0 && (

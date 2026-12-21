@@ -976,4 +976,10 @@ end $FUNC$;
 grant execute on function public.snake_simpan(int) to authenticated;
 `,
   },
+
+  {
+    nama: "031_ketenagakerjaan_ai",
+    ket: "Ketenagakerjaan AI - Pustaka hukum dan pengelolaan dokumen pengurus",
+    sql: "-- Opsional. Hanya jalankan di proyek uji yang sudah memiliki pengguna dan is_pengurus().\n\ncreate table if not exists public.fsbi_hukum_ai (\n id uuid primary key default gen_random_uuid(),\n judul text not null check(char_length(trim(judul)) between 1 and 160),\n sumber text not null check(char_length(trim(sumber)) between 1 and 500),\n isi text not null check(char_length(trim(isi)) between 1 and 500000),\n akses text not null default 'pengurus' check(akses in ('pengurus','anggota','publik')),\n status text not null default 'draf' check(status in ('draf','terbit','arsip')),\n dibuat timestamptz default now() not null\n);\nalter table public.fsbi_hukum_ai enable row level security;\nrevoke all on public.fsbi_hukum_ai from public,anon,authenticated;\ngrant select on public.fsbi_hukum_ai to anon,authenticated;\ngrant insert,update on public.fsbi_hukum_ai to authenticated;\ndrop policy if exists hukum_baca on public.fsbi_hukum_ai;\ncreate policy hukum_baca on public.fsbi_hukum_ai for select to anon,authenticated\nusing (status='terbit' and akses='publik');\ndrop policy if exists hukum_anggota on public.fsbi_hukum_ai;\ncreate policy hukum_anggota on public.fsbi_hukum_ai for select to authenticated\nusing (status='terbit' and akses='anggota' and exists(select 1 from public.pengguna where user_id=auth.uid() and peran='anggota'));\ndrop policy if exists hukum_kelola on public.fsbi_hukum_ai;\ncreate policy hukum_kelola on public.fsbi_hukum_ai for all to authenticated\nusing (public.is_pengurus()) with check(public.is_pengurus());",
+  },
 ];

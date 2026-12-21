@@ -16,6 +16,7 @@ export const MENU_P: { href: string; label: string; ikon: string; hp?: boolean; 
   { href: "/p/kuis", label: "Kuis Lomba", ikon: "kuis" },
   { href: "/p/berita", label: "Berita", ikon: "news" },
   { href: "/p/surat", label: "Surat", ikon: "doc" },
+  { href: "/p/hukum", label: "Ketenagakerjaan AI", ikon: "hukum" },
   { href: "/p/bacaan", label: "Bacaan & keuangan", ikon: "book" },
   { href: "/p/broadcast", label: "Broadcast WA", ikon: "wa" },
   { href: "/p/tools", label: "Tools pengurus", ikon: "tools" },
