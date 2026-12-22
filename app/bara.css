@@ -163,6 +163,7 @@ body,.nexus{background:radial-gradient(ellipse at 95% 0,#df002410,transparent 50
 
 /* Urutan kartu pada tab Ringkasan di HP, termasuk saat memuat data. */
 @media screen and (max-width:700px) {
+  .ringkasan-beranda > .kuis-note { order:-3 }
   .ringkasan-beranda > .angka-beranda { order:-2 }
   .ringkasan-beranda > .quick { order:-1 }
 }
