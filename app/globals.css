@@ -581,6 +581,7 @@ input[type=file]::file-selector-button{font:inherit;font-weight:var(--fw-700,700
 .det-grid .kv.full{grid-column:1/-1}
 .det-grid .kv dt{font-size:12px;line-height:1.3}
 .det-grid .kv dd{line-height:1.35}
+.dl dd.kv-dd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .det-grid .kv dd.kv-dd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .salin{flex:0 0 auto;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--sand);color:var(--mut);cursor:pointer;padding:0;transition:background .15s,color .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
 .salin:hover{color:var(--red);border-color:var(--red)}
