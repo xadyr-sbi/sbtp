@@ -33,7 +33,7 @@ export default function BerandaPengurus() {
       const s = sb();
       const [a, k, kas, iur, h] = await Promise.all([
         s.from("aduan").select("id", { count: "exact", head: true }).eq("ditangani", false),
-        s.from("keluhan").select("id,nomor,tgl,judul,status,dept,nama").neq("status", "Selesai").order("tgl"),
+        s.from("keluhan").select("id,nomor,tgl,judul,status,dept,nama").neq("status", "Selesai").order("created_at", { ascending: false }).order("id", { ascending: false }),
         ambilPengaturan<Kas>("kas", {}),
         semua<Iuran>("iuran"),
         s.from("karyawan").select("iuran").eq("serikat", true).eq("status", "AKTIF").range(0, 4999),
@@ -65,7 +65,7 @@ export default function BerandaPengurus() {
         <section className="card">
           <h2>Perlu ditindaklanjuti</h2>
           <BannerDb />
-          {adu > 0 && <Link href="/p/keluhan" className="todo r"><span className="dot" style={{ background: "var(--red)" }} /><span className="tx small" style={{ flex: 1 }}><b>{adu} keluhan baru dari formulir</b><br /><span className="mut">Periksa dan jadikan keluhan resmi</span></span><Ikon n="right" s={18} /></Link>}
+          {adu > 0 && <Link href="/p/keluhan" className="todo r"><span className="dot" style={{ background: "var(--red)" }} /><span className="tx small" style={{ flex: 1 }}><b>{adu} keluhan baru dari formulir</b><br /><span className="mut">Periksa pembaruan database 034 di Pengaturan</span></span><Ikon n="right" s={18} /></Link>}
           {kel.slice(0, 3).map((k) => (
             <Link key={k.id} href={`/p/keluhan?buka=${k.id}`} className="todo"><span className="dot" style={{ background: "var(--yel)" }} /><span className="tx small" style={{ flex: 1 }}><b>{k.nomor?.split("/")[0]} · {k.judul}</b><br /><span className="mut">{k.dept} · {k.status}</span></span><Ikon n="right" s={18} /></Link>
           ))}

@@ -1155,4 +1155,84 @@ revoke all on function public.ci_catat(jsonb) from public,anon;
 grant execute on function public.ci_catat(jsonb) to authenticated;
 `,
   },
+  {
+    nama: "034_keluhan_langsung",
+    ket: "Catat otomatis semua kiriman baru dan aduan tertunda sebagai keluhan Baru, sesuai waktu kirim.",
+    sql: `
+-- Kunci pengiriman selama pemasangan dan pemrosesan antrean lama.
+lock table public.aduan in share row exclusive mode;
+alter table public.keluhan add column sumber_aduan uuid unique;
+create index keluhan_terbaru_idx on public.keluhan(created_at desc,id desc);
+create table public.keluhan_urutan (
+  tahun int primary key, angka bigint not null
+);
+alter table public.keluhan_urutan enable row level security;
+revoke all on public.keluhan_urutan from public,anon,authenticated;
+insert into public.keluhan_urutan(tahun,angka)
+select extract(year from k.tgl)::int,
+       greatest(count(*),coalesce(max(substring(k.nomor from '^KEL-([0-9]{1,15})')::bigint),0))
+from public.keluhan k group by 1;
+
+create function public.proses_aduan_baru(p_id uuid) returns void
+language plpgsql security definer set search_path = '' as $fn$
+declare
+  a public.aduan%rowtype;
+  peg public.karyawan%rowtype;
+  d jsonb; org jsonb; staf text; t date; urut bigint; reg text; anonim boolean;
+begin
+  select * into a from public.aduan where id=p_id and not ditangani for update;
+  if not found then return; end if;
+  d := a.data;
+  t := (a.created_at at time zone 'Asia/Jakarta')::date;
+  anonim := coalesce(d->>'anonim','false')='true';
+  if not anonim then
+    select p.no_staff into staf from public.pengguna p where p.user_id=a.user_id and p.peran='anggota';
+    if staf is null and a.user_id is null then
+      staf := nullif(coalesce(a.no_staff,d->>'no'),'');
+    end if;
+    select * into peg from public.karyawan where no_staff=staf;
+  end if;
+  select cfg.v into org from public.pengaturan cfg where cfg.k='org';
+  insert into public.keluhan_urutan as u(tahun,angka)
+    values(extract(year from t)::int,1)
+    on conflict(tahun) do update set angka=u.angka+1 returning angka into urut;
+  reg := 'KEL-' || lpad(urut::text,greatest(3,length(urut::text)),'0') || '/' ||
+    regexp_replace(coalesce(org->>'kode',''),'^ex/','') || '/' ||
+    trim(to_char(t::timestamp,'RM')) || '/' || to_char(t::timestamp,'YYYY');
+  insert into public.keluhan(sumber_aduan,created_at,tgl,kat,status,pic,judul,kro,tun,nomor,
+    no_staff,nama,dept,posisi,serikat,telp,user_id)
+  values(a.id,a.created_at,t,coalesce(nullif(d->>'kat',''),'Lainnya'),'Baru',
+    coalesce(org->>'ketua',''),coalesce(nullif(d->>'judul',''),'(tanpa judul)'),
+    coalesce(d->>'kro',''),coalesce(d->>'tun',''),reg,
+    staf,case when anonim then '(tanpa nama)' else coalesce(peg.nama,nullif(d->>'nama',''),'(tanpa nama)') end,
+    coalesce(peg.dept,d->>'dept',''),peg.posisi,
+    case when peg.no_staff is null then '' when peg.serikat then 'ANGGOTA' else 'NON ANGGOTA' end,
+    case when not anonim then coalesce(nullif(d->>'wa',''),peg.telp,peg.hp) end,a.user_id)
+  on conflict(sumber_aduan) do nothing;
+  update public.aduan set ditangani=true where id=a.id;
+end $fn$;
+revoke all on function public.proses_aduan_baru(uuid) from public,anon,authenticated;
+
+create or replace function public.aduan_ke_keluhan() returns trigger
+language plpgsql security definer set search_path = '' as $fn$
+begin
+  perform public.proses_aduan_baru(new.id);
+  return new;
+end $fn$;
+drop trigger if exists aduan_ke_keluhan on public.aduan;
+create trigger aduan_ke_keluhan after insert on public.aduan
+  for each row execute function public.aduan_ke_keluhan();
+drop policy if exists "kirim aduan" on public.aduan;
+create policy "kirim aduan" on public.aduan for insert to authenticated
+  with check (not ditangani and user_id=auth.uid());
+
+do $lama$
+declare v_id uuid;
+begin
+  for v_id in select id from public.aduan where not ditangani order by created_at,id loop
+    perform public.proses_aduan_baru(v_id);
+  end loop;
+end $lama$;
+`,
+  },
 ];

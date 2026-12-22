@@ -33,7 +33,7 @@ function Isi() {
 
   const muat = useCallback(async () => {
     const [a, b] = await Promise.all([
-      sb().from("keluhan").select("*").order("tgl", { ascending: false }).limit(5000),
+      sb().from("keluhan").select("*").order("created_at", { ascending: false }).order("id", { ascending: false }).limit(5000),
       sb().from("aduan").select("*").eq("ditangani", false).order("created_at", { ascending: false }),
     ]);
     setL((a.data as Keluhan[]) || []);
@@ -90,30 +90,6 @@ function Isi() {
     muat();
   }
 
-  async function jadikan(a: Aduan) {
-    const d = a.data || {};
-    const k = kar.find((x) => String(x.no_staff) === String(d.no || a.no_staff || "").trim());
-    const tgl = lokal(a.created_at);
-    const row: Form = {
-      tgl, kat: KAT.includes(d.kat || "") ? d.kat : "Lainnya", status: "Baru", pic: org.ketua, judul: d.judul || "(tanpa judul)", kro: d.kro || "", tun: d.tun || "",
-      ...(k ? pelapor(k) : { no_staff: d.no || null, nama: d.nama || "(tanpa nama)", dept: d.dept || "", serikat: "" }),
-      telp: d.wa || k?.telp || null,
-      user_id: a.user_id || null,
-    };
-    row.nomor = await nomorBaru(tgl);
-    const { error } = await sb().from("keluhan").insert(row);
-    if (error) { toast(error.message); return; }
-    await sb().from("aduan").update({ ditangani: true }).eq("id", a.id);
-    toast("Masuk daftar keluhan sebagai " + row.nomor);
-    muat();
-  }
-
-  async function hapusAduan(a: Aduan) {
-    if (!confirm(`Hapus aduan "${a.data.judul}" permanen?`)) return;
-    await sb().from("aduan").delete().eq("id", a.id);
-    muat();
-  }
-
   const tampil = useMemo(() => {
     const s = q.toLowerCase();
     return (L || []).filter((k) => (!fSt || (fSt === "open" ? OPEN(k) : k.status === fSt)) && (!s || [k.nama, k.no_staff, k.judul, k.kat, k.dept, k.nomor].join(" ").toLowerCase().includes(s)));
@@ -148,7 +124,8 @@ function Isi() {
 
       {adu.length > 0 && (
         <section className="card" style={{ borderColor: "var(--red)" }}>
-          <div className="row-h"><h2>Masuk dari formulir ({adu.length})</h2><button className="btn s" onClick={muat}>Muat ulang</button></div>
+          <h2>Kiriman tertunda ({adu.length})</h2>
+          <p className="hint">Pasang pembaruan 034 di <a href="/p/pengaturan#database">Pengaturan</a> untuk mencatat kiriman ini secara otomatis.</p>
           {adu.map((a) => {
             const d = a.data || {};
             return (
@@ -156,11 +133,6 @@ function Isi() {
                 <div className="small"><b>{d.judul}</b> <span className="tag">{d.kat}</span><br /><span className="mut">{tglID(lokal(a.created_at))} · {d.nama || "Tanpa nama"}{d.no ? " · " + d.no : ""} · {d.dept || "-"}{d.wa ? " · WA " + d.wa : ""}</span></div>
                 <p className="small" style={{ margin: 0, whiteSpace: "pre-wrap" }}>{d.kro}</p>
                 {d.tun && <p className="hint" style={{ whiteSpace: "pre-wrap" }}>Harapan: {d.tun}</p>}
-                <div className="btns">
-                  <button className="btn p s" onClick={() => jadikan(a)}>Jadikan keluhan</button>
-                  {waLink(d.wa) && <a className="btn s wa" href={waLink(d.wa)} target="_blank" rel="noopener">WA</a>}
-                  <button className="btn s x" onClick={() => hapusAduan(a)}>Hapus</button>
-                </div>
               </div>
             );
           })}
@@ -169,7 +141,7 @@ function Isi() {
 
       <div className="cols">
         <section className="card">
-          <h2>Daftar keluhan</h2>
+          <div className="row-h"><h2>Daftar keluhan</h2><button className="btn s" onClick={muat}>Muat ulang</button></div>
           <div className="tools">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari keluhan" />
             <select value={fSt} onChange={(e) => setFSt(e.target.value)} aria-label="Saring status"><option value="">Semua status</option><option value="open">Belum selesai</option>{STS.map((s) => <option key={s}>{s}</option>)}</select>

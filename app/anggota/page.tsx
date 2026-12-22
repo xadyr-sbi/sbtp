@@ -52,7 +52,7 @@ export default function HalAnggota() {
       const [a, b, c, d, o] = await Promise.all([
         s.from("karyawan").select("*").eq("no_staff", p.no_staff).maybeSingle(),
         s.from("foto").select("data").eq("no_staff", p.no_staff).maybeSingle(),
-        s.from("keluhan").select("id,nomor,tgl,kat,status,judul,kro,tun,info,selesai").or(`no_staff.eq.${p.no_staff},user_id.eq.${user.id}`).order("tgl", { ascending: false }),
+        s.from("keluhan").select("id,nomor,tgl,kat,status,judul,kro,tun,info,selesai").or(`no_staff.eq.${p.no_staff},user_id.eq.${user.id}`).order("created_at", { ascending: false }).order("id", { ascending: false }),
         s.from("aduan").select("*").eq("user_id", user.id).eq("ditangani", false).order("created_at", { ascending: false }),
         s.from("pengaturan").select("v").eq("k", "org").maybeSingle(),
       ]);
