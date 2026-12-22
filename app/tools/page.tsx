@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { Band, NavPublik } from "@/components/Publik";
 import { Ikon } from "@/components/ui";
 
-export const metadata: Metadata = {
-  title: "Tools buruh — SBTP-FSBI",
-  description: "Kalender hitung lembur dan kalkulator pesangon PHK menurut UU 27/2026.",
-};
+export const metadata = pageMeta("/tools");
 
 const ALAT: { href: string; ikon: string; judul: string; isi: string; tag: string[]; luar?: boolean }[] = [
   {

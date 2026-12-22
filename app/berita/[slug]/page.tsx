@@ -1,3 +1,4 @@
+import { base, site } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -20,11 +21,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const b = await ambil((await params).slug);
   if (!b) return { title: "Berita tidak ditemukan" };
   const desc = ringkasDari(b);
+  const url = base + "/berita/" + encodeURIComponent(b.slug);
+  const images = [b.foto || base + "/logo.png"];
   return {
     title: `${b.judul} | SBTP-FSBI`,
     description: desc,
-    openGraph: { title: b.judul, description: desc, type: "article", images: b.foto ? [{ url: b.foto }] : undefined },
-    twitter: { card: b.foto ? "summary_large_image" : "summary", title: b.judul, description: desc },
+    alternates: { canonical: url },
+    openGraph: { title: b.judul, description: desc, type: "article", url, siteName: site, images },
+    twitter: { images, card: b.foto ? "summary_large_image" : "summary", title: b.judul, description: desc },
   };
 }
 

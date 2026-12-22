@@ -1,12 +1,12 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Band, NavPublik } from "@/components/Publik";
 import { Headline, BarisBerita, Terpopuler } from "@/components/KartuBerita";
 import { sbServer } from "@/lib/supabase/server";
 import { KAT_BERITA, KAT_DIHAPUS, type Berita } from "@/lib/berita";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Berita SBTP-FSBI", description: "Kabar kegiatan, advokasi, dan pengumuman SBTP-FSBI PT. Global Way Indonesia." };
+export const metadata = pageMeta("/berita");
 
 const KOLOM = "id,slug,judul,kategori,ringkas,foto,foto_ket,utama,terbit_at,dibaca";
 
