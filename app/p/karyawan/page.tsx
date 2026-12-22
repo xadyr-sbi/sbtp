@@ -7,14 +7,43 @@ import { PBand } from "@/components/ShellPengurus";
 import { Ikon, Sheet, toast, TombolSalin } from "@/components/ui";
 import { Kerangka, Memuat } from "@/components/Loading";
 import { sb } from "@/lib/supabase/client";
-import { ambilKaryawan, lupakanKaryawan } from "@/lib/data";
+import { siapkanPdf, pdfKaryawan, unduhPdf } from "@/lib/pdf";
+import { ambilKaryawan, lupakanKaryawan, useOrg } from "@/lib/data";
 import { bacaKaryawan } from "@/lib/excel";
 import { csv, num, tglID, tglS, today, unduh, waLink, jkPendek, resizeImage } from "@/lib/fmt";
 import type { Karyawan } from "@/lib/types";
 
 const PER = 50;
 
+function rincian(det: Karyawan) {
+  return ([
+    ["Pekerjaan", [["Departemen", det.dept], ["Posisi", det.posisi], ["Tanggal masuk", tglID(det.masuk)], ["Status kerja", det.status]]],
+    ["Data diri", [["Jenis kelamin", det.jk], ["Status kawin", det.kawin], ["Tanggal lahir", tglID(det.lahir)], ["NIK KTP", det.nik], ["No. KPJ", det.kpj], ["Alamat", det.alamat]]],
+    ["Kontak", [["No. telp", det.telp], ["No. keluarga", det.hp]]],
+  ] as [string, [string, string | null][]][]);
+}
+
 function Isi() {
+  const { org } = useOrg();
+  const [membuatPdf, setMembuatPdf] = useState(false);
+
+  async function unduhKaryawan(k: Karyawan) {
+    if (membuatPdf) return;
+    setMembuatPdf(true);
+    try {
+      await siapkanPdf();
+      const doc = pdfKaryawan(org, [
+        ["Identitas", [["Nama", k.nama], ["No. staf", k.no_staff], ["Keanggotaan", k.serikat ? "Anggota FSBI" : "Non anggota"]]],
+        ...rincian(k),
+      ]);
+      unduhPdf(doc, "Data-Karyawan-" + k.no_staff.replace(/[^a-zA-Z0-9_-]/g, "_") + ".pdf");
+    } catch {
+      toast("PDF gagal dibuat. Periksa koneksi dan coba lagi.");
+    } finally {
+      setMembuatPdf(false);
+    }
+  }
+
   const sp = useSearchParams();
   const [L, setL] = useState<Karyawan[] | null>(null);
   const [q, setQ] = useState(sp.get("q") || "");
@@ -182,11 +211,7 @@ function Isi() {
             </div>
             </div>
             <div className="det-grid">
-            {([
-              ["Pekerjaan", [["Departemen", det.dept], ["Posisi", det.posisi], ["Tanggal masuk", tglID(det.masuk)], ["Status kerja", det.status]]],
-              ["Data diri", [["Jenis kelamin", det.jk], ["Status kawin", det.kawin], ["Tanggal lahir", tglID(det.lahir)], ["NIK KTP", det.nik], ["No. KPJ", det.kpj], ["Alamat", det.alamat]]],
-              ["Kontak", [["No. telp", det.telp], ["No. keluarga", det.hp]]],
-            ] as [string, [string, string | null][]][]).map(([judul, isi], gi) => (
+            {rincian(det).map(([judul, isi], gi) => (
               <section key={judul} className={"dl-grup g" + gi}>
                 <h3>{judul}</h3>
                 <dl className="dl">
@@ -195,7 +220,19 @@ function Isi() {
                     return (
                       <div key={x} className={"kv" + (x === "Alamat" ? " full" : "")}>
                         <dt>{x}</dt>
-                        <dd className={salin ? "kv-dd" : undefined}>{y || "-"}{salin && <TombolSalin teks={y as string} label={x} />}</dd>
+                        <dd className={salin || x === "No. keluarga" ? "kv-dd" : undefined}
+                          style={x === "No. keluarga" ? { flexWrap: "nowrap", gap: 6 } : undefined}>
+                          {y || "-"}
+                          {salin && <TombolSalin teks={y as string} label={x} />}
+                          {x === "No. keluarga" && (
+                            <button type="button" className="btn p s" disabled={membuatPdf}
+                              aria-label="Unduh PDF data karyawan" title="Unduh PDF data karyawan"
+                              style={{ flexShrink: 0, minHeight: 34, padding: "0 7px", gap: 4, fontSize: 12 }}
+                              onClick={() => unduhKaryawan(det)}>
+                              <Ikon n="down" s={15} />{membuatPdf ? "…" : "PDF"}
+                            </button>
+                          )}
+                        </dd>
                       </div>
                     );
                   })}

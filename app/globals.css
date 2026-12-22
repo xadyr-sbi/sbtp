@@ -1149,3 +1149,10 @@ html.anim .reveal.d3{transition-delay:.21s}
     font-weight:600!important;
   }
 }
+
+@media(max-width:699px){
+  .det-grid .g2 .dl{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+}
+@media(max-width:359px){
+  .det-grid .g2 .dl{grid-template-columns:minmax(0,1fr)}
+}

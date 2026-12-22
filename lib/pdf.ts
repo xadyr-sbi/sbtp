@@ -97,6 +97,24 @@ function kaki(doc: JsPDF, alamat: string) {
   }
 }
 
+export function pdfKaryawan(org: Org, bagian: [string, [string, string | null][]][]) {
+  const { doc, y, L, R } = dokumen(org, "DATA KARYAWAN", "Dokumen internal pengurus");
+  const body = bagian.flatMap(([judul, baris]) => [
+    [{ content: judul.toUpperCase(), colSpan: 2, styles: {
+      fillColor: [248, 237, 240], textColor: MERAH, fontStyle: "bold", fontSize: 9,
+    } }],
+    ...baris.map(([label, nilai]) => [label, String(nilai ?? "").trim() || "-"]),
+  ]);
+  (mod as Mod).autoTable(doc, {
+    startY: y, body, theme: "plain", margin: { left: L, right: 210 - R, bottom: 18 },
+    styles: { fontSize: 10.5, cellPadding: 2.3, textColor: [30, 30, 30], overflow: "linebreak" },
+    columnStyles: { 0: { cellWidth: 52, textColor: [85, 85, 85] }, 1: { fontStyle: "bold" } },
+    rowPageBreak: "avoid",
+  });
+  kaki(doc, "fsbimadiun.or.id");
+  return doc;
+}
+
 // ---------------- rekap lembur ----------------
 export type BarisLembur = { tgl: string; jenis: string; jam: string; ctt?: string; rp: number };
 export function pdfLembur(o: {
