@@ -42,10 +42,15 @@ export default function HalAnggota() {
   useEffect(() => {
     (async () => {
       const s = sb();
-      const { data: { user } } = await s.auth.getUser();
+      const { data: { user }, error: authError } = await s.auth.getUser();
+      if (!user && authError && authError.name !== "AuthSessionMissingError") {
+        setErr("Sesi belum dapat diperiksa. Periksa koneksi dan muat ulang halaman.");
+        return;
+      }
       if (!user) return router.replace("/masuk");
       // keanggotaan non-aktif / bukan anggota serikat: keluarkan sesi
-      const { data: aktif } = await s.rpc("akun_aktif");
+      const { data: aktif, error: cekError } = await s.rpc("akun_aktif");
+      if (cekError || aktif == null) { setErr("Status anggota belum dapat diperiksa. Muat ulang halaman."); return; }
       if (aktif === false) { await s.auth.signOut(); return router.replace("/masuk"); }
       const { data: p } = await s.from("pengguna").select("no_staff").eq("user_id", user.id).maybeSingle();
       if (!p?.no_staff) { setErr("Akun ini belum terhubung ke data anggota. Hubungi pengurus."); return; }

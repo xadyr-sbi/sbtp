@@ -14,6 +14,8 @@ export function sb(): SupabaseClient {
       ? window.location.origin + "/sb"
       : process.env.NEXT_PUBLIC_SUPABASE_URL!;
   client = createBrowserClient(url, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    // Simpan sesi di browser dan perbarui token melalui Supabase.
+    auth: { persistSession: true, autoRefreshToken: true },
     cookieOptions: { name: COOKIE },
   });
   return client;

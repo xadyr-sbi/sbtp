@@ -61,7 +61,12 @@ export default function Masuk() {
     finally { setProses(false); }
   }
 
-  useEffect(() => { arahkan(router); }, [router]);
+  useEffect(() => {
+    const pulihkan = () => { void arahkan(router); };
+    pulihkan();
+    window.addEventListener("online", pulihkan);
+    return () => window.removeEventListener("online", pulihkan);
+  }, [router]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

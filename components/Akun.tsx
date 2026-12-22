@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sb } from "@/lib/supabase/client";
-import { Ikon } from "./ui";
+import { Ikon, toast } from "./ui";
 import { Lonceng } from "./Lonceng";
 
 export type Akun = { peran: "pengurus" | "anggota" | null; nama: string; no: string | null } | null;
@@ -13,9 +13,11 @@ let cache: Akun | undefined;
 const subs = new Set<(a: Akun) => void>();
 
 async function muatAkun(): Promise<Akun> {
-  const { data: { user } } = await sb().auth.getUser();
+  const { data: { user }, error } = await sb().auth.getUser();
+  if (error && error.name !== "AuthSessionMissingError") throw error;
   if (!user) return null;
-  const { data } = await sb().from("pengguna").select("peran,nama,no_staff").eq("user_id", user.id).maybeSingle();
+  const { data, error: profil } = await sb().from("pengguna").select("peran,nama,no_staff").eq("user_id", user.id).maybeSingle();
+  if (profil) throw profil;
   return { peran: (data?.peran as "pengurus" | "anggota") ?? null, nama: data?.nama || user.email?.split("@")[0] || "Akun", no: data?.no_staff ?? null };
 }
 
@@ -23,12 +25,41 @@ export function useAkun() {
   const [a, setA] = useState<Akun | undefined>(cache);
   useEffect(() => {
     subs.add(setA);
-    if (cache === undefined) muatAkun().then((x) => { cache = x; subs.forEach((f) => f(x)); }).catch(() => { cache = null; setA(null); });
+    let versi = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    function perbarui() {
+      const v = ++versi;
+      clearTimeout(timer);
+      // Jalankan di luar callback auth agar pembaruan token tidak saling menunggu.
+      timer = setTimeout(async () => {
+        try {
+          const nilai = await muatAkun();
+          if (v !== versi) return;
+          cache = nilai;
+          subs.forEach(f => f(nilai));
+        } catch {
+          if (v === versi && cache === undefined) setA(null);
+        }
+      }, 0);
+    }
     const { data } = sb().auth.onAuthStateChange((ev) => {
-      if (ev === "SIGNED_OUT") { cache = null; subs.forEach((f) => f(null)); }
-      if (ev === "SIGNED_IN") muatAkun().then((x) => { cache = x; subs.forEach((f) => f(x)); });
+      if (ev === "SIGNED_OUT") {
+        versi++;
+        clearTimeout(timer);
+        cache = null;
+        subs.forEach(f => f(null));
+      } else if (ev === "INITIAL_SESSION" || ev === "SIGNED_IN" || ev === "TOKEN_REFRESHED") {
+        perbarui();
+      }
     });
-    return () => { subs.delete(setA); data.subscription.unsubscribe(); };
+    window.addEventListener("online", perbarui);
+    return () => {
+      versi++;
+      clearTimeout(timer);
+      window.removeEventListener("online", perbarui);
+      subs.delete(setA);
+      data.subscription.unsubscribe();
+    };
   }, []);
   return a;
 }
@@ -53,7 +84,8 @@ export function TombolAkun() {
 
   async function keluar() {
     setBuka(false);
-    await sb().auth.signOut();
+    const { error } = await sb().auth.signOut({ scope: a?.peran === "pengurus" ? "global" : "local" });
+    if (error) { toast("Belum berhasil keluar. Periksa koneksi lalu coba lagi."); return; }
     cache = null;
     router.replace("/");
     router.refresh();
