@@ -125,7 +125,7 @@ export default function Beranda() {
       </Band>
       <div className="swipe" ref={geser} onScroll={onScroll}>
         <div className="panel" role="tabpanel" aria-label="Ringkasan" aria-hidden={hal !== 0} style={hal !== 0 ? { maxHeight: "100svh", overflow: "hidden" } : undefined}>
-          <main className="page" style={{ marginTop: 0 }}>
+          <main className="page ringkasan-beranda" style={{ marginTop: 0 }}>
             {pengTeks ? (
               <div className="kuis-note reveal">
                 <span className="i">📣</span>
@@ -162,8 +162,10 @@ export default function Beranda() {
             )}
             {d && <GrafikAnggota d={d} />}
             </div>
-            {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
-            {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
+            <div className="angka-beranda">
+              {err && <div className="err">Ringkasan belum bisa dimuat: {err}</div>}
+              {d ? <KartuAngka d={d} /> : !err && <KerangkaAngka />}
+            </div>
             <div className="cols reveal">
               {akun && d && d.per_dept.length > 0 && <KartuDept d={d} semua={semua} onSemua={() => setSemua(!semua)} />}
               <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

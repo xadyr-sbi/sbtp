@@ -160,3 +160,9 @@ body,.nexus{background:radial-gradient(ellipse at 95% 0,#df002410,transparent 50
  .nexus .quick .rail .htile b{font-size:13px}
 }
 @media screen and (min-width:701px){.nexus .quick .quick-head :is(button,small),.nexus .quick input[type=range]{display:none}.quick-head h2{margin:auto}}
+
+/* Urutan kartu pada tab Ringkasan di HP, termasuk saat memuat data. */
+@media screen and (max-width:700px) {
+  .ringkasan-beranda > .angka-beranda { order:-2 }
+  .ringkasan-beranda > .quick { order:-1 }
+}
