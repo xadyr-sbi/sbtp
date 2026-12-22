@@ -41,12 +41,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Terlalu banyak percobaan. Demi keamanan, tunggu 1 jam lalu coba lagi." }, { status: 429 });
 
     // ---------- Tahap 1: minta kode ----------
-    if (b.tahap === "minta") {
+    if (b.tahap === "minta" || b.tahap === "cek-login") {
       const email = String(b.email || "").trim();
-      if (!emailValid(email)) return NextResponse.json({ error: "Alamat email tidak valid." }, { status: 400 });
+      if (b.tahap === "minta" && !emailValid(email)) return NextResponse.json({ error: "Alamat email tidak valid." }, { status: 400 });
 
-      const { data: kar } = await a.from("karyawan").select("nama,nik,serikat,lahir").eq("no_staff", n).maybeSingle();
-      const { data: ada } = await a.from("pengguna").select("user_id").eq("peran", "anggota").eq("no_staff", n).maybeSingle();
+      const { data: kar, error: gagalKar } = await a.from("karyawan").select("nama,nik,serikat,lahir").eq("no_staff", n).maybeSingle();
+      const { data: ada, error: gagalAkun } = await a.from("pengguna").select("user_id").eq("peran", "anggota").eq("no_staff", n).maybeSingle();
+      if (gagalKar || gagalAkun) return NextResponse.json({ error: "Data belum dapat diperiksa. Coba lagi nanti." }, { status: 503 });
       const nikOk = !!(kar && digit(kar.nik).length >= 8 && digit(kar.nik) === digit(b.nik));
       const lahirOk = !!(kar && kar.lahir && String(kar.lahir).slice(0, 10) === String(b.lahir).slice(0, 10));
       if (!nikOk || !lahirOk) {
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Data tidak cocok. Periksa No. Staff, NIK KTP, dan tanggal lahir. Bila di data serikat masih kosong/salah, hubungi pengurus." }, { status: 400 });
       }
       if (!kar!.serikat) return NextResponse.json({ error: "No. Staff ini tidak tercatat sebagai anggota serikat. Hubungi pengurus." }, { status: 400 });
+      if (b.tahap === "cek-login") return NextResponse.json({ terdaftar: !!ada }, { headers: { "Cache-Control": "no-store" } });
       if (!ada) return NextResponse.json({ error: "Akun belum aktif. Silakan aktivasi dulu dengan No. Staff + NIK." }, { status: 400 });
 
       const kode = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
