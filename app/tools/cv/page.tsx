@@ -1,185 +1,306 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Band, NavPublik } from "@/components/Publik";
 import { BalikAlat } from "@/components/Alat";
+import { fields, sections, templates, gallery, palette, sample, type Values } from "./model";
+import { cropPhoto, initialCrop, readPhoto } from "./photo";
+import { compose, type Design } from "./layout";
+import { Sheet } from "./Paper";
+import styles from "./cv.module.css";
 
-const templates = [
- {name:"ATS Professional",color:"#222222",font:"helvetica",style:0},
- {name:"Modern Executive",color:"#183b63",font:"helvetica",style:1},
- {name:"Industrial Worker",color:"#805321",font:"helvetica",style:2},
- {name:"Fresh Graduate",color:"#176b58",font:"helvetica",style:3},
- {name:"Elegant Minimalist",color:"#55443d",font:"times",style:4},
- {name:"Creative Professional",color:"#6543a5",font:"helvetica",style:5},
+const storageKey="fsbi-cv-v1";
+const example="/cv-contoh.webp";
+const demo=(id:number):Design=>({id,custom:"",data:sample,photo:id!==0,round:true,scale:1});
+const miniatures=templates.map((_,id)=>compose(demo(id))[0]);
+const accents=["#15344a","#106156","#404e9c","#79435d","#804939","#262728"];
+const placeholders=[
+  "Tulis bidang kerja, pengalaman, dan hal yang Anda kuasai dalam 2–3 kalimat.",
+  "Operator Produksi | PT Contoh | 2023 – Sekarang\n- Memeriksa produk sebelum pengemasan.\n- Melatih dua operator baru.",
+  "SMK Teknik Mesin | SMK Contoh | 2020 – 2023\nPraktik kerja lapangan di bagian produksi.",
+  "Inspeksi visual\nMicrosoft Excel\nPengoperasian mesin",
+  "Pelatihan K3 Industri, 2025\nSertifikasi kompetensi, 2024",
+  "Sekretaris | Karang Taruna | 2023 – 2025\n- Menyusun laporan kegiatan bulanan.",
+  "Ceritakan penghargaan atau hasil kerja yang bisa dibuktikan.",
+  "Indonesia (aktif)\nInggris (menengah)"
 ];
-const fields = ["Nama lengkap","Posisi yang dilamar","Email","Nomor HP","Domisili","LinkedIn / Portofolio"];
-const sections = ["Profil profesional","Pengalaman kerja","Pendidikan","Keahlian","Sertifikasi / Pelatihan","Organisasi","Prestasi","Bahasa"];
+const clamp=(n:unknown,min:number,max:number,defaultValue:number)=>
+  typeof n==="number" && Number.isFinite(n)?Math.max(min,Math.min(n,max)):defaultValue;
+
+function Entry({index,value,onChange}:{index:number;value:string;onChange:(v:string)=>void}){
+  const [parts,setParts]=useState(["","",""]);
+  const names=index===2?["Jurusan / gelar","Sekolah / kampus","Periode"]:["Jabatan",index===1?"Perusahaan":"Organisasi","Periode"];
+  return <div className={styles.entry}>
+    <div className={styles.grid}>
+      {names.map((label,i)=><label key={label}>{label}
+        <input value={parts[i]} placeholder={i===2?"2023 – 2025":undefined} onChange={e=>setParts(parts.map((p,j)=>i===j?e.target.value:p))}/>
+      </label>)}
+    </div>
+    <button type="button" className={styles.light} disabled={!parts[0].trim()} onClick={()=>{
+      onChange([value.trim(),parts.map(s=>s.trim()).join(" | ")].filter(Boolean).join("\n\n")+"\n");
+      setParts(["","",""]);
+    }}>+ Tambahkan ke {sections[index].toLowerCase()}</button>
+  </div>;
+}
+
 export default function CVBuilder(){
- const [data,setData]=useState<Record<string,string>>({});
- const [idx,setIdx]=useState(1);
- const [custom,setCustom]=useState("");
- const [photo,setPhoto]=useState("");
- const [zoom,setZoom]=useState(1);
- const [x,setX]=useState(50);
- const [y,setY]=useState(50);
- const [round,setRound]=useState(false);
- const [busy,setBusy]=useState(false);
- const [error,setError]=useState("");
- const [ready,setReady]=useState(false);
- const [save,setSave]=useState(false);
- useEffect(()=>{try{const raw=localStorage.getItem("fsbi-cv-v1");if(raw){const d=JSON.parse(raw);setData(d.data||{});setIdx(Number.isInteger(d.idx)&&templates[d.idx]?d.idx:1);setCustom(d.custom||"");setPhoto(typeof d.photo==="string" && d.photo.startsWith("data:image/jpeg;base64,")?d.photo:"");setZoom(d.zoom||1);setX(d.x??50);setY(d.y??50);setRound(!!d.round);setSave(true);}}catch{}setReady(true);},[]);
- useEffect(()=>{if(!ready)return;try{if(save)localStorage.setItem("fsbi-cv-v1",JSON.stringify({data,idx,custom,photo,zoom,x,y,round}));else localStorage.removeItem("fsbi-cv-v1");}catch{setError("Penyimpanan lokal penuh atau tidak tersedia.");}},[ready,save,data,idx,custom,photo,zoom,x,y,round]);
- const t=templates[idx], color=custom||t.color;
- const change=(k:string,v:string)=>setData(d=>({...d,[k]:v}));
- const contact=fields.slice(2).map(k=>data[k]).filter(Boolean).join(" | ");
- const visiblePhoto=photo && idx!==0;
- async function upload(file?:File){
-  if(!file)return;
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>10000000){setError("Pilih JPG, PNG atau WebP maksimal 10 MB.");return;}
-  const url=URL.createObjectURL(file);
-  try{const im=new Image();im.src=url;await im.decode();const c=document.createElement("canvas");const s=Math.min(1,1200/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));const ctx=c.getContext("2d")!;ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);setPhoto(c.toDataURL("image/jpeg",.9));setZoom(1);setX(50);setY(50);setError("");}catch{setError("Foto tidak dapat dibaca.");}finally{URL.revokeObjectURL(url);}
- }
- const centered = idx === 3 || idx === 4;
- const order = [
-   [0,1,2,3,4,5,6,7], [0,1,6,2,3,4,5,7], [3,4,1,2,0,5,6,7],
-   [0,2,5,6,1,3,4,7], [0,1,2,5,3,4,6,7], [0,3,6,1,2,5,4,7]
- ][idx].map(i => sections[i]).filter(k => data[k]?.trim());
- const heading = (k:string) => idx === 4 ? k : k.toUpperCase();
- const filename = "CV-" + (data[fields[0]] || "").trim().replace(/[\\/:*?"<>|]/g,"-");
- const [format,setFormat] = useState("");
- async function crop(){
-   if(!visiblePhoto) return "";
-   const im = new Image();
-   im.src = photo;
-   await im.decode();
-   const c = document.createElement("canvas");
-   c.width = 450;
-   c.height = round ? 450 : 600;
-   const ctx = c.getContext("2d")!;
-   ctx.fillStyle = "#fff";
-   ctx.fillRect(0,0,c.width,c.height);
-   if(round){
-     ctx.beginPath();
-     ctx.arc(225,225,225,0,Math.PI*2);
-     ctx.clip();
-   }
-   const scale = Math.max(c.width/im.width,c.height/im.height)*zoom;
-   const w = im.width*scale, h = im.height*scale;
-   ctx.drawImage(im,(c.width-w)*x/100,(c.height-h)*y/100,w,h);
-   return c.toDataURL("image/jpeg",.94);
- }
- async function word(image:string){
-   const {Document,Packer,Paragraph,TextRun,ImageRun,BorderStyle}=await import("docx");
-   const children: InstanceType<typeof Paragraph>[]=[];
-   const hex=color.slice(1);
-   const rule=(size:number)=>({color:hex,style:BorderStyle.SINGLE,size,space:4});
-   const align = centered ? "center" : "left";
-   const font = idx===4 ? "Times New Roman" : "Arial";
-   if(image){
-     const bytes=Uint8Array.from(atob(image.split(",")[1]),v=>v.charCodeAt(0));
-     children.push(new Paragraph({
-       alignment: centered ? "center" : "right", keepNext:true,
-       children:[new ImageRun({type:"jpg",data:bytes,transformation:{width:100,height:round?100:133}})]
-     }));
-   }
-   const header = [data[fields[0]],data[fields[1]],contact];
-   header.forEach((s,i)=>{
-     if(!s) return;
-     children.push(new Paragraph({
-       alignment:align, spacing:{after:90},keepNext:true,
-       border:i===0 && idx===1 ? {top:rule(28)} : undefined,
-       children:[new TextRun({text:s,size:[48,26,20][i],bold:i<2 && idx!==4,color:i?"333333":hex,font})]
-     }));
-   });
-   for(const k of order){
-     children.push(new Paragraph({
-       spacing:{before:210,after:110},keepNext:true,
-       alignment:idx===4?"center":"left",
-       border:idx===5?{left:rule(24)}:idx===2?{top:rule(10)}:idx===4?undefined:{bottom:rule(5)},
-       children:[new TextRun({text:heading(k),size:idx===4?30:22,bold:idx!==4,color:hex,font})]
-     }));
-     for(const line of data[k].trim().split("\n")){
-       children.push(new Paragraph({spacing:{after:50},children:[new TextRun({text:line,size:22,color:"222222",font})]}));
-     }
-   }
-   const doc=new Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:900,bottom:900,left:1000,right:1000}}},children}]});
-   const url=URL.createObjectURL(await Packer.toBlob(doc));
-   const a=document.createElement("a");
-   a.href=url;
-   a.download=filename+".docx";
-   a.click();
-   setTimeout(()=>URL.revokeObjectURL(url),30000);
- }
- async function pdf(image:string){
-   const {jsPDF}=await import("jspdf");
-   const doc=new jsPDF();
-   let py=21;
-   if(idx===1){doc.setFillColor(color);doc.rect(18,11,174,3,"F");}
-   if(image){
-     const h=round?30:40;
-     doc.addImage(image,"JPEG",centered?90:162,15,30,h);
-     if(centered) py=h+26;
-   }
-   function page(){doc.addPage();py=20;}
-   function lines(str:string,size:number,bold=false,center=false,width=174){
-     doc.setFont(t.font,bold?"bold":"normal");
-     doc.setFontSize(size);
-     for(const line of doc.splitTextToSize(str,width) as string[]){
-       if(py>278)page();
-       doc.text(line,center?105:18,py,{align:center?"center":"left"});
-       py+=size*.45+1;
-     }
-   }
-   const width=image&&!centered?137:174;
-   doc.setTextColor(color);
-   lines(data[fields[0]],24,idx!==4,centered,width);
-   doc.setTextColor("#333333");
-   if(data[fields[1]])lines(data[fields[1]],13,idx!==4,centered,width);
-   if(contact)lines(contact,10,false,centered,width);
-   if(image&&!centered)py=Math.max(py,round?48:58);
-   for(const k of order){
-     py+=6;
-     if(py>260)page();
-     doc.setTextColor(color);
-     doc.setDrawColor(color);
-     doc.setLineWidth(idx===2 ? .55 : .25);
-     if(idx===5){doc.setFillColor(color);doc.rect(18,py-4,1.6,5,"F");}
-     else if(idx!==4){const y=py+(idx===2?-5:2);doc.line(18,y,192,y);}
-     doc.setFont(t.font,idx===4?"normal":"bold");
-     doc.setFontSize(idx===4?15:11);
-     doc.text(heading(k),idx===4?105:idx===5?22:18,py,{align:idx===4?"center":"left"});
-     py+=9;
-     doc.setTextColor("#222222");
-     for(const line of data[k].trim().split("\n")){
-       if(line.trim()) lines(line,11); else py+=3;
-     }
-   }
-   doc.save(filename+".pdf");
- }
- async function download(kind:"Word"|"PDF"){
-   if(!data[fields[0]]?.trim()){setError("Isi nama lengkap terlebih dahulu.");return;}
-   setBusy(true);
-   setFormat(kind);
-   setError("");
-   try{
-     const image=await crop();
-     if(kind==="Word") await word(image); else await pdf(image);
-   }catch{setError(kind+" gagal dibuat. Silakan coba lagi.");}
-   finally{setBusy(false);setFormat("");}
- }
- return <><Band><div className="hero"><div className="slogan">Pusat karier</div><h1>CV Builder 2027</h1><p>Buat CV profesional gratis, tanpa watermark.</p></div></Band><main className="page cv-builder"><BalikAlat/>
- <div className="cv-layout"><section className="cv-form"><h2>1. Pilih template</h2><div className="cv-templates">{templates.map((a,i)=><button type="button" key={a.name} aria-pressed={idx===i} onClick={()=>{setIdx(i);setCustom("");}}><span className="cv-mini" style={{textAlign:i===3||i===4?"center":"left",fontFamily:i===4?"Georgia,serif":"Arial",borderTop:i===1?"5px solid "+a.color:undefined,borderLeft:i===5?"4px solid "+a.color:undefined}}><b style={{color:a.color}}>Nama Anda</b><i style={{background:i===2?a.color:undefined}}/><i/><i style={{width:"65%"}}/><i/></span>{a.name}</button>)}</div>
- <label>Warna aksen <input type="color" value={color} onChange={e=>setCustom(e.target.value)}/></label>
- <a href="#lihat-cv">Lihat pratinjau dan unduh ↓</a><h2 id="isi-cv">2. Data pribadi</h2>{fields.map(k=><label key={k}>{k}<input value={data[k]||""} onChange={e=>change(k,e.target.value)} /></label>)}
- <h2>3. Foto (opsional)</h2><p>{idx===0?"Pilih template selain ATS untuk menampilkan foto.":"JPG, PNG atau WebP hingga 10 MB."}</p><input aria-label="Unggah foto" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{void upload(e.target.files?.[0]);e.target.value="";}}/>
- {photo&&<><div className="cv-photo" style={{float:"none",width:112,margin:"12px auto",aspectRatio:round?"1":"3/4",borderRadius:round?"50%":4}}><img alt="Potongan foto" src={photo} style={{objectPosition:x+"% "+y+"%",transform:"scale("+zoom+")",transformOrigin:x+"% "+y+"%"}}/></div><label>Zoom<input type="range" min="1" max="3" step=".05" value={zoom} onChange={e=>setZoom(+e.target.value)}/></label><label>Posisi horizontal<input type="range" min="0" max="100" value={x} onChange={e=>setX(+e.target.value)}/></label><label>Posisi vertikal<input type="range" min="0" max="100" value={y} onChange={e=>setY(+e.target.value)}/></label><label><input type="checkbox" checked={round} onChange={e=>setRound(e.target.checked)}/> Foto bulat</label><button type="button" onClick={()=>setPhoto("")}>Hapus foto</button></>}
- <h2>4. Isi CV</h2>{sections.map(k=><label key={k}>{k}<textarea rows={k==="Pengalaman kerja"?5:3} placeholder={k==="Pengalaman kerja"?"Jabatan | Perusahaan | Tahun\nTugas dan pencapaian":k==="Pendidikan"?"Sekolah / Universitas | Jurusan | Tahun":"Isi sesuai kebutuhan; kosongkan jika tidak ada."} value={data[k]||""} onChange={e=>change(k,e.target.value)}/></label>)}
- <label><input type="checkbox" checked={save} onChange={e=>setSave(e.target.checked)}/> Simpan otomatis di perangkat ini</label><p className="hint">Data tidak dikirim ke server. Matikan untuk menghapus salinan di browser ini. Hindari penyimpanan pada perangkat umum.</p></section>
- <section className="cv-preview" id="lihat-cv"><h2>Pratinjau CV</h2><div className={"cv-paper cv-style-"+idx} style={{fontFamily:t.font==="times"?"Georgia, serif":"Arial, sans-serif",}}>
- <div style={{textAlign:centered?"center":"left",borderTop:idx===1?"6px solid "+color:undefined,paddingTop:idx===1?10:0}}>{visiblePhoto&&<div className="cv-photo" style={{float:centered?"none":"right",margin:centered?"0 auto 12px":"0 0 10px 12px",width:"17.24%",borderRadius:round?"50%":4,aspectRatio:round?"1":"3/4"}}><img alt="Foto CV" src={photo} style={{objectPosition:x+"% "+y+"%",transform:"scale("+zoom+")",transformOrigin:x+"% "+y+"%"}}/></div>}
- <h1 style={{color}}>{data[fields[0]]||"Nama Anda"}</h1><strong>{data[fields[1]]||"Posisi yang dilamar"}</strong><p>{contact}</p><div style={{clear:"both"}}/></div>
- {order.map(k=><div className="cv-section" key={k}><h3 style={{color,borderColor:color}}>{heading(k)}</h3><p>{data[k]}</p></div>)}
- </div><button className="cv-download" type="button" disabled={busy} onClick={()=>void download("PDF")}>{format==="PDF"?"Membuat PDF…":"Unduh PDF A4"}</button><button className="cv-download" type="button" disabled={busy} onClick={()=>void download("Word")}>{format==="Word"?"Membuat Word…":"Unduh Word (.docx)"}</button>{error&&<p role="alert">{error}</p>}<p className="hint">Posisi foto dan pembagian halaman dapat berbeda di Word. <a href="#isi-cv">Kembali ke formulir ↑</a></p></section></div></main><NavPublik/>
- <style jsx>{`
- .cv-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start;margin-top:16px}.cv-form,.cv-preview{min-width:0}.cv-form h2,.cv-preview h2{font-size:18px;margin:20px 0 12px}.cv-form label{display:block;font-weight:600;margin:10px 0}.cv-form input:not([type=checkbox]):not([type=color]),.cv-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid #aab2bd;border-radius:8px;font:inherit}.cv-templates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cv-templates button{padding:8px;border:1px solid #aab2bd;border-radius:8px;background:white;color:#222;font-size:11px;cursor:pointer}.cv-templates button[aria-pressed=true]{outline:2px solid #b91c1c}.cv-mini{display:block;background:#f5f5f5;padding:6px;text-align:left;margin-bottom:6px}.cv-mini i{display:block;height:2px;background:#ccc;margin:5px 0}.cv-paper{background:white;color:#222;width:100%;box-sizing:border-box;aspect-ratio:210/297;min-height:420px;padding:7%;box-shadow:0 2px 12px #0002;overflow-wrap:anywhere;font-size:12px}.cv-style-2 .cv-section h3{border-top:2px solid;border-bottom:none;padding-top:6px}.cv-style-4 .cv-section h3{text-align:center;font-size:16px;font-weight:400;border:none}.cv-style-4 strong{font-weight:400}.cv-preview,#isi-cv{scroll-margin-top:90px}@media(min-width:761px){.cv-preview{position:sticky;top:84px;max-height:calc(100dvh - 100px);overflow:auto;padding:8px}}.cv-style-4 h1{font-weight:400;letter-spacing:1px}.cv-style-5 .cv-section h3{border-left:4px solid;border-bottom:none;padding-left:8px}.cv-paper h1{font-size:24px;line-height:1.2;margin:0 0 8px}.cv-paper p{white-space:pre-wrap;margin:7px 0}.cv-photo{float:right;width:22%;overflow:hidden;margin:0 0 10px 12px}.cv-photo img{max-width:none;width:100%;height:100%;object-fit:cover;display:block}.cv-section h3{font-size:12px;border-bottom:1px solid;padding-bottom:5px;margin:16px 0 5px}.cv-download{width:100%;padding:14px;margin-top:16px;border:0;border-radius:8px;background:#b91c1c;color:white;font-weight:bold;cursor:pointer}@media(max-width:760px){.cv-layout{grid-template-columns:1fr}.cv-paper{min-height:460px}}
- `}</style></>;
+  const [idx,setIdx]=useState(1);
+  const [data,setData]=useState<Values>({});
+  const [custom,setCustom]=useState("");
+  const [scale,setScale]=useState(1);
+  const [photo,setPhoto]=useState("");
+  const [crop,setCrop]=useState(initialCrop);
+  const [image,setImage]=useState("");
+  const [uploading,setUploading]=useState(false);
+  const [error,setError]=useState("");
+  const [photoError,setPhotoError]=useState("");
+  const [busy,setBusy]=useState("");
+  const [step,setStep]=useState(0);
+  const [ready,setReady]=useState(false);
+  const [save,setSave]=useState(false);
+  const [saveError,setSaveError]=useState("");
+  const [page,setPage]=useState(0);
+  const [showSample,setShowSample]=useState(false);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const work=useRef<HTMLDivElement>(null);
+  const nameInput=useRef<HTMLInputElement>(null);
+
+  useEffect(()=>{
+    try{
+      const raw=localStorage.getItem(storageKey);
+      if(raw){
+        const d=JSON.parse(raw);
+        const values:Values={};
+        for(const k of [...fields,...sections])if(typeof d.data?.[k]==="string")values[k]=d.data[k];
+        setData(values);
+        if(Number.isInteger(d.idx)&&templates[d.idx])setIdx(d.idx);
+        if(typeof d.custom==="string" && /^#[a-f0-9]{6}$/i.test(d.custom))setCustom(d.custom);
+        if(typeof d.photo==="string" && d.photo.startsWith("data:image/jpeg;base64,"))setPhoto(d.photo);
+        setScale(clamp(d.scale,.9,1.1,1));
+        setCrop({round:d.round!==false,zoom:clamp(d.zoom,1,3,1),x:clamp(d.x,0,100,50),y:clamp(d.y,0,100,50)});
+        setSave(true);
+      }
+    }catch{setSaveError("Draf tidak dapat dibuka di browser ini.");}
+    setReady(true);
+  },[]);
+  useEffect(()=>{
+    if(!ready||!save)return;
+    try{
+      localStorage.setItem(storageKey,JSON.stringify({data,idx,custom,scale,photo,...crop}));
+      setSaveError("");
+    }catch{setSaveError("Draf belum tersimpan. Penyimpanan perangkat tidak tersedia atau penuh.");}
+  },[ready,save,data,idx,custom,scale,photo,crop]);
+
+  useEffect(()=>{
+    let active=true;
+    if(!photo){setImage("");return;}
+    const timer=window.setTimeout(()=>{
+      cropPhoto(photo,crop).then(src=>{if(active)setImage(src);}).catch(()=>{
+        if(active){setImage("");setPhotoError("Foto tidak dapat diproses. Silakan ganti foto.");}
+      });
+    },75);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[photo,crop]);
+
+  const selected=templates[idx];
+  const hasData=!!photo||Object.values(data).some(v=>v.trim());
+  const exampleMode=!hasData||showSample;
+  const design:Design={id:idx,data,custom,photo:idx!==0&&!!photo,round:crop.round,scale};
+  const pages=useMemo(()=>compose(exampleMode?
+    {...demo(idx),custom,scale,round:crop.round}:
+    {id:idx,data,custom,photo:idx!==0&&!!photo,round:crop.round,scale}),
+    [idx,data,custom,photo,crop.round,scale,exampleMode]);
+  const current=Math.min(page,pages.length-1);
+  const source=exampleMode?example:image;
+  const change=(key:string,value:string)=>{
+    setShowSample(false);setError("");setData(old=>({...old,[key]:value}));
+  };
+  function go(next:number){
+    dialog.current?.close();
+    setStep(next);
+    if(next!==0)setShowSample(false);
+    requestAnimationFrame(()=>work.current?.scrollIntoView({block:"start"}));
+  }
+  function choose(id:number){
+    if(id!==idx){setIdx(id);setCustom("");}
+    setPage(0);setError("");
+  }
+  async function upload(file?:File){
+    if(!file)return;
+    setUploading(true);setPhotoError("");
+    try{
+      const src=await readPhoto(file);
+      setImage("");setPhoto(src);setCrop({...initialCrop,round:idx!==2});setShowSample(false);
+    }catch(e){setPhotoError(e instanceof Error?e.message:"Foto tidak dapat dibaca.");}
+    finally{setUploading(false);}
+  }
+  async function download(kind:"Word"|"PDF"){
+    if(!data[fields[0]]?.trim()){
+      go(1);setError("Isi nama lengkap sebelum mengunduh CV.");
+      requestAnimationFrame(()=>nameInput.current?.focus());
+      return;
+    }
+    if(exampleMode)return;
+    setBusy(kind);setError("");
+    try{
+      const {word,pdf}=await import("./download");
+      const filename="CV-"+data[fields[0]].trim().replace(/[\\/:*?"<>|]/g,"-");
+      const pic=design.photo?await cropPhoto(photo,crop):"";
+      if(kind==="PDF")await pdf(pages,pic,filename);
+      else await word(design,pic,filename);
+    }catch{setError(kind+" gagal dibuat. Periksa koneksi dan coba lagi.");}
+    finally{setBusy("");}
+  }
+  const preview=<Sheet page={pages[current]} image={source} label={(exampleMode?"Contoh CV ":"CV ")+selected.name+", halaman "+(current+1)}/>;
+  const pager=pages.length>1&&<div className={styles.pager}>
+    <button disabled={!current} onClick={()=>setPage(current-1)} aria-label="Halaman sebelumnya">←</button>
+    <span>{current+1} / {pages.length}</span>
+    <button disabled={current===pages.length-1} onClick={()=>setPage(current+1)} aria-label="Halaman berikutnya">→</button>
+  </div>;
+  const controls=<div className={styles.options}>
+    <div className={styles.row}><b>Warna</b>
+      <button className={styles.link} onClick={()=>{setCustom("");setScale(1);}}>Atur ulang gaya</button>
+    </div>
+    <div className={styles.swatches}>
+      {Array.from(new Set([selected.color,...accents])).map(color=><button key={color} aria-label={"Warna "+color}
+        aria-pressed={(custom||selected.color)===color} style={{backgroundColor:color}} onClick={()=>setCustom(color)}>
+        {(custom||selected.color)===color?"✓":""}</button>)}
+      <label title="Warna lain"><input type="color" aria-label="Warna lain" value={custom||selected.color} onChange={e=>setCustom(e.target.value)}/>+</label>
+    </div>
+    {custom&&palette(idx,custom).ink!==custom&&<small>Warna terang digelapkan agar tulisan terbaca.</small>}
+    <label className={styles.row}>Ukuran teks
+      <select value={scale} onChange={e=>setScale(+e.target.value)}>
+        <option value="0.9">Ringkas</option><option value="1">Standar</option><option value="1.1">Besar</option>
+      </select>
+    </label>
+  </div>;
+
+  return <>
+    <Band><div className={styles.hero}>
+      <h1>CV Builder <span>2027</span></h1><p>Pilih desain, isi pengalaman, lalu unduh CV Anda.</p>
+    </div></Band>
+    <main className={styles.root}>
+      <div className={styles.top}><BalikAlat/><span>Gratis · Tanpa watermark</span></div>
+      <div ref={work} className={styles.work}>
+        <nav className={styles.tabs} aria-label="Langkah membuat CV">
+          {["Template","Isi CV","Pratinjau"].map((label,i)=><button key={i} onClick={()=>go(i)} aria-current={step===i?"step":undefined}><span>{i+1}</span>{label}</button>)}
+        </nav>
+        <div className={styles.layout} data-step={step}>
+          <section hidden={step!==0} className={styles.panel}>
+            <div className={styles.row}><h2>Pilih template</h2><small>6 desain A4</small></div>
+            <div className={styles.gallery}>
+              {gallery.map(i=><button key={i} aria-pressed={idx===i} onClick={()=>{
+                choose(i);
+                if(window.matchMedia("(max-width: 800px)").matches)dialog.current?.showModal();
+              }}>
+                <span className={styles.mini}><Sheet page={miniatures[i]} image={example} label={"Contoh "+templates[i].name}/></span>
+                {idx===i&&<span className={styles.tick} aria-hidden>✓</span>}
+                <b>{templates[i].name}</b>
+              </button>)}
+            </div>
+            <p className={styles.hint}>{selected.note}</p>
+            <button className={styles.primary} onClick={()=>go(1)}>Pakai {selected.name} →</button>
+            {step===0&&controls}
+          </section>
+
+          <section hidden={step!==1} className={styles.panel}>
+            <div className={styles.row}><h2>Isi CV</h2><button className={styles.link} onClick={()=>go(0)}>{selected.name} · Ganti</button></div>
+            <p className={styles.hint}>Bagian kosong otomatis disembunyikan. Hanya nama yang wajib diisi.</p>
+            {error&&<p role="alert" className={styles.alert}>{error}</p>}
+            <div className={styles.grid}>
+              {fields.map((key,i)=><label key={key}>{key}
+                <input ref={i===0?nameInput:undefined} type={i===2?"email":i===3?"tel":"text"} maxLength={i<2?90:135} required={!i}
+                  placeholder={sample[key]} value={data[key]||""} onChange={e=>change(key,e.target.value)}/>
+              </label>)}
+            </div>
+            <details className={styles.group} open={!!photo}>
+              <summary>Foto profil <small>{idx===0?"Disembunyikan di ATS":"Opsional"}</small></summary>
+              {idx===0&&<p className={styles.hint}>Pilih desain selain ATS Klasik untuk menampilkan foto.</p>}
+              <label className={styles.upload}>{uploading?"Memproses…":photo?"Ganti foto":"Pilih foto"}<input type="file" aria-label="Unggah foto"
+                disabled={uploading} accept="image/jpeg,image/png,image/webp" onChange={e=>{void upload(e.target.files?.[0]);e.target.value="";}}/></label>
+              <small>JPG, PNG, atau WebP hingga 10 MB</small>
+              {photoError&&<p className={styles.alert} role="alert">{photoError}</p>}
+              {photo&&<>
+                <div className={styles.crop}>
+                  <div style={{borderRadius:crop.round?"50%":3,aspectRatio:crop.round?"1":"3 / 4"}}>
+                    <img src={photo} alt="Potongan foto" style={{objectPosition:crop.x+"% "+crop.y+"%",transform:"scale("+crop.zoom+")",transformOrigin:crop.x+"% "+crop.y+"%"}}/>
+                  </div>
+                  <div>{(["zoom","x","y"] as const).map((key,i)=><label key={key}>{["Perbesar","Geser horizontal","Geser vertikal"][i]}
+                    <input type="range" min={i?0:1} max={i?100:3} step={i?1:.05} value={crop[key]} onChange={e=>setCrop({...crop,[key]:+e.target.value})}/>
+                  </label>)}</div>
+                </div>
+                <div className={styles.row}>
+                  <label><input type="checkbox" checked={crop.round} onChange={e=>setCrop({...crop,round:e.target.checked})}/> Foto bulat</label>
+                  <button className={styles.link} onClick={()=>{setPhoto("");setImage("");setPhotoError("");}}>Hapus foto</button>
+                </div>
+              </>}
+            </details>
+            {sections.map((key,i)=><details className={styles.group} key={key} open={i===0}>
+              <summary>{key}{!!data[key]?.trim()&&<small>Terisi</small>}</summary>
+              {[1,2,5].includes(i)&&<>
+                <p className={styles.hint}>Mulai dari yang terbaru. Tambahkan judul, lalu tulis pencapaian di kolom bawah. Awali setiap poin dengan tanda minus dan spasi.</p>
+                <Entry index={i} value={data[key]||""} onChange={v=>change(key,v)}/>
+              </>}
+              <label>{[1,2,5].includes(i)?"Isi yang tampil di CV":"Tulis "+key.toLowerCase()}
+                <textarea aria-label={key} rows={i===1?7:4} value={data[key]||""} placeholder={placeholders[i]} onChange={e=>change(key,e.target.value)}/>
+              </label>
+            </details>)}
+            <div className={styles.options}>
+              <label><input type="checkbox" checked={save} disabled={!ready} onChange={e=>{
+                setSave(e.target.checked);
+                if(!e.target.checked){
+                  try{localStorage.removeItem(storageKey);setSaveError("");}
+                  catch{setSaveError("Draf di perangkat tidak dapat dihapus.");}
+                }
+              }}/> Simpan otomatis di perangkat ini</label>
+              <small>Data dan foto diproses di browser. Matikan untuk menghapus draf tersimpan. Hindari perangkat umum.</small>
+              {saveError&&<p role="alert" className={styles.alert}>{saveError}</p>}
+            </div>
+            <button className={styles.primary} onClick={()=>go(2)}>Pratinjau dan unduh →</button>
+          </section>
+
+          {step===2&&<section className={styles.panel+" "+styles.settings}>
+            <h2>{selected.name}</h2>
+            <p className={styles.hint}>{selected.note}</p>
+            <div className={styles.actions}><button className={styles.light} onClick={()=>go(0)}>Ganti desain</button><button className={styles.light} onClick={()=>go(1)}>Edit isi</button></div>
+            {controls}
+          </section>}
+          <section className={styles.preview} aria-label="Pratinjau A4">
+            <div className={styles.row}>
+              <h2>{exampleMode?"Contoh CV":"CV Anda"}</h2>
+              {pager}
+              <button className={styles.link} onClick={()=>dialog.current?.showModal()}>Perbesar ↗</button>
+            </div>
+            <div className={styles.paper}>{preview}</div>
+            {hasData&&step===0&&<button className={styles.link} onClick={()=>{setPage(0);setShowSample(!showSample);}}>{showSample?"Tampilkan data saya":"Lihat dengan data contoh"}</button>}
+            {exampleMode&&<small>Data dan foto contoh hanya untuk pratinjau.</small>}
+            {step===2&&controls}
+            {exampleMode?<button className={styles.primary} onClick={()=>go(1)}>Isi CV saya →</button>:
+              <div className={styles.actions}>
+                {(["PDF","Word"] as const).map(kind=><button key={kind} disabled={!!busy||uploading}
+                  className={kind==="PDF"?styles.primary:styles.light} onClick={()=>void download(kind)}>
+                  {busy===kind?"Memproses…":kind==="PDF"?"Unduh PDF A4":"Unduh Word"}</button>)}
+              </div>}
+            {error&&step!==1&&<p role="alert" className={styles.alert}>{error}</p>}
+            {!exampleMode&&<small>Gunakan PDF untuk mempertahankan desain. Tata letak Word dapat berubah saat diedit.</small>}
+          </section>
+        </div>
+      </div>
+      <dialog ref={dialog} className={styles.dialog} aria-label="Lihat template">
+        <div className={styles.row}><h2>{selected.name}</h2>{pager}
+          <button className={styles.light} onClick={()=>dialog.current?.close()}>Tutup</button>
+        </div>
+        <div className={styles.zoom}>{preview}</div>
+        {step===0&&<>
+          <small>{exampleMode?"Data contoh · ":""}{selected.note}</small>
+          <div className={styles.switcher}>
+            <button className={styles.light} aria-label="Template sebelumnya" onClick={()=>choose(gallery[(gallery.indexOf(idx)+5)%6])}>←</button>
+            <button className={styles.primary} onClick={()=>go(1)}>Pakai template</button>
+            <button className={styles.light} aria-label="Template berikutnya" onClick={()=>choose(gallery[(gallery.indexOf(idx)+1)%6])}>→</button>
+          </div>
+        </>}
+      </dialog>
+    </main>
+    <NavPublik/>
+  </>;
 }
