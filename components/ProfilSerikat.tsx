@@ -103,13 +103,13 @@ export default function ProfilSerikat({ p, org, anggota }: { p: Profil; org: Org
         </div>
       </section>
 
-      <section className="card ink">
-        <h2 style={{ color: "#ffd400" }}>Hubungi sekretariat</h2>
-        {org.alamat && <p className="small" style={{ margin: 0, color: "#d9d2c9" }}>{org.alamat}</p>}
+      <section className="card">
+        <h2 style={{ color: "var(--red2)" }}>Hubungi sekretariat</h2>
+        {org.alamat && <p className="small" style={{ margin: 0, color: "var(--mut)" }}>{org.alamat}</p>}
         <div className="btns">
           {org.wa && <a className="btn wa" href={waLink(org.wa)} target="_blank" rel="noopener"><Ikon n="wa" s={18} />WhatsApp</a>}
-          {org.email && <a className="btn" href={`mailto:${org.email}`} style={{ background: "transparent", color: "#fff", borderColor: "#4a3f40" }}>Email</a>}
-          {p.tiktok && <a className="btn" href={`https://www.tiktok.com/@${p.tiktok.replace(/^@/, "")}`} target="_blank" rel="noopener" style={{ background: "transparent", color: "#fff", borderColor: "#4a3f40" }}>TikTok @{p.tiktok.replace(/^@/, "")}</a>}
+          {org.email && <a className="btn" href={`mailto:${org.email}`} style={{ background: "var(--sand)", color: "var(--ink)", borderColor: "var(--line)" }}>Email</a>}
+          {p.tiktok && <a className="btn" href={`https://www.tiktok.com/@${p.tiktok.replace(/^@/, "")}`} target="_blank" rel="noopener" style={{ background: "var(--sand)", color: "var(--ink)", borderColor: "var(--line)" }}>TikTok @{p.tiktok.replace(/^@/, "")}</a>}
         </div>
       </section>
 
