@@ -1,4 +1,5 @@
 "use client";
+import { KelolaKategori } from "@/components/CatatanInternal";
 
 import { useEffect, useState } from "react";
 import { PBand } from "@/components/ShellPengurus";
@@ -123,6 +124,7 @@ export default function HalPengaturan() {
           </div>
         </div>
         <div id="database"><PembaruanDb /></div>
+        <KelolaKategori />
         <details className="card lipat">
           <summary><h2>Pengumuman berjalan</h2></summary>
           <div className="form lipat-isi">

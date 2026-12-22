@@ -1,4 +1,5 @@
 "use client";
+import { StatistikCI } from "@/components/CatatanInternal";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -60,6 +61,7 @@ export default function BerandaPengurus() {
       </PBand>
       <main className="page">
         <TombolNotif />
+        <StatistikCI />
         <section className="card">
           <h2>Perlu ditindaklanjuti</h2>
           <BannerDb />
@@ -76,7 +78,7 @@ export default function BerandaPengurus() {
         </section>
 
         <section aria-label="Aksi cepat" className="actions">
-          <Link href="/p/keluhan?baru=1" className="act p"><Ikon n="plus" />Catat keluhan</Link>
+          <Link href="/p/catatan" className="act p"><Ikon n="doc" />Catatan internal</Link>
           <Link href="/p/kta" className="act"><Ikon n="card" />Cetak KTA</Link>
           <Link href="/p/surat" className="act"><Ikon n="doc" />Buat surat</Link>
           <Link href="/p/broadcast" className="act"><Ikon n="wa" c="#17803d" />Broadcast WA</Link>

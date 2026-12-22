@@ -1024,4 +1024,135 @@ revoke all on function public.hukum_ambil(uuid,boolean) from public,anon,authent
 grant execute on function public.hukum_ambil(uuid,boolean) to service_role;
 `,
   },
+  {
+    nama: "033_catatan_internal",
+    ket: "Catatan internal pengurus, kategori dan riwayat pendampingan",
+    sql: `
+create table public.ci_kategori (
+ id uuid primary key default gen_random_uuid(),
+ kelompok text not null check(length(trim(kelompok)) between 1 and 80),
+ nama text not null check(length(trim(nama)) between 1 and 100),
+ aktif boolean not null default true
+);
+create unique index ci_kat_unik on public.ci_kategori(lower(trim(kelompok)),lower(trim(nama)));
+insert into public.ci_kategori(kelompok,nama) values
+('Kecelakaan dan kesehatan','Laka Kerja'),
+('Kecelakaan dan kesehatan','Laka Lantas'),
+('Kecelakaan dan kesehatan','Penyakit Akibat Kerja (PAK)'),
+('Kecelakaan dan kesehatan','Sakit Berkepanjangan'),
+('Kecelakaan dan kesehatan','Meninggal Dunia'),
+('Kecelakaan dan kesehatan','Keselamatan dan Kesehatan Kerja (K3)'),
+('Kecelakaan dan kesehatan','BPJS Kesehatan'),
+('Kecelakaan dan kesehatan','BPJS Ketenagakerjaan'),
+('Hubungan industrial','Pemutusan Hubungan Kerja (PHK)'),
+('Hubungan industrial','Surat Peringatan (SP)'),
+('Hubungan industrial','Skorsing'),
+('Hubungan industrial','Mutasi'),
+('Hubungan industrial','Demosi / Penurunan Jabatan'),
+('Hubungan industrial','Kontrak Kerja (PKWT)'),
+('Hubungan industrial','Pengunduran Diri'),
+('Hubungan industrial','Pensiun'),
+('Hubungan industrial','Pelanggaran PKB'),
+('Hubungan industrial','Pemanggilan HRD'),
+('Hak dan kesejahteraan','Upah / Gaji'),
+('Hak dan kesejahteraan','Lembur'),
+('Hak dan kesejahteraan','Tunjangan dan Insentif'),
+('Hak dan kesejahteraan','THR'),
+('Hak dan kesejahteraan','Pesangon dan Kompensasi'),
+('Hak dan kesejahteraan','Pemotongan Upah'),
+('Hak dan kesejahteraan','Cuti dan Izin'),
+('Hak dan kesejahteraan','Absensi / Kehadiran'),
+('Hak dan kesejahteraan','Jam Kerja / Shift'),
+('Perlindungan pekerja','Intimidasi / Ancaman'),
+('Perlindungan pekerja','Pelecehan Seksual'),
+('Perlindungan pekerja','Perundungan (Bullying)'),
+('Perlindungan pekerja','Diskriminasi'),
+('Perlindungan pekerja','Kekerasan Fisik / Verbal'),
+('Perlindungan pekerja','Pemberangusan Serikat (Union Busting)'),
+('Perlindungan pekerja','Perlindungan Pekerja Perempuan'),
+('Perlindungan pekerja','Konflik Antarpekerja'),
+('Perlindungan pekerja','Konflik dengan Atasan'),
+('Sosial dan organisasi','Bantuan Sosial'),
+('Sosial dan organisasi','Musibah / Bencana'),
+('Sosial dan organisasi','Permasalahan Keluarga'),
+('Sosial dan organisasi','Konsultasi Hukum'),
+('Sosial dan organisasi','Pendampingan Anggota'),
+('Sosial dan organisasi','Administrasi Keanggotaan'),
+('Sosial dan organisasi','Permasalahan Internal Serikat'),
+('Sosial dan organisasi','Aspirasi / Usulan'),
+('Sosial dan organisasi','Lain-lain');
+
+create table public.ci_kasus (
+ id uuid primary key default gen_random_uuid(),
+ nomor text unique not null, no_staff text not null, nama text not null, dept text not null,
+ tgl date not null, kategori uuid not null references public.ci_kategori(id),
+ judul text not null check(length(trim(judul)) between 1 and 160),
+ prioritas text not null check(prioritas in ('Darurat','Tinggi','Sedang','Rendah')),
+ status text not null, dibuat timestamptz not null default now()
+);
+create index ci_staff on public.ci_kasus(no_staff,dibuat desc);
+create index ci_tanggal on public.ci_kasus(tgl desc);
+create table public.ci_riwayat (
+ id bigint generated always as identity primary key,
+ kasus uuid not null references public.ci_kasus(id),
+ penulis uuid not null, petugas text not null, waktu timestamptz not null default clock_timestamp(),
+ status text not null check(status in ('Baru','Dalam pendampingan','Bipartit','Mediasi','PHI','Menunggu tindak lanjut','Selesai','Ditutup')),
+ kronologi text not null, tindakan text not null, hasil text not null,
+ check(length(kronologi)<=6000 and length(tindakan)<=6000 and length(hasil)<=6000)
+);
+create index ci_log on public.ci_riwayat(kasus,id);
+create table public.ci_urutan (bulan text primary key, angka integer not null);
+alter table public.ci_kategori enable row level security;
+alter table public.ci_kasus enable row level security;
+alter table public.ci_riwayat enable row level security;
+alter table public.ci_urutan enable row level security;
+revoke all on public.ci_kategori,public.ci_kasus,public.ci_riwayat,public.ci_urutan from public,anon,authenticated;
+grant select on public.ci_kategori,public.ci_kasus,public.ci_riwayat to authenticated;
+grant insert(kelompok,nama),update(aktif) on public.ci_kategori to authenticated;
+create policy ci_kategori_pengurus on public.ci_kategori for all to authenticated using(public.is_pengurus()) with check(public.is_pengurus());
+create policy ci_baca on public.ci_kasus for select to authenticated using(public.is_pengurus());
+create policy ci_histori on public.ci_riwayat for select to authenticated using(public.is_pengurus());
+
+create function public.ci_catat(p jsonb) returns uuid
+language plpgsql security definer set search_path = '' as $ci$
+declare
+ v_id uuid := (p->>'kasus')::uuid;
+ v_nama text;
+ v_bulan text := to_char(now() at time zone 'Asia/Jakarta','YYYY-MM');
+ v_urut integer;
+ v_nomor text;
+ v_kron text := trim(coalesce(p->>'kronologi',''));
+ v_tindak text := trim(coalesce(p->>'tindakan',''));
+ v_hasil text := trim(coalesce(p->>'hasil',''));
+begin
+ select coalesce(nullif(trim(nama),''),'Pengurus ' || left(user_id::text,8)) into v_nama
+ from public.pengguna where user_id=auth.uid() and peran='pengurus';
+ if not found then raise exception 'Khusus pengurus'; end if;
+ if v_id is null then
+   if v_kron='' then raise exception 'Isi kronologi'; end if;
+   perform 1 from public.ci_kategori where id=(p->>'kategori')::uuid and aktif for share;
+   if not found then raise exception 'Kategori tidak aktif'; end if;
+   insert into public.ci_urutan as u(bulan,angka) values(v_bulan,1)
+     on conflict(bulan) do update set angka=u.angka+1 returning angka into v_urut;
+   v_nomor := 'CI/' || lpad(v_urut::text,greatest(3,length(v_urut::text)),'0') || '/' ||
+     trim(to_char(now() at time zone 'Asia/Jakarta','RM')) || '/' || left(v_bulan,4);
+   insert into public.ci_kasus(nomor,no_staff,nama,dept,tgl,kategori,judul,prioritas,status)
+   select v_nomor,k.no_staff,k.nama,coalesce(nullif(k.dept,''),'-'),(p->>'tgl')::date,
+     (p->>'kategori')::uuid,trim(p->>'judul'),p->>'prioritas',p->>'status'
+   from public.karyawan k where k.no_staff=p->>'no_staff' returning id into v_id;
+   if not found then raise exception 'Karyawan tidak ditemukan'; end if;
+ else
+   if v_tindak='' then raise exception 'Isi tindak lanjut'; end if;
+   v_kron := '';
+   update public.ci_kasus set status=p->>'status' where id=v_id;
+   if not found then raise exception 'Kasus tidak ditemukan'; end if;
+ end if;
+ insert into public.ci_riwayat(kasus,penulis,petugas,status,kronologi,tindakan,hasil)
+ values(v_id,auth.uid(),v_nama,p->>'status',v_kron,v_tindak,v_hasil);
+ return v_id;
+end $ci$;
+revoke all on function public.ci_catat(jsonb) from public,anon;
+grant execute on function public.ci_catat(jsonb) to authenticated;
+`,
+  },
 ];

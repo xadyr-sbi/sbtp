@@ -1,6 +1,7 @@
 "use client";
 // Pembuat PDF untuk Tools (rekap lembur & perkiraan pesangon) + kirim ke WhatsApp.
 import type { jsPDF as JsPDF } from "jspdf";
+import type { Kasus, Kategori, Entri } from "./catatanInternal";
 import type { Org, Keluhan } from "./types";
 
 type Mod = { jsPDF: typeof JsPDF; autoTable: (d: JsPDF, o: Record<string, unknown>) => void };
@@ -95,6 +96,36 @@ function kaki(doc: JsPDF, alamat: string) {
     doc.text(`Dibuat dengan Tools SBTP-FSBI · ${alamat} · ${hariIni()}`, 16, 290);
     doc.text(`Hal. ${i}/${n}`, 194, 290, { align: "right" });
   }
+}
+
+export function pdfCatatanInternal(org:Org, k:Kasus, kat:Kategori|undefined, log:Entri[]) {
+  const {doc,y}=dokumen(org,"CATATAN INTERNAL PENGURUS",k.nomor+"  |  Rahasia");
+  const bagian=(judul:string)=>[{content:judul,colSpan:2,styles:{
+    fillColor:[248,237,240],textColor:MERAH,fontStyle:"bold",fontSize:10,
+  }}];
+  const body=[
+    bagian("Data kasus"),
+    ["Karyawan",k.nama+" ("+k.no_staff+")"],
+    ["Departemen",k.dept],["Tanggal kejadian",tglP(k.tgl)],
+    ["Judul",k.judul],["Kelompok",kat?.kelompok || "-"],["Kategori",kat?.nama || "-"],
+    ["Prioritas",k.prioritas],["Status terakhir",k.status],
+    ...log.flatMap((e,i)=>[
+      bagian(i?"Tindak lanjut "+i:"Catatan awal"),
+      ["Dicatat oleh",e.petugas],
+      ["Waktu",new Date(e.waktu).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB"],
+      ["Status",e.status],
+      ...(e.kronologi?[["Kronologi",e.kronologi]]:[]),
+      ...(e.tindakan?[["Tindakan",e.tindakan]]:[]),
+      ...(e.hasil?[["Hasil",e.hasil]]:[]),
+    ]),
+  ];
+  (mod as Mod).autoTable(doc,{
+    startY:y,body,theme:"plain",margin:{left:16,right:16,top:18,bottom:18},
+    styles:{fontSize:10,cellPadding:2,overflow:"linebreak",textColor:[25,25,25]},
+    columnStyles:{0:{cellWidth:44,textColor:[88,88,88]}},rowPageBreak:"avoid",
+  });
+  kaki(doc,"fsbimadiun.or.id");
+  return doc;
 }
 
 export function pdfKaryawan(org: Org, bagian: [string, [string, string | null][]][]) {

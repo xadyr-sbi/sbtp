@@ -1,4 +1,5 @@
 "use client";
+import { RiwayatStaf } from "@/components/CatatanInternal";
 
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
@@ -205,7 +206,7 @@ function Isi() {
               </div>
             </div>
             <div className="btns det-aksi">
-              <Link className="btn p s" href={`/p/keluhan?baru=1&no=${encodeURIComponent(det.no_staff)}`}><Ikon n="plus" s={16} />Catat keluhan</Link>
+              <Link className="btn p s" href={`/p/catatan?baru=${encodeURIComponent(det.no_staff)}`}><Ikon n="plus" s={16} />Catat Internal</Link>
               {waLink(det.telp) && <a className="btn wa s" href={waLink(det.telp)} target="_blank" rel="noopener"><Ikon n="wa" s={16} />WA</a>}
               {waLink(det.hp) && <a className="btn s" href={waLink(det.hp)} target="_blank" rel="noopener">WA keluarga</a>}
             </div>
@@ -240,6 +241,7 @@ function Isi() {
               </section>
             ))}
             </div>
+            <RiwayatStaf key={det.no_staff} no={det.no_staff}/>
           </>
         )}
       </Sheet>
