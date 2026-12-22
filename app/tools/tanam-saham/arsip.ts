@@ -1,4 +1,4 @@
-import { blank, calculate, keyName, kinds, type Project, type Proof } from "./model";
+import { blank, calculate, keyName, kinds, saveFile, type Project, type Proof } from "./model";
 
 const store="proyek";
 let connection:Promise<IDBDatabase>|undefined;
@@ -81,10 +81,14 @@ export async function attachment(file:File):Promise<Proof>{
 }
 export function isPdf(p:Proof){return p.src.startsWith("data:application/pdf;base64,");}
 export function downloadProof(p:Proof){
-  const link=document.createElement("a");
-  link.href=p.src;
-  link.download=p.name.replace(/\.[^.]+$/,"")+(isPdf(p)?".pdf":".jpg");
-  document.body.append(link);link.click();link.remove();
+  // Use the same local Blob download as reports, including for large attachments.
+  const pdf=isPdf(p);
+  const binary=atob(p.src.slice(p.src.indexOf(",")+1));
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const file=new Blob([bytes],{type:pdf?"application/pdf":"image/jpeg"});
+  const base=p.name.replace(/\.[^.]+$/,"").trim()||"Bukti";
+  saveFile(file,base+(pdf?".pdf":".jpg"));
 }
 export async function restore(file:File){
   if(file.size>85*1024*1024)throw Error("Ukuran cadangan melebihi 85 MB.");
@@ -111,7 +115,8 @@ export async function restore(file:File){
       if(!Array.isArray(r.proofs)||r.proofs.length>5)throw Error();
       for(const a of r.proofs){
         if(!text(a.name,512)||typeof a.src!=="string"||a.src.length>14000000||
-          !/^data:(image\/jpeg;base64,\/9j\/|application\/pdf;base64,JVBERi0)[A-Za-z0-9+/]+=*$/.test(a.src))throw Error();
+          (a.src.length-a.src.indexOf(",")-1)%4!==0||
+          !/^data:(image\/jpeg;base64,\/9j\/|application\/pdf;base64,JVBERi0)[A-Za-z0-9+/]+={0,2}$/.test(a.src))throw Error();
       }
     }
     calculate(p);

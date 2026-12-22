@@ -1,6 +1,6 @@
 import { calculate, label, saveFile, type Project } from "./model";
 import { isPdf } from "./arsip";
-import type { Worksheet, Cell, CellValue } from "exceljs";
+import type { Anchor, Worksheet, Cell, CellValue } from "exceljs";
 
 const currency='"Rp" #,##0;[Red]("Rp" #,##0);"Rp" 0';
 const navy="FF153849", green="FF086A60", white="FFFFFFFF";
@@ -110,7 +110,15 @@ export async function exportBook(p:Project){
         const file=wb.addImage({base64:proof.src,extension:"jpeg"});
         const img=new Image();img.src=proof.src;await img.decode();
         const size=Math.min(202/img.width,180/img.height);
-        evidence.addImage(file,{tl:{col:6.02,row:row.number-1+.03},ext:{width:img.width*size,height:img.height*size},editAs:"oneCell"});
+        // Two corners keep editAs on a twoCellAnchor, which also works in strict readers.
+        // ExcelJS accepts native offsets in EMUs (9,525 per pixel at 96 dpi).
+        const corner=(x:number,y:number)=>({
+          nativeCol:6,nativeRow:row.number-1,
+          nativeColOff:Math.round(x*9525),nativeRowOff:Math.round(y*9525)
+        } as Anchor);
+        const width=img.width*size,height=img.height*size;
+        const left=(224-width)/2,top=(200-height)/2;
+        evidence.addImage(file,{tl:corner(left,top),br:corner(left+width,top+height),editAs:"oneCell"});
       }
     }
     const last=[r.note,ids.join(", ")];
