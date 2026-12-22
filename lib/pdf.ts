@@ -203,15 +203,11 @@ export function pdfPesangon(o: {
 
 // ---------------- daftar keluhan (ringkas, 2 kolom) ----------------
 export function pdfDaftarKeluhan(org: Org, dari: string, sampai: string, L: Keluhan[]) {
-  type Baris = { t: string; b?: boolean; red?: boolean; sz: number };
   const sorted = [...L].sort((a, b) => a.tgl.localeCompare(b.tgl));
   const open = sorted.filter((k) => k.status !== "Selesai").length;
   const { doc, y } = dokumen(org, "DAFTAR KELUHAN ANGGOTA", `Periode: ${tglP(dari)} – ${tglP(sampai)}`);
   doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(20, 20, 20);
   doc.text(`Keluhan masuk: ${sorted.length}      Selesai: ${sorted.length - open}      Belum selesai: ${open}`, 105, y, { align: "center" });
-
-  const yStart = y + 5, colW = 86, cols = [16, 108], yBot = 284, lh = 3.0;
-  let col = 0, yy = yStart;
 
   const rowsOf = (k: Keluhan): Baris[] => {
     const r: Baris[] = [];
@@ -228,32 +224,75 @@ export function pdfDaftarKeluhan(org: Org, dari: string, sampai: string, L: Kelu
     return r;
   };
 
-  if (!sorted.length) {
-    doc.setFontSize(10); doc.text("Tidak ada keluhan pada periode ini.", 105, yStart + 6, { align: "center" });
+  return cetakDuaKolom(doc,y,"DAFTAR KELUHAN ANGGOTA",sorted,rowsOf,"Tidak ada keluhan pada periode ini.");
+}
+
+type Baris = { t:string; b?:boolean; red?:boolean; sz:number };
+
+export function pdfDaftarInternal(org:Org, label:string, kasus:Kasus[], kategori:Kategori[], log:Map<string,Entri[]>) {
+  const sorted=[...kasus].sort((a,b)=>a.tgl.localeCompare(b.tgl));
+  if (!sorted.length) throw new Error("Tidak ada catatan.");
+  const judul="DAFTAR CATATAN INTERNAL";
+  const {doc,y}=dokumen(org,judul,"Periode: "+tglP(sorted[0].tgl)+" – "+tglP(sorted[sorted.length-1].tgl));
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(20,20,20);
+  doc.text("Khusus pengurus     ·     "+label+"     ·     "+sorted.length+" kasus",105,y,{align:"center"});
+  const nama=new Map(kategori.map(k=>[k.id,k.nama]));
+  return cetakDuaKolom(doc,y,judul,sorted,k=>{
+    const r:Baris[]=[{t:k.nomor+" · "+tglP(k.tgl)+" · "+k.status,b:true,red:true,sz:7}];
+    const baris=(l:string,v:string,b=false)=>r.push({t:l+": "+(v||"-"),b,sz:6.8});
+    baris("Karyawan",k.nama+" · "+k.no_staff);
+    baris("Dept",k.dept);
+    baris("Kategori",nama.get(k.kategori)||"-");
+    baris("Prioritas",k.prioritas);
+    baris("Judul",k.judul,true);
+    for (const e of log.get(k.id)||[]) {
+      const waktu=new Date(e.waktu).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",dateStyle:"short",timeStyle:"short"});
+      r.push({t:e.petugas+" · "+waktu+" WIB · "+e.status,b:true,sz:6.8});
+      if(e.kronologi) baris("Kronologi",e.kronologi);
+      if(e.tindakan) baris("Tindak lanjut",e.tindakan);
+      if(e.hasil) baris("Hasil",e.hasil);
+    }
+    return r;
+  },"Tidak ada catatan.");
+}
+
+function cetakDuaKolom<T>(doc:JsPDF,y:number,judul:string,sorted:T[],rowsOf:(k:T)=>Baris[],kosong:string) {
+  const yStart=y+5, colW=86, cols=[16,108], yBot=284, lh=3;
+  let col=0, atas=yStart, yy=atas;
+  function lanjut(){
+    if (++col>1) {
+      doc.addPage(); col=0; atas=20;
+      doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(...MERAH);
+      doc.text(judul+" (lanjutan)",105,14,{align:"center"});
+    }
+    yy=atas;
   }
+  if(!sorted.length){doc.setFontSize(10);doc.text(kosong,105,yStart+6,{align:"center"});}
   for (const k of sorted) {
-    const rows = rowsOf(k);
-    const parts = rows.map((r) => { doc.setFontSize(r.sz); return { r, lines: doc.splitTextToSize(r.t, colW) as string[] }; });
-    const h = 2.4 + parts.reduce((s, p) => s + p.lines.length * lh, 0) + 2.6;
-    if (yy + h > yBot) {
-      col++;
-      if (col > 1) {
-        doc.addPage(); col = 0;
-        doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(...MERAH);
-        doc.text("DAFTAR KELUHAN ANGGOTA (lanjutan)", 105, 14, { align: "center" });
-        yy = 20;
-      } else yy = yStart;
+    const rows=rowsOf(k);
+    const parts=rows.map(r=>{
+      doc.setFont("helvetica",r.b?"bold":"normal");doc.setFontSize(r.sz);
+      return {r,lines:doc.splitTextToSize(r.t,colW) as string[]};
+    });
+    const tinggi=5.2+parts.reduce((sum,p)=>sum+p.lines.length*lh,0);
+    if(yy>atas && yy+tinggi>yBot) lanjut();
+    doc.setDrawColor(...MERAH);doc.setLineWidth(0.4);doc.line(cols[col],yy,cols[col]+colW,yy);yy+=2.6;
+    for (const {r,lines} of parts) {
+      for (const ln of lines) {
+        if(yy>yBot){
+          lanjut();
+          doc.setFont("helvetica","bold");doc.setFontSize(7);doc.setTextColor(...MERAH);
+          doc.text(rows[0].t.split(" · ")[0]+" (lanjutan)",cols[col],yy);
+          yy+=lh;
+        }
+        doc.setFontSize(r.sz);doc.setFont("helvetica",r.b?"bold":"normal");
+        if(r.red)doc.setTextColor(...MERAH);else doc.setTextColor(45,45,45);
+        doc.text(ln,cols[col],yy);yy+=lh;
+      }
     }
-    const x = cols[col];
-    doc.setDrawColor(...MERAH); doc.setLineWidth(0.4); doc.line(x, yy, x + colW, yy); yy += 2.6;
-    for (const p of parts) {
-      doc.setFontSize(p.r.sz); doc.setFont("helvetica", p.r.b ? "bold" : "normal");
-      if (p.r.red) doc.setTextColor(...MERAH); else doc.setTextColor(45, 45, 45);
-      for (const ln of p.lines) { doc.text(ln, x, yy); yy += lh; }
-    }
-    yy += 2.6;
+    yy+=2.6;
   }
-  kaki(doc, "fsbimadiun.or.id");
+  kaki(doc,"fsbimadiun.or.id");
   return doc;
 }
 

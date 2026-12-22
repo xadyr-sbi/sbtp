@@ -2,13 +2,52 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { sb } from "@/lib/supabase/client";
-import { ambilCI, GRUP, grup, type Kategori, type Kasus } from "@/lib/catatanInternal";
+import { Ikon, toast } from "@/components/ui";
+import { useOrg } from "@/lib/data";
+import { ambilCI, type Entri, GRUP, grup, type Kategori, type Kasus } from "@/lib/catatanInternal";
 
 export function BelumSiap(){
   return <p role="alert">Data internal belum bisa dimuat. Periksa koneksi dan <Link href="/p/pengaturan#database">migrasi 033 di Pengaturan</Link>.</p>;
 }
 
 export function StatistikCI(){
+  const {org}=useOrg();
+  const [unduh,tunggu]=useState<number|null>(null);
+  async function simpan(i:number){
+    if(unduh!==null)return;
+    tunggu(i);
+    try{
+      const [semua,kategori,pdf]=await Promise.all([
+        ambilCI<Kasus>("ci_kasus","*"),
+        ambilCI<Kategori>("ci_kategori","*"),
+        import("@/lib/pdf"),
+      ]);
+      const kasus=semua.filter(k=>grup(k.status)===i);
+      set(GRUP.map((_,n)=>semua.filter(k=>grup(k.status)===n).length));
+      if(!kasus.length){toast("Tidak ada catatan untuk status ini.");return}
+      const log=new Map<string,Entri[]>();
+      for(let j=0;j<kasus.length;j+=20){
+        const ids=kasus.slice(j,j+20).map(k=>k.id);
+        for(let offset=0;;offset+=500){
+          const {data,error}=await sb().from("ci_riwayat")
+            .select("id,kasus,petugas,waktu,status,kronologi,tindakan,hasil")
+            .in("kasus",ids).order("id").range(offset,offset+499);
+          if(error||!data)throw new Error();
+          for(const e of data as (Entri & {kasus:string})[]){
+            if(!log.has(e.kasus))log.set(e.kasus,[]);
+            log.get(e.kasus)!.push(e);
+          }
+          if(data.length<500)break;
+        }
+      }
+      if(kasus.some(k=>log.get(k.id)?.at(-1)?.status!==k.status)){
+        toast("Riwayat belum lengkap atau status berubah. Silakan unduh ulang.");return;
+      }
+      await pdf.siapkanPdf();
+      pdf.unduhPdf(pdf.pdfDaftarInternal(org,GRUP[i],kasus,kategori,log),"Catatan Internal - "+GRUP[i]+".pdf");
+    }catch{toast("PDF gagal dibuat. Periksa koneksi dan coba lagi.")}
+    finally{tunggu(null)}
+  }
   const [angka,set]=useState<number[]|null>(null);
   useEffect(()=>{
     ambilCI<Pick<Kasus,"status">>("ci_kasus","status").then(rows=>{
@@ -21,7 +60,14 @@ export function StatistikCI(){
     <div className="row-h"><h2>Catatan internal</h2><Link href="/p/catatan">Lihat semua</Link></div>
     {!angka ? <small>Memuat statistik…</small> : !angka.length ? <BelumSiap/> :
       <div className="grid2 grid4">{GRUP.map((label,i)=>
-        <Link className="stat" key={label} href={"/p/catatan?grup="+i}><b>{angka[i]}</b><span>{label}</span></Link>
+        <div className="stat" key={label} style={{display:"grid",gap:8,minWidth:0}}>
+          <Link href={"/p/catatan?grup="+i}><b>{angka[i]}</b><span>{label}</span></Link>
+          <button type="button" className="btn s" aria-label={"Unduh PDF "+label}
+            disabled={!angka[i] || unduh!==null} onClick={()=>simpan(i)}
+            style={{padding:"0 4px",gap:4,fontSize:12,minHeight:36,opacity:angka[i]?1:0.5}}>
+            <Ikon n="down" s={15}/>{unduh===i?"Menyiapkan…":"Unduh PDF"}
+          </button>
+        </div>
       )}</div>}
     <small className="hint">Khusus pengurus. Selesai mencakup kasus yang ditutup.</small>
   </section>;
