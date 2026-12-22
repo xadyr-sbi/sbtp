@@ -27,7 +27,7 @@ const ALAT: { href: string; ikon: string; judul: string; isi: string; tag: strin
     tag: ["Mode scan dokumen", "Kirim PDF ke WA"],
   },
   {
-    href: "/tools/cv", ikon: "doc", judul: "CV Builder 2027",
+    href: "/tools/cv", ikon: "doc", judul: "CV Builder",
     isi: "Buat CV profesional dengan pilihan template, pengaturan foto dan unduh PDF.",
     tag: ["6 pilihan template", "Gratis tanpa watermark"],
   },

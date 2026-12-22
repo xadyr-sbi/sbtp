@@ -177,7 +177,7 @@ export default function CVBuilder(){
 
   return <>
     <Band><div className={styles.hero}>
-      <h1>CV Builder <span>2027</span></h1><p>Pilih desain, isi pengalaman, lalu unduh CV Anda.</p>
+      <h1>CV Builder</h1><p>Pilih desain, isi pengalaman, lalu unduh CV Anda.</p>
     </div></Band>
     <main className={styles.root}>
       <div className={styles.top}><BalikAlat/><span>Gratis · Tanpa watermark</span></div>
