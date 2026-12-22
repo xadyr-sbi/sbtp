@@ -42,8 +42,8 @@ export function Penjelasan({ pasal }: { pasal: Pasal[] }) {
       <div>{pasal.map((p,i) => <div key={ids[i]}>
         <label><input type="radio" name="sumber-gemini" disabled={sibuk} checked={sumber===i} onChange={()=>{pilihSumber(i);isi("");gagal("")}}/> {UU_BY_ID[p.uu].singkat} · Pasal {p.no}</label>
         <details>
-        <summary style={{cursor:"pointer",paddingBlock:6}}>Baca kutipan</summary>
-        <p style={{whiteSpace:"pre-wrap"}}>{p.teks.slice(0,3500)}{p.teks.length>3500 && "…"}</p>
+        <summary style={{cursor:"pointer",paddingBlock:6}}>Baca teks pasal</summary>
+        <p style={{whiteSpace:"pre-wrap"}}>{p.teks}</p>
         <a href={UU_BY_ID[p.uu].resmi} target="_blank" rel="noreferrer">Periksa sumber resmi ↗</a>
       </details></div>)}</div>
       <select aria-label="Jenis penjelasan" value={tujuan} disabled={sibuk}
