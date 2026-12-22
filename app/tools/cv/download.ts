@@ -1,4 +1,4 @@
-import type { Design, Paper } from "./layout";
+import type { Design, Paper } from "./compose";
 import { contacts, fields, groups, isSideContact, labels, palette, rows } from "./model";
 
 export async function pdf(pages:Paper[], image:string, filename:string){

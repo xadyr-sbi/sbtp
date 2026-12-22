@@ -5,7 +5,7 @@ import { Band, NavPublik } from "@/components/Publik";
 import { BalikAlat } from "@/components/Alat";
 import { fields, sections, templates, gallery, palette, sample, type Values } from "./model";
 import { cropPhoto, initialCrop, readPhoto } from "./photo";
-import { compose, type Design } from "./layout";
+import { compose, type Design } from "./compose";
 import { Sheet } from "./Paper";
 import styles from "./cv.module.css";
 

@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { H, W, type Paper } from "./layout";
+import { H, W, type Paper } from "./compose";
 
 export const Sheet = memo(function Sheet({page, image, label}:{page:Paper; image:string; label:string}){
   return <svg role="img" aria-label={label} viewBox={"0 0 "+W+" "+H} width="100%" style={{display:"block",height:"auto",background:"#fff"}}>
