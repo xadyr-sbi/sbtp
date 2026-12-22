@@ -982,4 +982,46 @@ grant execute on function public.snake_simpan(int) to authenticated;
     ket: "Ketenagakerjaan AI - Pustaka hukum dan pengelolaan dokumen pengurus",
     sql: "-- Opsional. Hanya jalankan di proyek uji yang sudah memiliki pengguna dan is_pengurus().\n\ncreate table if not exists public.fsbi_hukum_ai (\n id uuid primary key default gen_random_uuid(),\n judul text not null check(char_length(trim(judul)) between 1 and 160),\n sumber text not null check(char_length(trim(sumber)) between 1 and 500),\n isi text not null check(char_length(trim(isi)) between 1 and 500000),\n akses text not null default 'pengurus' check(akses in ('pengurus','anggota','publik')),\n status text not null default 'draf' check(status in ('draf','terbit','arsip')),\n dibuat timestamptz default now() not null\n);\nalter table public.fsbi_hukum_ai enable row level security;\nrevoke all on public.fsbi_hukum_ai from public,anon,authenticated;\ngrant select on public.fsbi_hukum_ai to anon,authenticated;\ngrant insert,update on public.fsbi_hukum_ai to authenticated;\ndrop policy if exists hukum_baca on public.fsbi_hukum_ai;\ncreate policy hukum_baca on public.fsbi_hukum_ai for select to anon,authenticated\nusing (status='terbit' and akses='publik');\ndrop policy if exists hukum_anggota on public.fsbi_hukum_ai;\ncreate policy hukum_anggota on public.fsbi_hukum_ai for select to authenticated\nusing (status='terbit' and akses='anggota' and exists(select 1 from public.pengguna where user_id=auth.uid() and peran='anggota'));\ndrop policy if exists hukum_kelola on public.fsbi_hukum_ai;\ncreate policy hukum_kelola on public.fsbi_hukum_ai for all to authenticated\nusing (public.is_pengurus()) with check(public.is_pengurus());",
   },
+  {
+    nama: "032_gemini_hukum",
+    ket: "Pengaturan Gemini dan batas harian per akun (awal nonaktif)",
+    sql: `
+create table if not exists public.hukum_pengaturan (
+ id int primary key check (id=1),
+ aktif boolean not null default false,
+ batas int not null default 5 check (batas between 1 and 30)
+);
+insert into public.hukum_pengaturan(id) values(1) on conflict do nothing;
+create table if not exists public.hukum_kuota (
+ akun uuid primary key references auth.users(id) on delete cascade,
+ hari date not null,
+ jumlah int not null
+);
+alter table public.hukum_pengaturan enable row level security;
+alter table public.hukum_kuota enable row level security;
+revoke all on public.hukum_pengaturan,public.hukum_kuota from public,anon,authenticated;
+grant select,update on public.hukum_pengaturan to service_role;
+grant select,insert,update on public.hukum_kuota to service_role;
+
+create or replace function public.hukum_ambil(p_akun uuid, p_uji boolean)
+returns text language plpgsql security invoker set search_path = '' as $fn$
+declare
+  hari_ini date := (now() at time zone 'Asia/Jakarta')::date;
+  aktif_ai boolean;
+  maksimum int;
+begin
+  select aktif,batas into aktif_ai,maksimum from public.hukum_pengaturan where id=1;
+  if not found or (not aktif_ai and not p_uji) then return 'mati'; end if;
+  insert into public.hukum_kuota as k (akun,hari,jumlah)
+  values (p_akun,hari_ini,1)
+  on conflict (akun) do update set hari=hari_ini,
+    jumlah=case when k.hari=hari_ini then k.jumlah+1 else 1 end
+  where k.hari<>hari_ini or k.jumlah<maksimum;
+  if not found then return 'habis'; end if;
+  return 'ok';
+end $fn$;
+revoke all on function public.hukum_ambil(uuid,boolean) from public,anon,authenticated;
+grant execute on function public.hukum_ambil(uuid,boolean) to service_role;
+`,
+  },
 ];
