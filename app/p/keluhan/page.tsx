@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
 import { Bars, Ikon, Sheet, toast } from "@/components/ui";
 import { Kerangka } from "@/components/Loading";
@@ -17,6 +17,7 @@ type Form = Partial<Keluhan>;
 const OPEN = (k: Keluhan) => k.status !== "Selesai";
 
 function Isi() {
+  const router = useRouter();
   const sp = useSearchParams();
   const { org } = useOrg();
   const [L, setL] = useState<Keluhan[] | null>(null);
@@ -48,17 +49,17 @@ function Isi() {
   useEffect(() => {
     if (!L) return;
     if (sp.get("buka")) { const k = L.find((x) => x.id === sp.get("buka")); if (k) setF({ ...k }); }
-    else if (sp.get("baru")) baru(sp.get("no") || undefined);
+    else if (sp.get("baru")) {
+      const no = sp.get("no");
+      router.replace(no ? "/p/catatan?baru=" + encodeURIComponent(no) : "/p/karyawan");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [L === null, kar.length]);
 
   function pelapor(k?: Karyawan): Form {
     return k ? { no_staff: k.no_staff, nama: k.nama, dept: k.dept, posisi: k.posisi, serikat: k.serikat ? "ANGGOTA" : "NON ANGGOTA", telp: k.telp || k.hp } : {};
   }
-  function baru(no?: string) {
-    setCari("");
-    setF({ tgl: today(), kat: KAT[0], status: "Baru", pic: org.ketua, judul: "", ...pelapor(kar.find((k) => k.no_staff === no)) });
-  }
+
 
   async function nomorBaru(tgl: string) {
     const y = tgl.slice(0, 4);
@@ -143,7 +144,7 @@ function Isi() {
 
   return (
     <main className="page">
-      <div className="btns"><button className="btn p" onClick={() => baru()}><Ikon n="plus" s={18} />Catat keluhan</button></div>
+      <div className="btns"><button className="btn p" onClick={() => router.push("/p/karyawan")}><Ikon n="plus" s={18} />Catat Internal</button><span className="hint">Pilih karyawan untuk membuat catatan khusus pengurus.</span></div>
 
       {adu.length > 0 && (
         <section className="card" style={{ borderColor: "var(--red)" }}>
