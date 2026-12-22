@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sb } from "@/lib/supabase/client";
-import { Ikon, toast } from "@/components/ui";
+import { Ikon, toast, TombolSalin } from "@/components/ui";
 import { PotongKta } from "@/components/PotongKta";
 import { GrupWA } from "@/components/GrupWA";
 import { ChatKeluhan } from "@/components/ChatKeluhan";
@@ -191,9 +191,19 @@ export default function HalAnggota() {
                 ["Jenis kelamin", k.jk], ["Status kawin", k.kawin], ["Tanggal lahir", tglID(k.lahir)],
                 ["NIK KTP", lihatNik ? k.nik : nikSamar(k.nik)], ["No. KPJ (BPJS TK)", k.kpj], ["Alamat", k.alamat],
                 ["No. telp / WA", k.telp], ["No. keluarga", k.hp],
-              ] as [string, string | null][]).map(([a, b]) => (
-                <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b || "-"}</dd></div>
-              ))}
+              ] as [string, string | null][]).map(([a, b]) => {
+                const salin = (a === "NIK KTP" && lihatNik) || a === "No. KPJ (BPJS TK)";
+                const nomor = salin ? b?.trim() : "";
+                return (
+                  <div key={a} style={{ display: "contents" }}>
+                    <dt>{a}</dt>
+                    <dd className={nomor ? "kv-dd" : undefined}>
+                      {b || "-"}
+                      {nomor && nomor !== "-" && <TombolSalin teks={nomor} label={a} />}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
             <p className="hint">Data diambil dari data karyawan perusahaan. Ada yang salah? <Link href="/keluhan">Laporkan ke pengurus</Link>.</p>
           </section>
