@@ -30,13 +30,13 @@ export function Penjelasan({ pasal }: { pasal: Pasal[] }) {
     isi("");
     try {
       const data = await kirim({ aksi: "jelaskan", ids: [ids[sumber]], tujuan });
-      isi(data.teks);
+      isi(data.teks.replace(/\bGemini\b/gi, "AI"));
     } catch (e) {
-      gagal(pesan(e));
+      gagal(pesan(e).replace(/gemini/gi, "AI"));
     } finally { tunggu(false); }
   }
   return <section className="card" style={{display:"grid",gap:12,marginBlock:14}}>
-    <h2>Penjelasan Gemini</h2>
+    <h2>Penjelasan AI</h2>
     <small>Khusus anggota dan pengurus yang sudah masuk. Saat Anda menekan tombol, hanya kutipan pasal yang dipilih dan jenis penjelasan yang dikirim ke Google. Teks pencarian tetap di perangkat.</small>
     {!ids.length ? <p>Cari topik atau nomor pasal untuk memilih sumber.</p> : <>
       <div>{pasal.map((p,i) => <div key={ids[i]}>
@@ -53,7 +53,7 @@ export function Penjelasan({ pasal }: { pasal: Pasal[] }) {
         <option value={2}>Apa langkah berikutnya?</option>
       </select>
       <button type="button" className="btn" disabled={sibuk} onClick={tanya}>
-        {sibuk ? "Menyiapkan penjelasan…" : "Jelaskan dengan Gemini"}
+        {sibuk ? "Menyiapkan penjelasan…" : "Jelaskan dengan AI"}
       </button>
       <div role="status">
         {error && <p>{error} Pencarian biasa tetap tersedia di bawah.</p>}

@@ -76,9 +76,9 @@ export default function Hukum() {
         <section className="card" style={{borderTop:"3px solid var(--red)"}}>
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
             <h2>Penjelasan AI</h2>
-            <button type="button" role="switch" aria-label="Penjelasan Gemini" aria-checked={aktif}
+            <button type="button" role="switch" aria-label="Penjelasan AI" aria-checked={aktif}
               onClick={()=>ubahAI(!aktif)}
-              style={{display:"flex",alignItems:"center",gap:8,border:"1px solid #ffffff35",borderRadius:30,color:"white",background:aktif?"#ce1026":"#494951",fontWeight:800,fontSize:13,padding:"7px 10px",cursor:"pointer",flexDirection:aktif?"row-reverse":"row"}}>
+              style={{display:"flex",alignItems:"center",gap:8,border:"1px solid #ffffff35",borderRadius:30,color:"white",background:aktif?"#ce1026":"#494951",fontWeight:600,fontSize:13,padding:"7px 10px",cursor:"pointer",flexDirection:aktif?"row-reverse":"row"}}>
               <span aria-hidden="true" style={{width:24,height:24,borderRadius:"50%",background:"#fff"}}/>
               {aktif?"ON":"OFF"}
             </button>

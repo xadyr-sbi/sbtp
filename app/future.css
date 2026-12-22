@@ -26,7 +26,7 @@
 .nexus .bnav.pub a {border-radius:16px;color:#dce3f2}
 .nexus .hero .slogan {color:#fff;letter-spacing:.13em;font-size:clamp(9px,2.45vw,12px)}
 .nexus .slogan:before {background:var(--accent);box-shadow:0 0 12px #ff365e}
-.nexus .hero h1 {font-size:clamp(38px,6.3vw,83px);font-weight:900;letter-spacing:-.052em;line-height:.95;margin:20px 0 14px}
+.nexus .hero h1 {font-size:clamp(38px,6.3vw,83px);font-weight:var(--fw-900,900);letter-spacing:-.052em;line-height:.95;margin:20px 0 14px}
 .nexus .hero h1 b {color:#ff4960;background:linear-gradient(110deg,#ff364f,#ff9471);background-clip:text;-webkit-text-fill-color:transparent}
 .nexus .hero p {font-size:clamp(14px,1.45vw,17px);color:#edf1fd;opacity:1}
 .nexus .hbtn {border-radius:16px;padding:12px 6px;font-size:clamp(13px,2vw,16px)}
@@ -46,7 +46,7 @@
 .nexus .prog i {background:linear-gradient(90deg,#b80834,#ff3550,#ff9851)}
 .nx-title {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .nx-title h2 {font-size:clamp(19px,2vw,26px);letter-spacing:-.04em}
-.nx-title a,.nx-title small {font-weight:700;color:var(--red2);font-size:13px;text-decoration:none}
+.nx-title a,.nx-title small {font-weight:var(--fw-700,700);color:var(--red2);font-size:13px;text-decoration:none}
 .nexus .nx-title {margin-top:12px}
 .nexus .tiles {grid-template-columns:repeat(3,1fr);gap:14px}
 .nexus .htile {padding:20px;gap:6px;align-items:flex-start;overflow:hidden}

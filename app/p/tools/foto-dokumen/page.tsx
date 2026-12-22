@@ -85,13 +85,13 @@ export default function FotoDokumen() {
             {sibuk ? "Memproses…" : "✨ Ubah Sekarang"}
           </button>
 
-          {err && <p className="small" style={{ color: "var(--red2)", marginTop: 10 }}>{err}</p>}
+          {err && <p className="small" style={{ color: "var(--red2)", marginTop: 10 }}>{err.replace(/gemini/gi, "AI")}</p>}
 
           <p className="small mut" style={{ marginTop: 12, lineHeight: 1.5 }}>
             {format === "excel"
               ? "Foto tabel/daftar/formulir → file Excel rapi per kolom."
               : "Foto dokumen → file Word; bila ada tabel di foto, ditulis ulang rapi sebagai tabel."}
-            {" "}Dibaca oleh AI (Gemini) — hasil tetap perlu diperiksa sebelum dipakai.
+            {" "}Dibaca oleh AI — hasil tetap perlu diperiksa sebelum dipakai.
           </p>
         </section>
       </main>
