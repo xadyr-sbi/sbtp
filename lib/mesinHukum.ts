@@ -22,6 +22,10 @@ export function hybrid(input:string,all:Pasal[],scores:Record<string,number>={})
  const rank=new Map<Pasal,number>();
  const boost=(p:Pasal,n:number)=>rank.set(p,(rank.get(p)||0)+n);
  const variants=[q];
+ if(/pulang (?:lebih |makin )?(?:malam|larut)|kerja (?:sampai|hingga) malam/.test(q)){
+  const lembur=cariPasal('lembur',data);
+  lembur.slice(0,3).forEach(({p},i)=>boost(p,1/(i+1)));
+ }
  if(/lebih waktu|jam tambahan|kerja ekstra|pulang malam/.test(q))variants.push('lembur');
  if(/berhenti bekerja|diberhentikan|dipecat/.test(q))variants.push('pemutusan hubungan kerja');
  if(/organisasi|berserikat/.test(q))variants.push('serikat pekerja');
