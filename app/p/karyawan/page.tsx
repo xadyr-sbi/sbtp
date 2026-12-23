@@ -2,7 +2,8 @@
 import { RiwayatStaf } from "@/components/CatatanInternal";
 
 import Link from "next/link";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { downloadDriveUrl } from "@/app/tools/link-pdf/model";
+import { Fragment, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
 import { Ikon, Sheet, toast, TombolSalin } from "@/components/ui";
@@ -55,6 +56,7 @@ function Isi() {
   const [imp, setImp] = useState("");
   const [drag, setDrag] = useState(false);
   const [det, setDet] = useState<Karyawan | null>(null);
+  const bpjsUrl = downloadDriveUrl(det?.bpjs_tk_url);
   const [foto, setFoto] = useState("");
   const [nKel, setNKel] = useState(0);
 
@@ -220,22 +222,36 @@ function Isi() {
                   {isi.map(([x, y]) => {
                     const salin = (x === "NIK KTP" || x === "No. KPJ") && !!y;
                     return (
-                      <div key={x} className={"kv" + (x === "Alamat" ? " full" : "")}>
-                        <dt>{x}</dt>
-                        <dd className={salin || x === "No. keluarga" ? "kv-dd" : undefined}
-                          style={x === "No. keluarga" ? { flexWrap: "nowrap", gap: 6 } : undefined}>
-                          {y || "-"}
-                          {salin && <TombolSalin teks={y as string} label={x} />}
-                          {x === "No. keluarga" && (
-                            <button type="button" className="btn p s" disabled={membuatPdf}
-                              aria-label="Unduh PDF data karyawan" title="Unduh PDF data karyawan"
-                              style={{ flexShrink: 0, minHeight: 34, padding: "0 7px", gap: 4, fontSize: 12 }}
-                              onClick={() => unduhKaryawan(det)}>
-                              <Ikon n="down" s={15} />{membuatPdf ? "…" : "PDF"}
-                            </button>
-                          )}
-                        </dd>
-                      </div>
+                      <Fragment key={x}>
+                        <div className={"kv" + (x === "Alamat" ? " full" : "")}>
+                          <dt>{x}</dt>
+                          <dd className={salin || x === "No. keluarga" ? "kv-dd" : undefined}
+                            style={x === "No. keluarga" ? { flexWrap: "nowrap", gap: 6 } : undefined}>
+                            {y || "-"}
+                            {salin && <TombolSalin teks={y as string} label={x} />}
+                            {x === "No. keluarga" && (
+                              <button type="button" className="btn p s" disabled={membuatPdf}
+                                aria-label="Unduh PDF data karyawan" title="Unduh PDF data karyawan"
+                                style={{ flexShrink: 0, minHeight: 34, padding: "0 7px", gap: 4, fontSize: 12 }}
+                                onClick={() => unduhKaryawan(det)}>
+                                <Ikon n="down" s={15} />{membuatPdf ? "…" : "PDF"}
+                              </button>
+                            )}
+                          </dd>
+                        </div>
+                        {x === "No. KPJ" && (
+                          <div className="kv">
+                            <dt>File BPJS TK</dt>
+                            <dd>{bpjsUrl ? (
+                              <a className="btn p s" href={bpjsUrl} target="_blank" rel="noopener noreferrer"
+                                aria-label="Download file BPJS TK"
+                                style={{ minHeight: 34, padding: "0 7px", gap: 4, fontSize: 12 }}>
+                                <Ikon n="down" s={15} />Download
+                              </a>
+                            ) : <span className="mut">Belum tersedia</span>}</dd>
+                          </div>
+                        )}
+                      </Fragment>
                     );
                   })}
                 </dl>
