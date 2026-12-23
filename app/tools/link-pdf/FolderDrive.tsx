@@ -50,7 +50,7 @@ export default function FolderDrive({initial,onImport,onPaste}:Props){
     try{
       const response=await authorize();
       if(control.signal.aborted)return;
-      auth.current=response;setConnected(true);
+      auth.current=response;setConnected(true);setCode("");
       timeout.current=setTimeout(()=>{
         auth.current=null;setConnected(false);setOpen(false);setResult(null);
       },Math.max(1,response.until-Date.now()));
@@ -101,12 +101,15 @@ export default function FolderDrive({initial,onImport,onPaste}:Props){
     try{await navigator.clipboard.writeText(code);setCopied(true);}
     catch{script.current?.focus();script.current?.select();setErr("Salin teks yang dipilih secara manual.");}
   }
+  const scriptButton = (
+        <button className={s.primary} onClick={()=>{if(!current){setErr("Tempel link folder dari drive.google.com, bukan link satu file.");return;}setErr("");setCode(bantuan(current));}}>Siapkan skrip</button>
+  );
   return <div className={s.stack}>
     {clientId&&<>
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onReady={()=>setLoaded(true)} onError={()=>setErr("Google tidak dapat dimuat. Gunakan Salin dari Drive.")}/>
       <div className={s.line}>
         {connected?<><b className={s.green}>Drive terhubung</b><button onClick={disconnect}>Putuskan sesi</button></>:
-          <><p className={s.hint}>Izin Google mencakup metadata file di Drive Anda. Alat ini membaca daftar folder serta nama dan link PDF, tanpa mengunduh isi PDF.</p>
+          <><p className={s.hint}>Izin Google mencakup metadata semua file di Drive Anda. Alat ini membaca daftar folder serta nama dan link PDF, tanpa mengunduh isi PDF.</p>
           <button className={s.primary} onClick={connect} disabled={!loaded||!!busy}>{busy==="auth"?"Menunggu Google…":"Hubungkan Google Drive"}</button></>}
       </div>
     </>}
@@ -117,7 +120,7 @@ export default function FolderDrive({initial,onImport,onPaste}:Props){
         onChange={e=>{reset();setPicked(null);setUrl(e.target.value);}}/>
       {connected&&<button disabled={!!busy} onClick={()=>open?setOpen(false):choose()}>{open?"Tutup":"Pilih folder"}</button>}
       {clientId?<button disabled={!connected||!!busy||!current} className={s.primary} onClick={()=>run()}><Ikon n="down" s={17}/>{paused?"Mulai ulang":"Ambil dari Drive"}</button>:
-        <button className={s.primary} onClick={()=>{if(!current){setErr("Tempel link folder dari drive.google.com, bukan link satu file.");return;}setErr("");setCode(bantuan(current));}}>Siapkan skrip</button>}
+        scriptButton}
     </div>
     <p className={s.hint}>Hanya PDF langsung di folder yang dipilih. Subfolder tidak ikut dibaca.</p>
     {clientId&&url&&!current&&<p role="alert" className={s.warn}>Masukkan link folder Google Drive yang valid.</p>}
@@ -136,6 +139,10 @@ export default function FolderDrive({initial,onImport,onPaste}:Props){
       {paused&&<button disabled={!connected||!!busy} onClick={()=>run(true)}>Lanjutkan</button>}
     </div>}
     {err&&<p role="alert" className={s.warn}>{err}</p>}
+    {clientId&&!connected&&!busy&&<div className={s.line}>
+      <span className={s.hint}>Akun belum mendapat akses Google? Tempel link folder di atas untuk menggunakan Apps Script.</span>
+      {scriptButton}
+    </div>}
     {code&&<div className={s.picker}>
       <h3>Ambil daftar PDF lewat Google Apps Script</h3>
       <ol className={s.steps}>

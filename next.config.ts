@@ -41,7 +41,12 @@ const HEADER_AMAN = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
 ];
 
+// Public browser identifier only. Configure other origins explicitly, or set an empty value to disable.
+const driveClientId = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ??
+  (process.env.VERCEL_ENV === "production" ? "291564827196-q5453fm53nvadh02ee9udq9jvohnmilu.apps.googleusercontent.com" : "")).trim();
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_GOOGLE_CLIENT_ID: driveClientId },
   poweredByHeader: false,
   async redirects() {
     // Alihkan alamat lama sbtp.vercel.app ke domain resmi, agar alamat & link berbagi selalu fsbimadiun.or.id
@@ -59,7 +64,7 @@ const nextConfig: NextConfig = {
   async headers() {
     // Semua halaman kecuali /sb/* (file PDF dari penyimpanan harus tetap bisa dibuka penampil PDF browser)
     const rules = [{ source: "/:path((?!sb/).*)", headers: HEADER_AMAN }];
-    if (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()) {
+    if (driveClientId) {
       rules.push({ source: "/tools/link-pdf", headers: [{ key: "Content-Security-Policy", value: DRIVE_CSP }] });
     }
     return rules;
