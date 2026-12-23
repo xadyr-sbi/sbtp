@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import { fileLink } from "../app/tools/link-pdf/model";
 import type { Karyawan } from "./types";
 
 const clean = (v: unknown) => String(v ?? "").replace(/_x000D_/gi, "").replace(/\s+/g, " ").trim();
@@ -43,19 +44,41 @@ export async function bacaKaryawan(file: File): Promise<{ sheet: string; rows: K
   const hi = raw.findIndex((r) => /staff\s*no/i.test(clean(r.B)));
   if (hi < 0) throw new Error('Kolom "Staff No." (kolom B) tidak ditemukan.');
   const seen = new Map<string, Karyawan>();
+  const pemilik = new Map<string, string>();
   for (const r of raw.slice(hi + 1)) {
     const no = clean(r.B), nama = clean(r.C);
     if (!no || !nama) continue;
+    // SheetJS menyimpan indeks asli meskipun ada baris kosong di Excel.
+    const baris = Number(r.__rowNum__) + 1;
+    const target = wb.Sheets[name]["S" + baris]?.l?.Target;
+    const teks = clean(r.S);
+    const pdf = fileLink(teks, "");
+    const tautan = target ? fileLink(target, "") : pdf;
+    if ((target || /^https?:/i.test(teks)) && (!tautan || (pdf && pdf.id !== tautan.id))) {
+      throw new Error("Periksa tautan file Google Drive di S" + baris + ".");
+    }
+    if (seen.has(no) && (tautan || seen.get(no)?.bpjs_tk_url)) {
+      throw new Error("Nomor staf ganda di B" + baris + ". Periksa pasangan file BPJS TK.");
+    }
+    if (tautan) {
+      const staf = pemilik.get(tautan.id);
+      if (staf && staf !== no) throw new Error("File BPJS TK di S" + baris + " sudah dipakai nomor staf lain.");
+      pemilik.set(tautan.id, no);
+    }
     const j = r.J;
     const ang = !(j === "" || j == null || j === 0 || clean(j) === "");
     const jk = clean(r.H), kw = clean(r.I);
     seen.set(no, {
-      no_staff: no, nama, kpj: bigNum(r.D) || null, dept: clean(r.E) || null,
+      no_staff: no, nama, bpjs_tk_url: tautan?.url ?? null, kpj: bigNum(r.D) || null, dept: clean(r.E) || null,
       jk: JK[jk.toLowerCase()] || jk || null, kawin: KW[kw.toLowerCase()] || kw || null,
       serikat: ang, iuran: ang ? Math.round(Number(j) || 0) : 0,
       lahir: xdate(r.L), nik: bigNum(r.M) || null, masuk: xdate(r.N), posisi: clean(r.P) || null,
       status: clean(r.R).toUpperCase() || null, alamat: clean(r.X) || null, telp: clean(r.Z) || null, hp: clean(r.AC) || null,
     });
+  }
+  // File lama tanpa tautan tidak boleh menghapus seluruh daftar yang sudah ada.
+  if (!pemilik.size && !/bpjs/i.test(clean(raw[hi].S))) {
+    for (const row of seen.values()) delete row.bpjs_tk_url;
   }
   return { sheet: name, rows: [...seen.values()] };
 }

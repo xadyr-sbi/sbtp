@@ -34,6 +34,7 @@ create table if not exists public.karyawan (
   no_staff  text primary key,
   nama      text not null,
   kpj       text,
+  bpjs_tk_url text,
   dept      text,
   jk        text,
   kawin     text,

@@ -1,5 +1,5 @@
 export type Karyawan = {
-  no_staff: string; nama: string; kpj: string | null; dept: string | null; jk: string | null;
+  no_staff: string; nama: string; kpj: string | null; bpjs_tk_url?: string | null; dept: string | null; jk: string | null;
   kawin: string | null; serikat: boolean; iuran: number; lahir: string | null; nik: string | null;
   masuk: string | null; posisi: string | null; status: string | null; alamat: string | null;
   telp: string | null; hp: string | null; updated_at?: string;

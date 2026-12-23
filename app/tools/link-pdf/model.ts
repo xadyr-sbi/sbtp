@@ -32,6 +32,15 @@ export function fileLink(raw:string, label:string):RecordPDF|null {
   return {id,file:/^https?:\/\//i.test(file)?"":file,url:"https://drive.google.com/file/d/"+id+"/view"+(key?"?resourcekey="+key:"")};
 }
 
+export function downloadDriveUrl(raw?: string | null): string | null {
+  const pdf = fileLink(raw ?? "", "");
+  if (!pdf) return null;
+  const params = new URLSearchParams({ export: "download", id: pdf.id });
+  const key = new URL(pdf.url).searchParams.get("resourcekey");
+  if (key) params.set("resourcekey", key);
+  return "https://drive.google.com/uc?" + params.toString();
+}
+
 export function combine(current:RecordPDF[],batch:RecordPDF[]) {
   const all=new Map(current.map(p=>[p.id,p]));
   let repeated=0;

@@ -1235,4 +1235,9 @@ begin
 end $lama$;
 `,
   },
+  {
+    nama: "035_file_bpjs_tk",
+    ket: "Tautan file BPJS TK dari kolom S Excel untuk profil anggota",
+    sql: "alter table public.karyawan add column if not exists bpjs_tk_url text;",
+  },
 ];

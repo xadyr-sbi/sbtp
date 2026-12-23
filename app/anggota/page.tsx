@@ -1,5 +1,6 @@
 "use client";
 
+import { downloadDriveUrl } from "@/app/tools/link-pdf/model";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -111,6 +112,7 @@ export default function HalAnggota() {
     return () => io.disconnect();
   }, [k]);
 
+  const bpjsUrl = downloadDriveUrl(k?.bpjs_tk_url);
   return (
     <>
       <header className="band" style={{ paddingBottom: 96 }}>
@@ -194,9 +196,19 @@ export default function HalAnggota() {
                 ["Nama", k.nama], ["No. Staff", k.no_staff], ["Keanggotaan", k.serikat ? "Anggota FSBI" : "Non anggota"],
                 ["Status kerja", k.status], ["Departemen", k.dept], ["Posisi", k.posisi], ["Tanggal masuk", tglID(k.masuk)],
                 ["Jenis kelamin", k.jk], ["Status kawin", k.kawin], ["Tanggal lahir", tglID(k.lahir)],
-                ["NIK KTP", lihatNik ? k.nik : nikSamar(k.nik)], ["No. KPJ (BPJS TK)", k.kpj], ["Alamat", k.alamat],
+                ["NIK KTP", lihatNik ? k.nik : nikSamar(k.nik)], ["No. KPJ (BPJS TK)", k.kpj], ["File BPJS TK", bpjsUrl], ["Alamat", k.alamat],
                 ["No. telp / WA", k.telp], ["No. keluarga", k.hp],
               ] as [string, string | null][]).map(([a, b]) => {
+                if (a === "File BPJS TK") return (
+                  <div key={a} style={{ display: "contents" }}>
+                    <dt>{a}</dt>
+                    <dd>{b ? (
+                      <a className="btn p s" href={b} target="_blank" rel="noopener noreferrer" aria-label="Download file BPJS TK">
+                        <Ikon n="down" s={16} />Download
+                      </a>
+                    ) : <span className="mut">Belum tersedia</span>}</dd>
+                  </div>
+                );
                 const salin = (a === "NIK KTP" && lihatNik) || a === "No. KPJ (BPJS TK)";
                 const nomor = salin ? b?.trim() : "";
                 return (

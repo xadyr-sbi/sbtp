@@ -84,12 +84,13 @@ function Isi() {
       for (let i = 0; i < rows.length; i += 500) {
         setImp(`Menyimpan ${num(Math.min(i + 500, rows.length))} dari ${num(rows.length)}…`);
         const { error } = await sb().from("karyawan").upsert(rows.slice(i, i + 500).map((r) => ({ ...r, updated_at: now })), { onConflict: "no_staff" });
+        if (error?.message.includes("bpjs_tk_url")) throw new Error("Jalankan Pengaturan → Perbarui database sebelum mengimpor file BPJS TK.");
         if (error) throw error;
       }
       await sb().from("pengaturan").upsert({ k: "impor", v: { file: file.name, waktu: now, jumlah: rows.length } }, { onConflict: "k" });
       lupakanKaryawan();
       await muat(true);
-      setImp(`${file.name} · ${num(rows.length)} karyawan dimuat ${tglID(today())}. Keluhan, foto, dan iuran tetap aman.`);
+      setImp(`${file.name} · ${num(rows.length)} karyawan dimuat ${tglID(today())}. ${"bpjs_tk_url" in rows[0] ? num(rows.filter(r => r.bpjs_tk_url).length) + " tautan BPJS TK." : "Tautan BPJS TK tidak diubah."} Keluhan, foto, dan iuran tetap aman.`);
       toast(num(rows.length) + " karyawan disimpan.");
     } catch (e) {
       setImp("Gagal: " + (e as Error).message);
@@ -128,7 +129,7 @@ function Isi() {
   return (
     <main className="page">
       <div className={"drop" + (drag ? " on" : "")} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); impor(e.dataTransfer.files[0]); }}>
-        <div style={{ flex: "1 1 220px" }} className="small"><b>Data Excel karyawan</b><br />{imp && /^(Membaca|Menyimpan)/.test(imp) ? <Memuat teks={imp} /> : null}<span className="mut">{imp && /^(Membaca|Menyimpan)/.test(imp) ? "" : imp || "File ALL EMPLOYEE (.xlsm/.xlsx), sheet ALLkaryawan. Unggah ulang kapan saja untuk memperbarui."}</span></div>
+        <div style={{ flex: "1 1 220px" }} className="small"><b>Data Excel karyawan</b><br />{imp && /^(Membaca|Menyimpan)/.test(imp) ? <Memuat teks={imp} /> : null}<span className="mut">{imp && /^(Membaca|Menyimpan)/.test(imp) ? "" : imp || "File ALL EMPLOYEE (.xlsm/.xlsx), sheet ALLkaryawan. Kolom S (File BPJS TK) berisi link Drive sesuai nomor staf. Jika kolom ini digunakan, sel kosong menghapus tautan lama."}</span></div>
         <label className="btn p s" style={{ cursor: "pointer" }}><Ikon n="up" s={16} />Unggah / perbarui<input type="file" accept=".xlsx,.xlsm,.xls" hidden onChange={(e) => { impor(e.target.files?.[0]); e.target.value = ""; }} /></label>
       </div>
 
