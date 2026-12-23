@@ -40,15 +40,15 @@ export default function GrupPengurus() {
 
   if (!ada) return (
     <section className="card"><h2>Grup WhatsApp anggota</h2>
-      <p className="hint">Fitur grup belum aktif. Jalankan <b>Perbarui database</b> di atas dulu, lalu buka ulang halaman ini.</p>
+      <p className="hint">Fitur grup belum aktif. Buka <a href="#database">pembaruan database</a> terlebih dahulu, lalu buka ulang halaman ini.</p>
     </section>
   );
-  if (!rows) return null;
+  if (!rows) return <p role="status">Memuat grup…</p>;
 
   return (
-    <details className="card lipat">
-      <summary><h2>Grup WhatsApp anggota</h2></summary>
-      <form className="form lipat-isi" onSubmit={simpan}>
+    <section className="card">
+      <h2>Grup WhatsApp anggota</h2>
+      <form className="form" onSubmit={simpan}>
       <p className="lead">Isi nama &amp; link undangan ke-6 grup. Anggota yang login akan diarahkan ke salah satunya. Link disimpan aman — <b>tidak tampil ke non-anggota</b>. Kosongkan baris yang belum dipakai.</p>
       {rows.map((r) => (
         <div className="two" key={r.no} style={{ alignItems: "end" }}>
@@ -58,6 +58,7 @@ export default function GrupPengurus() {
       ))}
       <button className="btn p" disabled={sibuk}>{sibuk ? "Menyimpan…" : "Simpan grup"}</button>
       </form>
-    </details>
+    </section>
   );
 }
+

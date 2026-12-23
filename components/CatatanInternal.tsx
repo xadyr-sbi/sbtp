@@ -7,7 +7,7 @@ import { useOrg } from "@/lib/data";
 import { ambilCI, type Entri, GRUP, grup, type Kategori, type Kasus } from "@/lib/catatanInternal";
 
 export function BelumSiap(){
-  return <p role="alert">Data internal belum bisa dimuat. Periksa koneksi dan <Link href="/p/pengaturan#database">migrasi 033 di Pengaturan</Link>.</p>;
+  return <p role="alert">Data internal belum bisa dimuat. Periksa koneksi dan <a href="/p/pengaturan#database">migrasi 033 di Pengaturan</a>.</p>;
 }
 
 export function StatistikCI(){
@@ -89,14 +89,15 @@ export function RiwayatStaf({no}:{no:string}){
   </section>;
 }
 
-export function KelolaKategori(){
+export function KelolaKategori({aktif}: {aktif: boolean}){
   const [daftar,set]=useState<Kategori[]>([]);
   const [pesan,info]=useState("");
   const [sibuk,tunggu]=useState(false);
   const [versi,refresh]=useState(0);
   useEffect(()=>{
+    if (!aktif) return;
     ambilCI<Kategori>("ci_kategori","*").then(set).catch(()=>set([]));
-  },[versi]);
+  },[aktif,versi]);
   const kelompok=[...new Set(daftar.map(k=>k.kelompok))];
   async function simpan(k?:Kategori,form?:HTMLFormElement){
     if(sibuk)return;
@@ -112,8 +113,8 @@ export function KelolaKategori(){
     }catch{info("Periksa koneksi internet.")}
     finally{tunggu(false)}
   }
-  return <details className="card" id="kategori-internal" onToggle={e=>{if(e.currentTarget.open)refresh(v=>v+1)}}>
-    <summary style={{cursor:"pointer",fontWeight:600}}>Kategori Catatan Internal</summary>
+  return <section className="card">
+    <h2>Kategori catatan internal</h2>
     <p className="hint">Kategori yang dinonaktifkan tetap tercantum pada riwayat sebelumnya.</p>
     {!daftar.length ? <BelumSiap/> : <>
       <form className="form" onSubmit={e=>{e.preventDefault();void simpan(undefined,e.currentTarget)}}>
@@ -130,5 +131,6 @@ export function KelolaKategori(){
         </div>)}
       </details>)}
     </>}
-  </details>;
+  </section>;
 }
+
