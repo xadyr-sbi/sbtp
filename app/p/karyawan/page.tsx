@@ -16,16 +16,6 @@ import { csv, num, tglID, tglS, today, unduh, waLink, jkPendek, resizeImage } fr
 import type { Karyawan } from "@/lib/types";
 
 const PER = 50;
-const bidangCari = {
-  otomatis: "Otomatis",
-  no_staff: "No. Staf",
-  nama: "Nama",
-  nik: "NIK",
-  kpj: "KPJ",
-  telp: "No. HP",
-  hp: "No. keluarga",
-};
-type BidangCari = keyof typeof bidangCari;
 
 function rincian(det: Karyawan) {
   return ([
@@ -59,7 +49,6 @@ function Isi() {
   const sp = useSearchParams();
   const [L, setL] = useState<Karyawan[] | null>(null);
   const [q, setQ] = useState(sp.get("q") || "");
-  const [bidang, setBidang] = useState<BidangCari>("otomatis");
   const [fSer, setFSer] = useState("");
   const [fKer, setFKer] = useState("AKTIF");
   const [fDep, setFDep] = useState("");
@@ -79,11 +68,11 @@ function Isi() {
   const depts = useMemo(() => [...new Set((L || []).map((k) => k.dept).filter(Boolean))].sort() as string[], [L]);
   const F = useMemo(() => {
     const s = q.toLowerCase().trim();
-    const kolom = bidang === "otomatis" ? (/^\d+$/.test(s) ? "no_staff" : "nama") : bidang;
+    const cariStaf = /^\d+$/.test(s);
     return (L || []).filter((k) =>
       (!fSer || (fSer === "A" ? k.serikat : !k.serikat)) && (!fKer || (fKer === "NO" ? k.status !== "AKTIF" : k.status === fKer)) && (!fDep || k.dept === fDep) &&
-      (!s || (kolom === "no_staff" ? k.no_staff.startsWith(s) : k[kolom]?.toLowerCase().includes(s))));
-  }, [L, q, bidang, fSer, fKer, fDep]);
+      (!s || (cariStaf ? k.no_staff.startsWith(s) : k.nama.toLowerCase().includes(s))));
+  }, [L, q, fSer, fKer, fDep]);
   const pages = Math.max(1, Math.ceil(F.length / PER));
   const page = Math.min(pg, pages - 1);
   const ang = F.filter((k) => k.serikat).length;
@@ -149,10 +138,7 @@ function Isi() {
 
       <section className="card">
         <div className="tools">
-          <select value={bidang} onChange={(e) => { setBidang(e.target.value as BidangCari); setPg(0); }} aria-label="Cari berdasarkan">
-            {Object.entries(bidangCari).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-          <input value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} placeholder={bidang === "otomatis" ? "No. staf atau nama…" : `Cari ${bidangCari[bidang]}…`} aria-label="Cari karyawan" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} placeholder="No. staf atau nama…" aria-label="Cari karyawan" />
           <select value={fSer} onChange={(e) => { setFSer(e.target.value); setPg(0); }} aria-label="Status serikat"><option value="">Semua status serikat</option><option value="A">ANGGOTA</option><option value="N">NON ANGGOTA</option></select>
           <select value={fKer} onChange={(e) => { setFKer(e.target.value); setPg(0); }} aria-label="Status kerja"><option value="AKTIF">Kerja: AKTIF</option><option value="NO">Kerja: tidak aktif</option><option value="">Semua status kerja</option></select>
           <select value={fDep} onChange={(e) => { setFDep(e.target.value); setPg(0); }} aria-label="Departemen"><option value="">Semua departemen</option>{depts.map((d) => <option key={d}>{d}</option>)}</select>
