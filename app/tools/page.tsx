@@ -1,5 +1,6 @@
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
+import TautanLayanan from "@/components/TautanLayanan";
 import { Band, NavPublik } from "@/components/Publik";
 import { Ikon } from "@/components/ui";
 
@@ -81,6 +82,7 @@ export default function Tools() {
           })}
         </div>
         <p className="hint" style={{ textAlign: "center" }}>Hasil hitungan adalah perkiraan hak minimal menurut aturan. Bila ada selisih dengan yang Anda terima, sampaikan lewat menu <Link href="/keluhan">Keluhan</Link>.</p>
+        <TautanLayanan />
       </main>
       <NavPublik />
     </>

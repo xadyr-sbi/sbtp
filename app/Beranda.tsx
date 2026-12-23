@@ -3,6 +3,7 @@
 import Pintasan from "@/components/Pintasan";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import TautanLayanan from "@/components/TautanLayanan";
 import { Band, NavPublik } from "@/components/Publik";
 import { Ikon } from "@/components/ui";
 import { useRingkasan, judulRingkasan, KartuAngka, KartuDept } from "@/components/RingkasanPublik";
@@ -184,11 +185,13 @@ export default function Beranda() {
               </div>
             </div>
             <button className="btn full" onClick={() => ke(1)}>Lihat profil serikat ›</button>
+            <TautanLayanan />
           </main>
         </div>
         <div className="panel" role="tabpanel" aria-label="Profil serikat" aria-hidden={hal !== 1} style={hal !== 1 ? { maxHeight: "100svh", overflow: "hidden" } : undefined}>
           <main className="page" style={{ marginTop: 0 }}>
             <ProfilSerikat p={profil} org={org} anggota={d?.ang} />
+            <TautanLayanan />
           </main>
         </div>
       </div>

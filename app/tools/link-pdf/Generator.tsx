@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import TautanLayanan from "@/components/TautanLayanan";
 import { Band, NavPublik } from "@/components/Publik";
 import { BalikAlat } from "@/components/Alat";
 import { Ikon } from "@/components/ui";
@@ -144,7 +145,7 @@ export default function Generator(){
           {error&&<p role="alert" className={s.warn}>{error}</p>}
           <p className={s.hint}>Contoh nama file <b>100001 0004567891 ADI PRATAMA.pdf</b>. Untuk ribuan PDF atau jika hanya URL yang tersalin, pilih <button className={s.inline} onClick={()=>setMode("folder")}>Baca folder</button>. Anda juga bisa menambahkan daftar secara bertahap.</p>
         </div>}
-        <div className={s.privacy}><Ikon n="lock" s={16}/><span>Nama dan link diproses di tab ini. Izin Drive tetap sama.</span></div>
+        <div className={s.privacy}><Ikon n="lock" s={16}/><span>Nama dan link diproses di tab ini. Izin Drive tetap sama. <a style={{color:"var(--red2)",textDecoration:"underline"}} href="/kebijakan-privasi" target="_blank" rel="noopener noreferrer">Kebijakan Privasi</a></span></div>
       </section>
       <div className={s.stats} ref={results}>
         {stats.map(([label,icon],i)=><button key={label} aria-pressed={filter===["","Siap","check"][i]} onClick={()=>{resetFilters();setFilter(["","Siap","check"][i]);}}>
@@ -199,6 +200,7 @@ export default function Generator(){
           </>}
       </section>
       <p className={s.hint}>“Siap” berarti nama file mengikuti format dan nomor karyawan unik. Periksa hak akses penerima sebelum membagikan link. Unduh hasil sebelum menutup atau memuat ulang tab.</p>
+      <TautanLayanan />
     </main><NavPublik/>
   </>;
 }

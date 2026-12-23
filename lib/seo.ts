@@ -3,6 +3,14 @@ import type { Metadata } from "next";
 export const base = "https://fsbimadiun.or.id";
 export const site = "SBTP-FSBI Madiun";
 export const pages = {
+  "/kebijakan-privasi": [
+    "Kebijakan Privasi",
+    "Penggunaan data Google Drive, penyimpanan hasil, izin lokasi dan cara mencabut akses pada Generator Link PDF FSBI."
+  ],
+  "/syarat-ketentuan": [
+    "Syarat dan Ketentuan",
+    "Panduan penggunaan Generator Link PDF FSBI dan tanggung jawab pengguna saat membagikan tautan dokumen."
+  ],
   "/berita": [
     "Berita",
     "Kabar kegiatan, advokasi, dan pengumuman SBTP-FSBI PT. Global Way Indonesia."
