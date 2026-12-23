@@ -139,8 +139,9 @@ export default function FolderDrive({initial,onImport,onPaste}:Props){
       {paused&&<button disabled={!connected||!!busy} onClick={()=>run(true)}>Lanjutkan</button>}
     </div>}
     {err&&<p role="alert" className={s.warn}>{err}</p>}
-    {clientId&&!connected&&!busy&&<div className={s.line}>
-      <span className={s.hint}>Akun belum mendapat akses Google? Tempel link folder di atas untuk menggunakan Apps Script.</span>
+    {connected&&err&&open&&<p className={s.hint}>Jika pencarian folder gagal, salin link folder dari Google Drive, tempel di kolom atas lalu klik Ambil dari Drive.</p>}
+    {clientId&&!busy&&<div className={s.line}>
+      <span className={s.hint}>{connected?"Alternatif jika koneksi gagal. Gunakan link folder untuk membuat daftar lewat Apps Script.":"Akun belum mendapat akses Google? Tempel link folder di atas untuk menggunakan Apps Script."}</span>
       {scriptButton}
     </div>}
     {code&&<div className={s.picker}>

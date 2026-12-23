@@ -38,15 +38,33 @@ async function request<T>(token:string,signal:AbortSignal,path:string,params:Rec
     if(res.ok)return await res.json() as T;
     if(res.status===401)throw Error("Sesi Google berakhir. Hubungkan ulang, lalu lanjutkan.");
     if(res.status===404)throw Error("Folder tidak ditemukan atau akun ini tidak punya akses.");
-    const reason=(await res.json().catch(()=>null))?.error?.errors?.[0]?.reason;
+    const failure=(await res.json().catch(()=>null))?.error;
+    // Never put raw Google responses, search terms, or resource identifiers in the UI.
+    const legacy=failure?.errors?.[0]?.reason;
+    const detail=Array.isArray(failure?.details)
+      ? failure.details.find((d:{reason?:string})=>d?.reason)?.reason : undefined;
+    const reason=[detail,legacy,failure?.status].find(v=>typeof v==="string"&&/^[A-Za-z][A-Za-z_]{1,60}$/.test(v));
+    const code="Google Drive ("+res.status+(reason?" · "+reason:"")+"). ";
+    if(reason==="SERVICE_DISABLED"||legacy==="accessNotConfigured"||/has not been used in project|API has been disabled/i.test(failure?.message||""))
+      throw Error(code+"Google Drive API belum aktif untuk aplikasi ini. Pengelola perlu mengaktifkannya di proyek fsbi-madiun. Jika baru diaktifkan, tunggu beberapa menit lalu coba lagi.");
+    if(reason==="ACCESS_TOKEN_SCOPE_INSUFFICIENT"||legacy==="insufficientPermissions")
+      throw Error(code+"Izin membaca metadata Drive belum tersedia. Putuskan sesi lalu hubungkan kembali dan tinjau izin Google.");
+    if(legacy==="domainPolicy"||reason==="ORG_RESTRICTION_VIOLATION")
+      throw Error(code+"Kebijakan organisasi membatasi akses aplikasi. Hubungi admin Google Workspace Anda.");
     const limited=res.status===429||reason==="rateLimitExceeded"||reason==="userRateLimitExceeded";
     if((limited||res.status>=500)&&attempt<3){
       await new Promise(resolve=>setTimeout(resolve,750*2**attempt));
       continue;
     }
     if(limited)throw Error("Batas permintaan Google tercapai. Coba lanjutkan sebentar lagi.");
-    if(res.status===400 && params.pageToken)throw Error("Halaman Drive kedaluwarsa. Mulai lagi dari awal.");
-    throw Error("Google Drive gagal membaca folder. Periksa akses akun dan konfigurasi Drive API.");
+    if(res.status===400 && params.orderBy){
+      const fallback={...params};
+      delete fallback.orderBy;
+      return request<T>(token,signal,path,fallback,folder);
+    }
+    if(res.status===400 && params.pageToken)throw Error(code+"Halaman Drive kedaluwarsa. Mulai lagi dari awal.");
+    if(res.status===403)throw Error(code+"Akses ditolak. Pastikan akun yang terhubung dapat membuka folder dan laporkan kode di atas ke pengelola bila masalah berlanjut.");
+    throw Error(code+(res.status>=500?"Layanan Google sedang bermasalah. Coba lagi nanti.":"Permintaan ditolak. Laporkan kode di atas ke pengelola."));
   }
 }
 export async function folders(token:string,signal:AbortSignal,search:string,pageToken=""){
