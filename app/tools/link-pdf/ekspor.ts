@@ -23,7 +23,7 @@ export async function ekspor(rows:Row[],example:boolean,format:"Excel"|"CSV"){
   [19,21,32,21,61,53].forEach((width,i)=>{s.getColumn(i+1).width=width;});
   const bg=(argb:string)=>({type:"pattern" as const,pattern:"solid" as const,fgColor:{argb:"FF"+argb}});
   const font=(color:string,bold=false,size=10)=>({name:"Calibri",size,bold,color:{argb:"FF"+color}});
-  for(const [i,text] of ["Daftar link PDF karyawan SBTP-FSBI Madiun",example?
+  for(const [i,text] of ["link dibuat otomatis menggunakan fsbimadiun.or.id",example?
     "Simulasi dengan data fiktif. URL contoh tidak membuka dokumen karyawan.":
     "Izin akses mengikuti Google Drive. Periksa baris yang ditandai sebelum membagikan link."].entries()){
     s.mergeCells(i+1,1,i+1,6);

@@ -144,7 +144,7 @@ export default function Generator(){
           {error&&<p role="alert" className={s.warn}>{error}</p>}
           <p className={s.hint}>Contoh nama file <b>100001 0004567891 ADI PRATAMA.pdf</b>. Untuk ribuan PDF atau jika hanya URL yang tersalin, pilih <button className={s.inline} onClick={()=>setMode("folder")}>Baca folder</button>. Anda juga bisa menambahkan daftar secara bertahap.</p>
         </div>}
-        <div className={s.privacy}><Ikon n="lock" s={16}/><span>Nama dan link diproses di tab ini. Izin Drive tetap sama. FSBI mencatat kunjungan tanpa login beserta jenis perangkat dan lokasi jika Anda mengizinkannya.</span></div>
+        <div className={s.privacy}><Ikon n="lock" s={16}/><span>Nama dan link diproses di tab ini. Izin Drive tetap sama.</span></div>
       </section>
       <div className={s.stats} ref={results}>
         {stats.map(([label,icon],i)=><button key={label} aria-pressed={filter===["","Siap","check"][i]} onClick={()=>{resetFilters();setFilter(["","Siap","check"][i]);}}>
