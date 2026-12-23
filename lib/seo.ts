@@ -19,6 +19,10 @@ export const pages = {
     "Ketenagakerjaan AI",
     "Telusuri peraturan ketenagakerjaan dan baca penjelasan AI."
   ],
+  "/tools/link-pdf": [
+    "Generator Link PDF",
+    "Susun daftar link PDF dari Google Drive, periksa nomor karyawan ganda dan unduh hasilnya dalam Excel atau CSV."
+  ],
   "/tools/pdf": [
     "Foto ke PDF",
     "Gabungkan beberapa foto menjadi dokumen PDF."

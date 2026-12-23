@@ -1,0 +1,93 @@
+.root{font-size:14px;line-height:1.5;overflow-wrap:anywhere;--blue:light-dark(#1759af,#8ac4ff);--amber:light-dark(#925200,#ffc05e);--gr:light-dark(#096940,#74e1ae);--shade:color-mix(in srgb,var(--mut) 8%,var(--card))}
+.root p{margin:0}
+.root button,.file,.open,.links a{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;transition:background .15s}
+.root button,.file{border:1px solid var(--line);padding:9px 14px;background:var(--card);min-height:42px}
+.root button:disabled{cursor:default;opacity:.55}
+.root button:not(:disabled):hover,.file:hover{box-shadow:0 0 0 1px var(--mut)}
+.root .primary,.root .excel{background:var(--red);border:1px solid transparent;color:#fff}
+.root .excel{background:#087345}
+.root .flat,.root .inline{border:none;color:var(--red2);background:none}
+.root .flat{padding:5px 7px;font-size:13px}
+.root .inline{min-height:0;padding:0 2px;border-radius:3px;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.root input:not([type=file]),.root textarea,.root select{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:inherit;outline-offset:1px;max-width:100%}
+.root textarea{width:100%;resize:vertical;line-height:1.6;background:var(--bg);min-height:84px}
+.root :is(input,select,button,textarea,a):focus-visible,.file:focus-within{outline:2px solid var(--red2);outline-offset:2px}
+.file{position:relative;overflow:hidden;font-size:13px}
+.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.open{color:var(--blue);font-size:13px;min-height:36px}
+.top,.between,.line,.privacy{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top,.between{justify-content:space-between}
+.top{color:var(--mut);font-size:12px}
+.card,.stats button{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.card,.stack,.picker,.empty{display:flex;flex-direction:column;gap:13px}
+.card{padding:20px}
+.card h2{font-size:20px;letter-spacing:-.03em}
+.stack{gap:10px}
+.privacy{flex-wrap:nowrap;align-items:flex-start;border-top:1px solid var(--line);padding-top:12px}
+.privacy,.hint,.name small{color:var(--mut);font-size:13px}
+.privacy svg{margin-top:2px}
+.tabs{display:flex;gap:6px;background:var(--shade);border-radius:12px;padding:4px}
+.tabs button{flex:1;background:none;border:1px solid transparent;color:var(--mut);padding:7px 4px;min-height:38px}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--red2);border-color:var(--line);box-shadow:0 1px 3px #00000008}
+.grow{flex:1 1 250px}
+.label{font-weight:700}
+.steps{padding-left:20px;margin:0}
+.steps li+li{margin-top:7px}
+.picker{padding:15px;background:var(--shade);border-radius:12px}
+.picker summary{cursor:pointer;font-weight:700;color:var(--red2)}
+.picker textarea{margin-top:10px;font:13px/1.5 monospace}
+.picker .folder{justify-content:flex-start;text-align:left}
+.folder small{color:var(--mut);margin-left:auto}
+.green{color:var(--gr)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;scroll-margin-top:72px}
+.stats button{justify-content:flex-start;gap:15px;text-align:left;font-size:13px;font-weight:600;padding:15px 18px}
+.stats button[aria-pressed=true]{border-color:color-mix(in srgb,var(--red2) 40%,var(--line))}
+.stats span{display:grid;place-items:center;background:var(--soft);color:var(--red2);width:45px;height:45px;border-radius:13px}
+.stats b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.stats button:nth-child(2) span,.status[data-kind="Siap"]{color:var(--gr);background:color-mix(in srgb,var(--gr) 10%,var(--card))}
+.stats button:nth-child(3) span,.status[data-kind="No. ganda"]{color:var(--amber);background:color-mix(in srgb,var(--amber) 11%,var(--card))}
+.info,.warn,.badge{padding:9px 11px;font-size:13px;border-radius:9px;background:var(--shade)}
+.warn{background:var(--soft);color:var(--red2)}
+.badge{padding:4px 9px;font-size:12px}
+.empty{padding:26px 10px;align-items:center;text-align:center;color:var(--mut);gap:7px;background:var(--shade);border-radius:12px}
+.empty b{color:var(--ink);font-size:16px}
+.empty button{margin-top:6px;color:var(--red2)}
+.table{overflow:hidden;border-radius:12px;border:1px solid var(--line)}
+.head,.row{display:grid;grid-template-columns:1.05fr 1.2fr 2.75fr 1.15fr 1fr;align-items:center;gap:12px;padding:13px}
+.head{font-weight:700;background:var(--shade);font-size:13px}
+.row+.row{border-top:1px solid var(--line)}
+.staff,.num{font-variant-numeric:tabular-nums}
+.name,.links{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.name .inline,.links .inline{font-size:12px;color:var(--blue);padding:0}
+.name small{font-size:12px}
+.links{color:var(--mut);font-size:13px}
+.links a{color:var(--blue)}
+.status{font-weight:700;font-size:12px;color:var(--red2);padding:4px 9px;background:var(--soft);border-radius:12px;justify-self:start}
+@media(max-width:760px){
+  .root{padding-left:12px;padding-right:12px;gap:12px}
+  .root input:not([type=file]),.root select,.root textarea{font-size:16px;width:100%}
+  .card{padding:14px;gap:12px}
+  .card h2{font-size:18px}
+  .line,.between{gap:8px}
+  .root button,.file{font-size:13px;padding:8px 10px}
+  .root .inline{font-size:13px;padding:0}
+  .root .tabs button{padding:6px 2px;font-size:13px;gap:5px}
+  .stack .primary{width:100%;min-height:44px}
+  .stats{gap:7px}
+  .stats button{padding:10px 2px;font-size:12px;gap:6px;flex-direction:column;text-align:center;border-radius:12px}
+  .stats span{width:34px;height:34px;border-radius:9px}
+  .stats b{font-size:21px}
+  .head{display:none}
+  .row{grid-template-columns:1fr auto;grid-template-areas:"nama link" "staff status" "nomor status";gap:4px 8px;padding:13px 10px}
+  .name{grid-area:nama;padding-bottom:6px}
+  .links{grid-area:link;align-self:start;align-items:flex-end}
+  .links a{gap:3px}
+  .num{grid-area:nomor}
+  .staff{grid-area:staff}
+  .staff,.num{font-size:12px}
+  .staff:before{content:"No. karyawan ";color:var(--mut)}
+  .num:before{content:"No. identitas ";color:var(--mut)}
+  .status{grid-area:status;justify-self:end;align-self:end;font-size:11px}
+  .picker{padding:10px}
+  .between>.line{flex-wrap:wrap}
+}

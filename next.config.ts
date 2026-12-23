@@ -22,6 +22,15 @@ const CSP = [
   process.env.VERCEL ? "upgrade-insecure-requests" : "",
 ].filter(Boolean).join("; ");
 
+// Only the public Drive importer needs GIS, and only after OAuth is configured.
+const DRIVE_CSP = CSP.split("; ").map(rule => {
+  if (rule.startsWith("script-src ")) return rule + " https://accounts.google.com/gsi/client";
+  if (rule.startsWith("frame-src ")) return rule + " https://accounts.google.com/gsi/";
+  if (rule.startsWith("connect-src ")) return rule + " https://accounts.google.com/gsi/ https://www.googleapis.com/drive/v3/";
+  if (rule.startsWith("style-src ")) return rule + " https://accounts.google.com/gsi/style";
+  return rule;
+}).join("; ");
+
 const HEADER_AMAN = [
   { key: "Content-Security-Policy", value: CSP },
   { key: "X-Frame-Options", value: "DENY" },
@@ -49,7 +58,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     // Semua halaman kecuali /sb/* (file PDF dari penyimpanan harus tetap bisa dibuka penampil PDF browser)
-    return [{ source: "/:path((?!sb/).*)", headers: HEADER_AMAN }];
+    const rules = [{ source: "/:path((?!sb/).*)", headers: HEADER_AMAN }];
+    if (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim()) {
+      rules.push({ source: "/tools/link-pdf", headers: [{ key: "Content-Security-Policy", value: DRIVE_CSP }] });
+    }
+    return rules;
   },
 };
 
