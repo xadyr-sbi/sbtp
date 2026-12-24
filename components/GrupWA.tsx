@@ -64,6 +64,10 @@ export function GrupWA({ noStaff }: { noStaff?: string }) {
   return (
     <section className="card grup-card">
       <div className="row-h"><h2>Grup WhatsApp anggota</h2></div>
+      <p className="small mut">
+        {milik?.status !== "sudah" && "Yuk, gabung di grup WhatsApp resmi SBTP–FSBI agar tidak ketinggalan pengumuman penting, jadwal kegiatan, dan kabar terbaru dari pengurus. "}
+        Cukup ikuti satu grup anggota, ya.
+      </p>
       {milik ? (
         <>
           <p className="small">Grup Anda: <b>{g?.nama || `Grup ${milik.grup}`}</b></p>
@@ -74,7 +78,6 @@ export function GrupWA({ noStaff }: { noStaff?: string }) {
         </>
       ) : (
         <>
-          <p className="small mut">Gabung grup WhatsApp resmi anggota untuk info &amp; koordinasi. Tiap anggota masuk satu grup.</p>
           <button className="btn wa" onClick={() => setTanya("awal")}><Ikon n="wa" s={18} />Gabung grup WhatsApp</button>
         </>
       )}
