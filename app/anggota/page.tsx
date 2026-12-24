@@ -11,7 +11,7 @@ import { GrupWA } from "@/components/GrupWA";
 import { ChatKeluhan } from "@/components/ChatKeluhan";
 import { TombolNotif } from "@/components/TombolNotif";
 import { TombolAkun } from "@/components/Akun";
-import { TopNav } from "@/components/Publik";
+import { NavPublik, TopNav } from "@/components/Publik";
 import { STS, noAnggota, type Karyawan, type Keluhan, type Aduan, type Org } from "@/lib/types";
 import { tglID, lokal } from "@/lib/fmt";
 import { unduhKta } from "@/lib/kartuKta";
@@ -75,7 +75,6 @@ export default function HalAnggota() {
   const nikSamar = (n?: string | null) => (n && n.length > 8 ? n.slice(0, 4) + " •••• •••• " + n.slice(-4) : n || "-");
 
   const [unduh, setUnduh] = useState(false);
-  const [aktif, setAktif] = useState("kta");
   async function unduhKartu() {
     if (!k || unduh) return;
     setUnduh(true);
@@ -99,19 +98,6 @@ export default function HalAnggota() {
     setUnduh(false);
   }
 
-  // sorot menu bawah sesuai bagian yang sedang dilihat
-  useEffect(() => {
-    if (!k || typeof window === "undefined" || !("IntersectionObserver" in window)) return;
-    const els = ["kta", "keluhan", "profil"].map((i) => document.getElementById(i)).filter(Boolean) as HTMLElement[];
-    if (!els.length) return;
-    const io = new IntersectionObserver(
-      (ents) => { for (const e of ents) if (e.isIntersecting) setAktif(e.target.id); },
-      { rootMargin: "-50% 0px -50% 0px", threshold: 0 }
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [k]);
-
   const bpjsUrl = downloadDriveUrl(k?.bpjs_tk_url);
   return (
     <>
@@ -122,7 +108,7 @@ export default function HalAnggota() {
             <div className="t2">Anggota{k ? ` · No. Staff ${k.no_staff}` : ""}</div>
             <div className="t1">Halo, {k?.nama?.split(" ")[0] || "anggota"}</div>
           </div>
-          <TopNav menu={[{ href: "/", label: "Beranda" }, { href: "/anggota#kta", label: "KTA saya" }, { href: "/anggota#keluhan", label: "Keluhan" }, { href: "/anggota#profil", label: "Profil" }, { href: "/bacaan", label: "Bacaan" }, { href: "/berita", label: "Berita" }, { href: "/tools", label: "Tools" }]} />
+          <TopNav />
           <TombolAkun />
         </div>
       </header>
@@ -232,13 +218,7 @@ export default function HalAnggota() {
           <Ikon n="right" s={18} c="#d9d2c9" />
         </Link>
       </main>
-      <nav className="bnav pub" aria-label="Menu anggota">
-        <Link href="/"><Ikon n="home" />Beranda</Link>
-        <a href="#kta" className={aktif === "kta" ? "on" : ""}><Ikon n="card" />KTA</a>
-        <a href="#keluhan" className={aktif === "keluhan" ? "on" : ""}><Ikon n="chat" />Keluhan</a>
-        <a href="#profil" className={aktif === "profil" ? "on" : ""}><Ikon n="user" />Profil</a>
-        <Link href="/tools"><Ikon n="tools" />Tools</Link>
-      </nav>
+      <NavPublik />
     </>
   );
 }
