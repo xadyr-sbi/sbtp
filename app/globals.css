@@ -1156,3 +1156,15 @@ html.anim .reveal.d3{transition-delay:.21s}
 @media(max-width:359px){
   .det-grid .g2 .dl{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Ikon pencarian untuk kolom tanpa ikon SVG di depannya. */
+input:is([type="search"], [inputmode="search"], [aria-label^="Cari" i], [placeholder^="Cari" i]):not(svg + input) {
+  --jarak-lensa: 12px;
+  min-width: 0;
+  padding-left: calc(var(--jarak-lensa) + 27px) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377808c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: left var(--jarak-lensa) center !important;
+  background-size: 19px 19px !important;
+}
+.search input[aria-label^="Cari" i] { --jarak-lensa: 0px; }
