@@ -62,24 +62,22 @@ export function GrupWA({ noStaff }: { noStaff?: string }) {
   const g = milik ? list.find((x) => x.no === milik.grup) : null;
 
   return (
-    <section className="card grup-card">
-      <div className="row-h"><h2>Grup WhatsApp anggota</h2></div>
-      <p className="small mut">
-        {milik?.status !== "sudah" && "Yuk, gabung di grup WhatsApp resmi SBTP–FSBI agar tidak ketinggalan pengumuman penting, jadwal kegiatan, dan kabar terbaru dari pengurus. "}
-        Cukup ikuti satu grup anggota, ya.
-      </p>
+    <section className="card grup-card" style={{ display: "flex", flexDirection: "column", gap: 12, padding: 18 }}>
+      <h2 style={{ margin: 0 }}>Grup WhatsApp Anggota</h2>
+      {milik?.status !== "sudah" && (
+        <p className="small" style={{ margin: 0, lineHeight: 1.6 }}>
+          <em>bergabunglah di grup WhatsApp resmi SBTP–FSBI agar tidak ketinggalan pengumuman penting, jadwal kegiatan, dan kabar terbaru dari pengurus</em>
+        </p>
+      )}
       {milik ? (
         <>
-          <p className="small">Grup Anda: <b>{g?.nama || `Grup ${milik.grup}`}</b></p>
+          <p className="small" style={{ margin: 0, overflowWrap: "anywhere" }}>Grup Anda: <b>{g?.nama || `Grup ${milik.grup}`}</b></p>
           {g?.link
-            ? <a className="btn wa" href={g.link} target="_blank" rel="noopener noreferrer"><Ikon n="wa" s={18} />Buka grup WhatsApp</a>
+            ? <a className="btn wa full" href={g.link} target="_blank" rel="noopener noreferrer"><Ikon n="wa" s={18} />Buka grup WhatsApp</a>
             : <p className="hint">Link grup Anda belum diisi pengurus. Hubungi pengurus.</p>}
-          <button className="btn s" style={{ marginTop: 8 }} onClick={() => setTanya("awal")}>Pindah grup</button>
         </>
       ) : (
-        <>
-          <button className="btn wa" onClick={() => setTanya("awal")}><Ikon n="wa" s={18} />Gabung grup WhatsApp</button>
-        </>
+        <button type="button" className="btn wa full" onClick={() => setTanya("awal")}><Ikon n="wa" s={18} />Gabung grup WhatsApp</button>
       )}
 
       {tanya && (
