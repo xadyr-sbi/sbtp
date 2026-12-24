@@ -92,8 +92,13 @@ function Isi() {
   }
 
   const tampil = useMemo(() => {
-    const s = q.toLowerCase();
-    return (L || []).filter((k) => (!fSt || (fSt === "open" ? OPEN(k) : k.status === fSt)) && (!s || [k.nama, k.no_staff, k.judul, k.kat, k.dept, k.nomor].join(" ").toLowerCase().includes(s)));
+    const s = q.trim().toLowerCase().replace(/\s+/g, " ");
+    return (L || []).filter((k) => {
+      if (fSt && !(fSt === "open" ? OPEN(k) : k.status === fSt)) return false;
+      if (!s) return true;
+      return [k.nama, k.no_staff, k.judul, k.kat, k.dept, k.nomor, k.kro, k.tun]
+        .join(" ").toLowerCase().replace(/\s+/g, " ").includes(s);
+    });
   }, [L, q, fSt]);
   const R = useMemo(() => (L || []).filter((k) => k.tgl.slice(0, 7) === bln), [L, bln]);
   const rentang = useMemo(() => (L || []).filter((k) => k.tgl >= dari && k.tgl <= sampai), [L, dari, sampai]);
@@ -144,7 +149,7 @@ function Isi() {
         <section className="card">
           <div className="row-h"><h2>Daftar keluhan</h2><button className="btn s" onClick={muat}>Muat ulang</button></div>
           <div className="tools">
-            <KolomCari label="Cari keluhan" className="sisip"><input enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari keluhan" /></KolomCari>
+            <KolomCari label="Cari keluhan" className="sisip"><input enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nama, nomor, atau isi keluhan…" aria-label="Cari keluhan" /></KolomCari>
             <select value={fSt} onChange={(e) => setFSt(e.target.value)} aria-label="Saring status"><option value="">Semua status</option><option value="open">Belum selesai</option>{STS.map((s) => <option key={s}>{s}</option>)}</select>
           </div>
           {L === null && <Kerangka baris={4} />}
