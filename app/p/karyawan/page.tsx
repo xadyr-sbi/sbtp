@@ -1,4 +1,5 @@
 "use client";
+import { KolomCari } from "@/components/KolomCari";
 import { RiwayatStaf } from "@/components/CatatanInternal";
 
 import Link from "next/link";
@@ -138,7 +139,7 @@ function Isi() {
 
       <section className="card">
         <div className="tools">
-          <input value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} placeholder="No. staf atau nama…" aria-label="Cari karyawan" />
+          <KolomCari label="Cari karyawan" className="sisip"><input enterKeyHint="search" value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} placeholder="No. staf atau nama…" aria-label="Cari karyawan" /></KolomCari>
           <select value={fSer} onChange={(e) => { setFSer(e.target.value); setPg(0); }} aria-label="Status serikat"><option value="">Semua status serikat</option><option value="A">ANGGOTA</option><option value="N">NON ANGGOTA</option></select>
           <select value={fKer} onChange={(e) => { setFKer(e.target.value); setPg(0); }} aria-label="Status kerja"><option value="AKTIF">Kerja: AKTIF</option><option value="NO">Kerja: tidak aktif</option><option value="">Semua status kerja</option></select>
           <select value={fDep} onChange={(e) => { setFDep(e.target.value); setPg(0); }} aria-label="Departemen"><option value="">Semua departemen</option>{depts.map((d) => <option key={d}>{d}</option>)}</select>

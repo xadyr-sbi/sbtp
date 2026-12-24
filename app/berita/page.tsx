@@ -1,3 +1,4 @@
+import { KolomCari } from "@/components/KolomCari";
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { Band, NavPublik } from "@/components/Publik";
@@ -44,7 +45,7 @@ export default async function HalBerita({ searchParams }: { searchParams: Promis
         </nav>
         <form className="search" action="/berita">
           {kat && <input type="hidden" name="k" value={kat} />}
-          <input name="q" defaultValue={q} placeholder="Cari berita…" aria-label="Cari berita" />
+          <KolomCari label="Cari berita" submit><input enterKeyHint="search" name="q" defaultValue={q} placeholder="Cari berita…" aria-label="Cari berita" /></KolomCari>
         </form>
         <div className="kolom-berita">
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

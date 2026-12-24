@@ -1,4 +1,5 @@
 "use client";
+import { KolomCari } from "@/components/KolomCari";
 import { KelolaKategori } from "@/components/CatatanInternal";
 
 import { useEffect, useRef, useState } from "react";
@@ -196,8 +197,7 @@ export default function HalPengaturan() {
           <div className={s.kepala}>
             <h1>Pengaturan</h1>
             <div className={s.cari}>
-              <Ikon n="search" s={20} />
-              <input
+              <KolomCari label="Cari pengaturan"><input enterKeyHint="search"
                 ref={pencarian}
                 value={cari}
                 onChange={(e) => setCari(e.target.value)}
@@ -217,7 +217,7 @@ export default function HalPengaturan() {
                 >
                   <Ikon n="x" s={17} />
                 </button>
-              )}
+              )}</KolomCari>
             </div>
           </div>
           {!cari.trim() && <Ringkasan {...db} />}

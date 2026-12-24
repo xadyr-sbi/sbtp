@@ -1,5 +1,6 @@
 "use client";
 
+import { KolomCari } from "@/components/KolomCari";
 import { useEffect, useRef, useState } from "react";
 import { Ikon } from "./ui";
 
@@ -48,7 +49,7 @@ export function DropCentang({ label, opsi, nilai, onChange, kosongTeks, semua }:
         <div className="dc-panel" role="listbox" aria-multiselectable="true" aria-label={label}>
           {(opsi.length > 8 || semua) && (
             <div className="dc-atas">
-              {opsi.length > 8 && <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari kolom…" aria-label="Cari kolom" />}
+              {opsi.length > 8 && <KolomCari label="Cari kolom" className="sisip"><input enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari kolom…" aria-label="Cari kolom" /></KolomCari>}
               {semua && (
                 <div className="btns">
                   <button type="button" className="btn s" onClick={() => onChange([...new Set([...nilai, ...aktif.map((o) => o.v)])].sort((a, b) => a - b))}>Pilih semua</button>

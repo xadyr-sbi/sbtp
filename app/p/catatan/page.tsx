@@ -1,5 +1,6 @@
 "use client";
 
+import { KolomCari } from "@/components/KolomCari";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -46,7 +47,7 @@ function FormCatatan({k,staf,kategori,selesai}:{
         <option value="">Pilih kelompok</option>
         {[...new Set(aktif.map(x=>x.kelompok))].map(g=><option key={g}>{g}</option>)}
       </select></label>
-      {kelompok && <label className="fld">Cari kategori<input type="search" value={cari} onChange={e=>cariKat(e.target.value)} placeholder="Misalnya Laka Kerja"/></label>}
+      {kelompok && <div className="fld"><label htmlFor="filter-kategori">Cari kategori</label><KolomCari label="Cari kategori" className="sisip"><input enterKeyHint="search" id="filter-kategori" type="search" value={cari} onChange={e=>cariKat(e.target.value)} placeholder="Misalnya Laka Kerja"/></KolomCari></div>}
       <label className="fld">Kategori<select key={kelompok+cari} name="kategori" defaultValue="" required>
         <option value="">{kelompok&&!opsi.length?"Tidak ada hasil":"Pilih kategori"}</option>
         {opsi.map(x=><option key={x.id} value={x.id}>{x.nama}</option>)}
@@ -127,7 +128,7 @@ function Daftar({list,kategori,awal}:{list:Kasus[];kategori:Kategori[];awal:stri
     [k.nomor,k.nama,k.no_staff,k.judul].join(" ").toLowerCase().includes(q.trim().toLowerCase()));
   return <>
     <section className="card form">
-      <label className="fld">Cari catatan<input type="search" value={q} onChange={e=>cari(e.target.value)} placeholder="Nama, no. staf, registrasi atau judul"/></label>
+      <div className="fld"><label htmlFor="filter-catatan">Cari catatan</label><KolomCari label="Cari catatan" className="sisip"><input enterKeyHint="search" id="filter-catatan" type="search" value={q} onChange={e=>cari(e.target.value)} placeholder="Nama, no. staf, registrasi atau judul"/></KolomCari></div>
       <div className="two">
         <label className="fld">Tanggal kejadian dari<input type="date" value={dari} onChange={e=>mulai(e.target.value)}/></label>
         <label className="fld">Sampai<input type="date" value={sampai} onChange={e=>akhir(e.target.value)}/></label>

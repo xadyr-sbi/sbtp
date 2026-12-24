@@ -1,5 +1,6 @@
 "use client";
 
+import { KolomCari } from "@/components/KolomCari";
 import Link from "next/link";
 import { useState } from "react";
 import { Ikon } from "./ui";
@@ -68,10 +69,9 @@ export default function KartuTools({ alat, pengurus = false }: { alat: Alat[]; p
               <button key={k} type="button" aria-pressed={kategori === k} onClick={() => pilih(k)}>{k}</button>
             )}
           </div>
-          <label className={s.cari}>
-            <Ikon n="cari" s={19} />
-            <input type="search" aria-label="Cari tools" placeholder="Cari tools…" value={kata} onChange={e => cari(e.target.value)} />
-          </label>
+          <div className={s.cari}>
+            <KolomCari label="Cari tools"><input enterKeyHint="search" type="search" aria-label="Cari tools" placeholder="Cari tools…" value={kata} onChange={e => cari(e.target.value)} /></KolomCari>
+          </div>
         </div>
       )}
       <div className={pengurus ? s.admin : s.grid}>

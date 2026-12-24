@@ -1,3 +1,4 @@
+import { KolomCari } from "@/components/KolomCari";
 import Script from "next/script";
 import {useEffect,useRef,useState} from "react";
 import {Ikon} from "@/components/ui";
@@ -126,8 +127,7 @@ export default function FolderDrive({initial,onImport,onPaste}:Props){
     {clientId&&url&&!current&&<p role="alert" className={s.warn}>Masukkan link folder Google Drive yang valid.</p>}
     {open&&<div className={s.picker}>
       <form className={s.line} onSubmit={e=>{e.preventDefault();if(!busy)void choose();}}>
-        <input aria-label="Cari folder" className={s.grow} placeholder="Cari nama folder" value={query} onChange={e=>{setQuery(e.target.value);setResult(null);}} disabled={!!busy}/>
-        <button disabled={!!busy}>Cari folder</button>
+        <KolomCari label="Cari folder" submit disabled={!!busy} className={"sisip " + s.grow}><input enterKeyHint="search" aria-label="Cari folder" placeholder="Cari nama folder" value={query} onChange={e=>{setQuery(e.target.value);setResult(null);}} disabled={!!busy}/></KolomCari>
       </form>
       {busy==="search"&&<p>Mencari folder…</p>}
       {result?.items.map(f=><button className={s.folder} key={f.id} onClick={()=>{reset();setPicked(f);setUrl("");setOpen(false);}} disabled={!!busy}><Ikon n="doc" s={17}/>{f.title} <small>…{f.id.slice(-6)}</small></button>)}

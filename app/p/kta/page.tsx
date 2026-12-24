@@ -1,5 +1,6 @@
 "use client";
 
+import { KolomCari } from "@/components/KolomCari";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PBand } from "@/components/ShellPengurus";
 import { Ikon, toast } from "@/components/ui";
@@ -104,7 +105,7 @@ export default function HalKta() {
         <div className="cols">
           <section className="card">
             <div className="tools">
-              <input value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} placeholder="Cari anggota…" aria-label="Cari anggota" />
+              <KolomCari label="Cari anggota" className="sisip"><input enterKeyHint="search" value={q} onChange={(e) => { setQ(e.target.value); setPg(0); }} placeholder="Cari anggota…" aria-label="Cari anggota" /></KolomCari>
               <select value={dep} onChange={(e) => { setDep(e.target.value); setPg(0); }} aria-label="Departemen"><option value="">Semua departemen</option>{depts.map((d) => <option key={d}>{d}</option>)}</select>
               <select value={fAkun} onChange={(e) => { setFAkun(e.target.value); setPg(0); }} aria-label="Status akun"><option value="">Semua status akun</option><option value="aktif">Akun aktif</option><option value="kode">Sudah ada kode</option><option value="belum">Belum ada kode</option></select>
             </div>

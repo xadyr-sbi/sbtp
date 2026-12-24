@@ -1,5 +1,6 @@
 "use client";
 
+import { KolomCari } from "@/components/KolomCari";
 import { useEffect, useMemo, useState } from "react";
 import { Penjelasan } from "@/components/GeminiHukum";
 import DokHukum from "@/components/DokHukum";
@@ -85,12 +86,11 @@ export default function Hukum() {
           </div>
         </section>
         <div className="hk-cari">
-          <Ikon n="cari" s={20} />
-          <input
+          <KolomCari label="Cari pasal"><input enterKeyHint="search"
             maxLength={240} value={q} onChange={(e) => {setQ(e.target.value);setFUU("")}}
             placeholder="Ketik masalah atau kata kunci…" inputMode="search" aria-label="Cari pasal"
           />
-          {q && <button className="hk-x" onClick={() => setQ("")} aria-label="Hapus">×</button>}
+          {q && <button className="hk-x" onClick={() => setQ("")} aria-label="Hapus">×</button>}</KolomCari>
         </div>
         <div className="hk-chips">
           {(semuaChip ? CHIP : CHIP.slice(0, 14)).map((c) => (
@@ -106,7 +106,7 @@ export default function Hukum() {
         <DokHukum q={q}/>
           <details><summary style={{cursor:"pointer"}}>Pustaka hukum · 33 tautan JDIH</summary>
           <p className="hint">Direktori awal 21 Desember 2026. Periksa perubahan dan status pada JDIH. Tautan tidak otomatis menjadi teks pencarian.</p>
-          <input style={{width:"100%"}} value={filter} onChange={e=>filterSet(e.target.value)} placeholder="Cari topik, nomor atau tahun" aria-label="Saring pustaka"/>
+          <KolomCari label="Saring pustaka" className="sisip"><input enterKeyHint="search" style={{width:"100%"}} value={filter} onChange={e=>filterSet(e.target.value)} placeholder="Cari topik, nomor atau tahun" aria-label="Saring pustaka"/></KolomCari>
           <div style={{maxHeight:270,overflow:"auto"}}>{links.map(([id,code,name,topic,url])=><p key={id}><a href={url} target="_blank" rel="noreferrer"><b>{code}</b> · {name} ↗</a> <small>{topic}</small></p>)}{!links.length&&"Tidak ditemukan"}</div></details>
         {/* Langkah penyelesaian */}
         <div className="hk-langkah">

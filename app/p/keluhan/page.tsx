@@ -1,5 +1,6 @@
 "use client";
 
+import { KolomCari } from "@/components/KolomCari";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PBand } from "@/components/ShellPengurus";
@@ -143,7 +144,7 @@ function Isi() {
         <section className="card">
           <div className="row-h"><h2>Daftar keluhan</h2><button className="btn s" onClick={muat}>Muat ulang</button></div>
           <div className="tools">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari keluhan" />
+            <KolomCari label="Cari keluhan" className="sisip"><input enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari keluhan" /></KolomCari>
             <select value={fSt} onChange={(e) => setFSt(e.target.value)} aria-label="Saring status"><option value="">Semua status</option><option value="open">Belum selesai</option>{STS.map((s) => <option key={s}>{s}</option>)}</select>
           </div>
           {L === null && <Kerangka baris={4} />}
@@ -197,7 +198,7 @@ function Isi() {
               ) : (
                 <>
                   <label className="f" htmlFor="pel">Pelapor (cari nama / no. staff)</label>
-                  <input id="pel" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Ketik minimal 2 huruf…" />
+                  <KolomCari label="Cari pelapor" className="sisip"><input enterKeyHint="search" id="pel" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Ketik minimal 2 huruf…" /></KolomCari>
                   {saran.length > 0 && (
                     <div className="rows" style={{ marginTop: 6 }}>
                       {saran.map((k) => (

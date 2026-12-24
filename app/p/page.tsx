@@ -1,4 +1,5 @@
 "use client";
+import { KolomCari } from "@/components/KolomCari";
 import { StatistikCI } from "@/components/CatatanInternal";
 
 import Link from "next/link";
@@ -55,8 +56,7 @@ export default function BerandaPengurus() {
     <>
       <PBand judul={`Halo, ${org.ketua || "pengurus"}`} sub="Pengurus SBTP-FSBI">
         <form className="search" onSubmit={(e) => { e.preventDefault(); router.push("/p/karyawan?q=" + encodeURIComponent(q)); }}>
-          <Ikon n="search" s={18} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, no. staff, NIK, KPJ…" aria-label="Cari karyawan" />
+          <KolomCari label="Cari karyawan" submit><input enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, no. staff, NIK, KPJ…" aria-label="Cari karyawan" /></KolomCari>
         </form>
       </PBand>
       <main className="page">

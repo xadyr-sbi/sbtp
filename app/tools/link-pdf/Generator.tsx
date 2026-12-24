@@ -1,4 +1,5 @@
 "use client";
+import { KolomCari } from "@/components/KolomCari";
 import { useEffect, useMemo, useRef, useState } from "react";
 import TautanLayanan from "@/components/TautanLayanan";
 import { Band, NavPublik } from "@/components/Publik";
@@ -165,7 +166,7 @@ export default function Generator(){
         {!rows.length?<div className={s.empty}><Ikon n="doc" s={34}/><b>Belum ada PDF</b><p>Hasil akan tampil di sini setelah Anda memproses daftar.</p><button onClick={tryDemo}>Lihat contoh hasil</button></div>:
           <>
             <div className={s.line}>
-              <input className={s.grow} type="search" placeholder="Cari nomor, nama, atau file" aria-label="Cari nomor atau nama" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/>
+              <KolomCari label="Cari nomor atau nama" className={"sisip " + s.grow}><input enterKeyHint="search" type="search" placeholder="Cari nomor, nama, atau file" aria-label="Cari nomor atau nama" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/></KolomCari>
               <select aria-label="Filter status" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}>
                 <option value="">Semua status</option><option value="Siap">Siap</option><option value="check">Perlu dicek</option><option value="No. ganda">No. ganda</option><option value="Cek nama file">Cek nama file</option>
               </select>

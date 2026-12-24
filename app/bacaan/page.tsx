@@ -1,5 +1,6 @@
 "use client";
 
+import { KolomCari } from "@/components/KolomCari";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Band, NavPublik } from "@/components/Publik";
@@ -33,7 +34,7 @@ function Isi() {
           <KunciKeuangan />
         ) : (
           <>
-            <label className="search"><span className="sr" hidden>Cari</span><input placeholder={k === "keuangan" ? "Cari laporan…" : "Cari bacaan…"} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari" /></label>
+            <div className="search"><KolomCari label="Cari"><input enterKeyHint="search" placeholder={k === "keuangan" ? "Cari laporan…" : "Cari bacaan…"} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari" /></KolomCari></div>
             {L === null ? <Kerangka baris={4} kartu={1} /> : <DaftarBacaan L={tampil} kosong={k === "keuangan" ? "Belum ada laporan keuangan." : undefined} />}
           </>
         )}

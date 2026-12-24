@@ -1157,14 +1157,20 @@ html.anim .reveal.d3{transition-delay:.21s}
   .det-grid .g2 .dl{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Ikon pencarian untuk kolom tanpa ikon SVG di depannya. */
-input:is([type="search"], [inputmode="search"], [aria-label^="Cari" i], [placeholder^="Cari" i]):not(svg + input) {
-  --jarak-lensa: 12px;
-  min-width: 0;
-  padding-left: calc(var(--jarak-lensa) + 27px) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2377808c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='7'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") !important;
-  background-repeat: no-repeat !important;
-  background-position: left var(--jarak-lensa) center !important;
-  background-size: 19px 19px !important;
+/* Pencarian dengan tombol di sisi kanan */
+.kolom-cari { display:flex; align-items:center; position:relative; min-width:0; width:100%; border-radius:12px }
+.kolom-cari > input { min-width:0; flex:1 }
+.tools > .kolom-cari { flex:1 1 160px }
+.kolom-cari > button.lensa-cari {
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 42px;
+  width:42px; height:42px; padding:0; margin:0; border:0; border-radius:10px;
+  background:transparent; color:var(--mut); cursor:pointer;
 }
-.search input[aria-label^="Cari" i] { --jarak-lensa: 0px; }
+.kolom-cari > button.lensa-cari:is(:hover,:focus-visible,:active) { background:var(--soft); color:var(--red2) }
+.kolom-cari > button.lensa-cari:focus-visible { outline:2px solid var(--red2); outline-offset:-2px }
+.kolom-cari > button.lensa-cari:disabled { opacity:.55; cursor:default }
+.kolom-cari.sisip > input { padding-right:46px !important; min-height:44px }
+.kolom-cari.sisip > button.lensa-cari { position:absolute; right:1px; top:50%; transform:translateY(-50%) }
+.search:has(> .kolom-cari) { padding-right:2px }
+.hk-cari:has(> .kolom-cari) { padding-right:4px }
+.kolom-cari > .hk-x { margin-right:4px }
