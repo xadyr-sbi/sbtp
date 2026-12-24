@@ -22,7 +22,7 @@ async function arahkan(router: ReturnType<typeof useRouter>) {
   if (!(await cekAktif())) { router.refresh(); return; } // sesi non-aktif: sudah dikeluarkan
   const { data } = await sb().from("pengguna").select("peran").eq("user_id", user.id).maybeSingle();
   const ke = new URLSearchParams(location.search).get("ke") || "";
-  router.replace(/^\/(?!\/)/.test(ke) ? ke : data?.peran === "pengurus" ? "/p" : "/anggota");
+  router.replace(/^\/(?!\/)/.test(ke) ? ke : data?.peran === "pengurus" ? "/p" : "/");
   router.refresh();
 }
 
