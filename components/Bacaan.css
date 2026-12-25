@@ -4,29 +4,45 @@
 }
 .gridBaca {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   grid-template-columns: minmax(0, 1fr);
 }
 .kartuBaca {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 2px 5px #24120905;
   overflow: hidden;
   min-width: 0;
 }
-.kartuBaca:focus-within,
-.kartuBaca:hover {
-  border-color: var(--red2);
+@media (hover: hover) {
+  .kartuBaca:hover {
+    background: color-mix(in srgb, var(--card) 90%, var(--line));
+    border-color: var(--mut);
+  }
+}
+@container (width < 570px) {
+  .gridBaca {
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    overflow: hidden;
+  }
+  .kartuBaca {
+    border: 0;
+    border-radius: 0;
+  }
+  .kartuBaca + .kartuBaca {
+    border-top: 1px solid var(--line);
+  }
 }
 .kartuBaca > a {
   display: grid;
   flex: 1;
   grid-template-columns: clamp(72px, 27%, 112px) minmax(0, 1fr);
-  gap: 12px;
-  padding: 11px;
+  gap: 11px;
+  padding: 9px 12px;
   color: var(--ink);
   text-decoration: none;
   align-items: center;
@@ -60,7 +76,7 @@
 .teksBaca {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -73,19 +89,19 @@
 }
 .teksBaca strong {
   font-size: 16px;
-  line-height: 1.3;
+  line-height: 1.24;
   font-weight: 650;
   -webkit-line-clamp: 3;
 }
 .teksBaca .cuplikan {
   color: var(--mut);
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.32;
 }
 .teksBaca small,
 .metaBaca {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.25;
   color: var(--mut);
   display: flex;
   flex-wrap: wrap;
@@ -119,7 +135,7 @@
   }
   .teksBaca {
     padding: 14px;
-    gap: 8px;
+    gap: 5px;
     flex: 1;
   }
   .teksBaca strong {
@@ -131,13 +147,13 @@
   }
   .teksBaca small:last-child {
     margin-top: auto;
-    padding-top: 4px;
+    padding-top: 1px;
   }
 }
 @container (min-width:900px) {
   .gridBaca {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
   }
 }
 .detailBaca {
