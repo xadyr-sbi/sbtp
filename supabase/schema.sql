@@ -137,6 +137,8 @@ create table if not exists public.bacaan (
   judul     text not null,
   rin       text,
   isi       text,
+  sampul    text,
+  dibaca    bigint not null default 0,
   url       text,
   file_path text,
   file_name text,

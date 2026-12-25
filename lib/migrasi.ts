@@ -1245,4 +1245,21 @@ end $lama$;
     ket: "Tulis artikel langsung di menu Bacaan dengan atau tanpa lampiran",
     sql: "alter table public.bacaan add column if not exists isi text;",
   },
+  {
+    nama: "037_sampul_bacaan",
+    ket: "Gambar sampul artikel dan jumlah tayangan Bacaan",
+    sql: `
+alter table public.bacaan add column if not exists sampul text;
+alter table public.bacaan add column if not exists dibaca bigint not null default 0;
+create or replace function public.catat_baca_artikel(p_id uuid) returns bigint
+language sql security definer set search_path = '' as $$
+  update public.bacaan set dibaca = dibaca + 1
+  where id = p_id and kategori = 'bacaan' and isi is not null
+    and (not coalesce(khusus,false) or public.terdaftar())
+  returning dibaca;
+$$;
+revoke all on function public.catat_baca_artikel(uuid) from public;
+grant execute on function public.catat_baca_artikel(uuid) to anon, authenticated;
+`,
+  },
 ];

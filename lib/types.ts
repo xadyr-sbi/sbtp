@@ -21,6 +21,7 @@ export type Aduan = {
 };
 
 export type Bacaan = {
+  sampul?: string | null; dibaca?: number;
   id: string; kategori: "bacaan" | "keuangan"; judul: string; rin: string | null; isi?: string | null; url: string | null;
   file_path: string | null; file_name: string | null; file_size: number | null; file_type: string | null;
   tgl: string; created_at: string; wadah?: string | null; khusus?: boolean | null;
