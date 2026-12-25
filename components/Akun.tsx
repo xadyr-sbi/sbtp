@@ -97,7 +97,7 @@ export function TombolAkun() {
   const depan = a.nama.split(" ")[0];
   return (
     <div className="akun-grup">
-    {a.peran && <Lonceng />}
+    {a.peran && <Lonceng noStaff={a.peran === "anggota" ? a.no : null} />}
     <div className="akun" ref={ref}>
       <button className="akun-btn" aria-haspopup="menu" aria-expanded={buka} onClick={() => setBuka(!buka)}>
         <span className="akun-av">{depan.slice(0, 1).toUpperCase()}</span>
