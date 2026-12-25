@@ -29,6 +29,32 @@ export function DaftarBacaan({ L, onHapus, kosong }: { L: Bacaan[]; onHapus?: (b
       {L.map((b) => {
         const isFile = !!(b.file_path || b.file_name);
         const kunci = privat(b);
+        if (b.isi?.trim()) {
+          return (
+            <article key={b.id} className="item" style={{ cursor: "default", alignItems: "flex-start" }}>
+              <div style={{ minWidth: 0, flex: 1, overflowWrap: "anywhere" }}>
+                <details className="artikel-bacaan">
+                  <summary style={{ cursor: "pointer", lineHeight: 1.5 }}>
+                    <strong>{b.judul}</strong>
+                    <span className="small mut" style={{ display: "block" }}>
+                      {b.khusus && <><Ikon n="lock" s={13} /> Khusus anggota · </>}{tglID(b.tgl)}
+                    </span>
+                    {b.rin && <span style={{ display: "block", marginTop: 6, whiteSpace: "pre-wrap" }}>{b.rin}</span>}
+                    <span className="small" style={{ display: "block", marginTop: 8, fontWeight: 700, color: "var(--red2)" }}>
+                      <span className="buka-artikel">Baca selengkapnya</span>
+                      <span className="tutup-artikel">Tutup bacaan</span>
+                    </span>
+                  </summary>
+                  <div style={{ marginTop: 14, whiteSpace: "pre-wrap", lineHeight: 1.75, fontSize: 16 }}>{b.isi}</div>
+                </details>
+                {b.file_path && <a className="btn s" style={{ marginTop: 10 }} href={linkBacaan(b)}
+                  onClick={kunci ? (e) => void bukaPrivat(e, b) : undefined} target="_blank" rel="noopener noreferrer">Buka lampiran</a>}
+                {b.url && /^https?:\/\//i.test(b.url) && <a className="btn s" style={{ marginTop: 10 }} href={b.url} target="_blank" rel="noopener noreferrer">Buka tautan</a>}
+              </div>
+              {onHapus && <button className="btn s x" onClick={() => onHapus(b)}>Hapus</button>}
+            </article>
+          );
+        }
         return (
           <div className="item" key={b.id} style={{ cursor: "default" }}>
             <a href={linkBacaan(b)} onClick={kunci ? (e) => void bukaPrivat(e, b) : undefined} target="_blank" rel="noopener noreferrer" style={{ display: "flex", gap: 12, alignItems: "center", flex: 1, textDecoration: "none", color: "inherit", minWidth: 0 }}>

@@ -1240,4 +1240,9 @@ end $lama$;
     ket: "Tautan file BPJS TK dari kolom S Excel untuk profil anggota",
     sql: "alter table public.karyawan add column if not exists bpjs_tk_url text;",
   },
+  {
+    nama: "036_isi_bacaan",
+    ket: "Tulis artikel langsung di menu Bacaan dengan atau tanpa lampiran",
+    sql: "alter table public.bacaan add column if not exists isi text;",
+  },
 ];

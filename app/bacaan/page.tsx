@@ -22,7 +22,7 @@ function Isi() {
     if (akun === undefined) return;
     sb().from("bacaan").select("*").order("created_at", { ascending: false }).then(({ data }) => setL((data as Bacaan[]) || []));
   }, [akun]);
-  const tampil = (L || []).filter((b) => b.kategori === k && (!q || (b.judul + " " + (b.rin || "")).toLowerCase().includes(q.toLowerCase())));
+  const tampil = (L || []).filter((b) => b.kategori === k && (!q || [b.judul, b.rin, b.isi].join(" ").toLowerCase().includes(q.trim().toLowerCase())));
   return (
     <main className="page">
       <section className="card">

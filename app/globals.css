@@ -1174,3 +1174,7 @@ html.anim .reveal.d3{transition-delay:.21s}
 .search:has(> .kolom-cari) { padding-right:2px }
 .hk-cari:has(> .kolom-cari) { padding-right:4px }
 .kolom-cari > .hk-x { margin-right:4px }
+
+.artikel-bacaan:not([open]) .tutup-artikel,
+.artikel-bacaan[open] .buka-artikel { display:none }
+.artikel-bacaan summary::marker { color:var(--red2) }

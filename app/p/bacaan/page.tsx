@@ -32,11 +32,12 @@ export default function HalBacaanP() {
     const form = e.currentTarget;
     const f = new FormData(form);
     const judul = String(f.get("judul") || "").trim(), rin = String(f.get("rin") || "").trim();
+    const isi = kat === "bacaan" ? String(f.get("isi") || "").trim() : "";
     let url = String(f.get("url") || "").trim();
     const file = f.get("file") as File | null;
     const ada = file && file.size > 0;
     if (!judul) { toast("Isi judul."); return; }
-    if (!ada && !url) { toast("Pilih file atau isi link."); return; }
+    if (!isi && !ada && !url) { toast(kat === "bacaan" ? "Tulis isi bacaan, pilih file, atau masukkan tautan." : "Pilih file atau isi link."); return; }
     if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
     if (privatPilih && privatSiap === false) { toast("Pasang dulu pembaruan database di Pengaturan."); return; }
     if (ada && file!.size > 4 * 1024 * 1024) { toast("File maksimal 4 MB. Untuk file lebih besar, simpan di Google Drive lalu tempel link-nya."); return; }
@@ -50,7 +51,7 @@ export default function HalBacaanP() {
         if (error) throw error;
       }
       const { error } = await sb().from("bacaan").insert({
-        kategori: kat, judul, rin: rin || null, url: url || null, tgl: today(), khusus: kat === "bacaan" && khusus, ...(privatSiap ? { wadah } : {}),
+        kategori: kat, judul, ...(isi ? { isi } : {}), rin: rin || null, url: url || null, tgl: today(), khusus: kat === "bacaan" && khusus, ...(privatSiap ? { wadah } : {}),
         file_path: path, file_name: ada ? file!.name : null, file_size: ada ? file!.size : null, file_type: ada ? file!.type : null,
       });
       if (error) throw error;
@@ -94,9 +95,18 @@ export default function HalBacaanP() {
               : <div className="todo"><Ikon n="lock" s={18} /><span className="small">Hanya bisa dilihat &amp; dibuka oleh anggota &amp; pengurus yang login. Link file tidak bisa disebar ke luar.</span></div>)}
             <div className="fld"><label className="f" htmlFor="judul">Judul *</label><input id="judul" name="judul" maxLength={200} placeholder={kat === "keuangan" ? "cth. Laporan keuangan November 2026" : ""} /></div>
             <div className="fld"><label className="f" htmlFor="rin">Ringkasan</label><textarea id="rin" name="rin" maxLength={3000} style={{ minHeight: 80 }} /></div>
+            <div hidden={kat !== "bacaan"}>
+              <div className="fld">
+                <label className="f" htmlFor="isi">Isi Bacaan</label>
+                <textarea id="isi" name="isi" rows={9} disabled={kat !== "bacaan"}
+                  placeholder="Tulis atau tempel artikel di sini…" aria-describedby="info-isi"
+                  style={{ minHeight: 210, lineHeight: 1.65, resize: "vertical" }} />
+                <small id="info-isi" className="hint">Jika sudah menulis isi bacaan, file dan tautan boleh dikosongkan.</small>
+              </div>
+            </div>
             <div className="fld"><label className="f" htmlFor="file">File (PDF, gambar, Word — maks. 4 MB)</label><input id="file" name="file" type="file" accept={kat === "keuangan" ? "application/pdf" : undefined} /></div>
             <div className="fld"><label className="f" htmlFor="url">atau link (Google Drive, YouTube, situs)</label><input id="url" name="url" inputMode="url" placeholder="https://…" /></div>
-            <button className="btn p" disabled={sibuk || privatTertunda}>{sibuk ? <><span className="spin" />Mengunggah…</> : kat === "keuangan" ? "Terbitkan laporan" : khusus ? "Terbitkan (khusus anggota)" : "Tambahkan"}</button>
+            <button className="btn p" disabled={sibuk || (privatPilih && !privatSiap)}>{sibuk ? <><span className="spin" />Menerbitkan…</> : kat === "keuangan" ? "Terbitkan laporan" : khusus ? "Terbitkan (khusus anggota)" : "Tambahkan"}</button>
           </form>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <section className="card"><h2>Laporan keuangan</h2><DaftarBacaan L={L.filter((b) => b.kategori === "keuangan")} onHapus={hapus} /></section>

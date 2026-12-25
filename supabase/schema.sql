@@ -136,6 +136,7 @@ create table if not exists public.bacaan (
   kategori  text not null default 'bacaan' check (kategori in ('bacaan','keuangan')),
   judul     text not null,
   rin       text,
+  isi       text,
   url       text,
   file_path text,
   file_name text,
