@@ -5,6 +5,7 @@ import { StatistikCI } from "@/components/CatatanInternal";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAkun } from "@/components/Akun";
 import { PBand } from "@/components/ShellPengurus";
 import { Ikon } from "@/components/ui";
 import { KerangkaAngka } from "@/components/Loading";
@@ -19,6 +20,8 @@ import type { Iuran, Keluhan } from "@/lib/types";
 export default function BerandaPengurus() {
   const router = useRouter();
   const { org } = useOrg();
+  const akun = useAkun();
+  const nama = akun?.peran === "pengurus" ? akun.nama.trim() : "";
   const { d } = useRingkasan();
   const [adu, setAdu] = useState(0);
   const [kel, setKel] = useState<Keluhan[]>([]);
@@ -53,7 +56,7 @@ export default function BerandaPengurus() {
 
   return (
     <>
-      <PBand judul={`Halo, ${org.ketua || "pengurus"}`} sub="Pengurus SBTP-FSBI">
+      <PBand judul={`Halo, ${nama || "Pengurus"}`} sub="Pengurus SBTP-FSBI">
         <form className="search" onSubmit={(e) => { e.preventDefault(); router.push("/p/karyawan?q=" + encodeURIComponent(q)); }}>
           <KolomCari label="Cari karyawan" submit><input enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, no. staff, NIK, KPJ…" aria-label="Cari karyawan" /></KolomCari>
         </form>
